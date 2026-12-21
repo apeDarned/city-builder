@@ -4,6 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>City Builder</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="City Builder" />
+<meta name="theme-color" content="#d6e6f0" />
 <style>
   :root {
     --ink: #1d2a39;
@@ -16,6 +24,10 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #d6e6f0; }
+  /* touch screens: no blue tap flash, no text selection or callout on a long press (text fields still select) */
+  html { -webkit-tap-highlight-color: transparent; }
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
   #viewport { position: fixed; inset: 0; }
   #viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
@@ -50,6 +62,22 @@
   #cellView { top: 56px; right: 14px; width: 230px; }
   /* City Builder (the public, play-only edition): the editing controls are gone */
   body.city .builder-only { display: none !important; }
+  /* City Builder layout (every device): the budget, Play | Pause and population top left; under them a column of
+     icon buttons (Build, Destroy, Rebirth, Fullscreen) replaces the Mode / Camera menus and the Add / Destroy cards */
+  .city-only { display: none !important; }
+  body.city #leftCol { display: none !important; }
+  body.city #hud { left: 14px; transform: none; }
+  body.city #budget { order: 0; } body.city #playPause { order: 1; } body.city #population { order: 2; }
+  body.city #cityTools { display: flex !important; top: 72px; left: 14px; flex-direction: column; gap: 8px; }
+  #cityTools button { width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--muted);
+    background: rgba(255, 255, 255, 0.9); border: 0; border-radius: 10px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); cursor: pointer; }
+  #cityTools button:hover { background: #fff; color: var(--ink); }
+  #cityTools button[aria-pressed='true'] { color: var(--accent); background: #fff; box-shadow: 0 0 0 2px var(--accent), 0 2px 10px rgba(23, 64, 107, 0.12); }
+  #cityTools button[hidden] { display: none; }
+  #cityTools svg { width: 20px; height: 20px; display: block; }
+  #fullscreenBtn .fs-exit { display: none; }
+  #fullscreenBtn[aria-pressed='true'] .fs-exit { display: block; }
+  #fullscreenBtn[aria-pressed='true'] .fs-enter { display: none; }
   #actions button[hidden] { display: none; }
   #cellView[hidden] { display: none; }
   #cellView dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; margin: 0; align-items: center; font-size: 13px; }
@@ -422,6 +450,9 @@
     #cellMsg { top: 122px; left: 10px; right: 10px; white-space: normal; text-align: center; }
     body.city #addCard { display: none !important; }
     #leftCol { width: auto; max-width: calc(100vw - 28px); }
+    body.city #hud { top: 10px; left: 10px; transform: scale(0.8); transform-origin: top left; }
+    body.city #cityTools { top: 58px; left: 10px; }
+    body.city #cellMsg { top: 58px; left: 62px; }
   }
 </style>
 <script type="importmap">
@@ -556,7 +587,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v0.20</div>
+<div class="ui" id="brand">City Builder v0.21</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -651,6 +682,13 @@
   </div>
 </div>
 
+<div class="ui city-only" id="cityTools" role="group" aria-label="Tools">
+  <button data-tool="cell" aria-pressed="false" aria-label="Build" title="Build (C): tap a cell to add a settle, tap a settle to see it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 8 8 3l5.5 5"/><path d="M4 7v6.5h8V7"/></svg></button>
+  <button data-tool="destroy" aria-pressed="false" aria-label="Destroy" title="Destroy (D): tap a settle to remove it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg></button>
+  <button id="cityRebirthBtn" aria-label="Rebirth" title="Rebirth: remove every settle and make the land rich again (Undo brings it back)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="5.5"/></svg></button>
+  <button id="fullscreenBtn" aria-pressed="false" aria-label="Fullscreen" title="Fullscreen"><svg class="fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg></button>
+</div>
+
 <section class="ui card" id="cellView" hidden aria-label="Cell View">
   <h2>Cell View</h2>
   <dl>
@@ -726,7 +764,7 @@ const UNDO_LIMIT = 60;
 // from the published terrain.glb next to it, and the player's game is kept in their browser.
 const EDITION = 'city';
 const CITY = EDITION === 'city';
-const PUBLISH_ID = '78250767cf58'; // City Builder: which published terrain this copy carries (written by the build)
+const PUBLISH_ID = '6c01598ce9a0'; // City Builder: which published terrain this copy carries (written by the build)
 const STORE_KEY = CITY ? 'city-builder-v1' : 'lowpoly-terrain-builder-v1';
 const BRUSH_KEY = 'lowpoly-terrain-builder-brush-v1';
 const BRUSH_RATE = 12;    // at 100% strength a vertex covers ~95% of the way to the target in 0.25 s
@@ -3657,7 +3695,7 @@ function setTool(t) {
   if (t !== 'cell') closeEntityList();
   updateAddUI();
   propsTitle.title = cellTool(t) ? `Not available in ${t === 'cell' ? 'Cell' : 'Destroy'} mode` : "The project's properties: define them once, assign them to groups";
-  for (const b of $('toolSeg').querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
+  for (const b of document.querySelectorAll('#toolSeg [data-tool], #cityTools [data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
   $('modeValue').textContent = { brush: 'Brush', face: 'Face', cell: 'Cell', destroy: 'Destroy' }[t] || 'Vertex';
   $('brushSection').hidden = t !== 'brush';
   $('groupsCard').hidden = t !== 'vertex';
@@ -4557,6 +4595,26 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#tagPic
 // ----- ADD panel (Cell mode) -----
 function closeEntityList() { $('entityPick').classList.remove('open'); $('entityBtn').setAttribute('aria-expanded', 'false'); }
 $('rebirthBtn').addEventListener('click', () => { rebirth(); $('rebirthBtn').blur(); });
+// City Builder column: Build / Destroy modes, Rebirth, Fullscreen (browsers allow fullscreen only from a tap or click;
+// iPhone Safari has none, so the button hides there and the home-screen app opens without the address bar instead)
+for (const b of $('cityTools').querySelectorAll('[data-tool]')) b.addEventListener('click', () => { setTool(b.dataset.tool); b.blur(); });
+$('cityRebirthBtn').addEventListener('click', () => { rebirth(); $('cityRebirthBtn').blur(); });
+{
+  const root = document.documentElement, fsBtn = $('fullscreenBtn');
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const canFs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  fsBtn.hidden = !canFs;
+  const sync = () => { const on = !!fsEl(); fsBtn.setAttribute('aria-pressed', String(on)); fsBtn.title = on ? 'Leave fullscreen' : 'Fullscreen'; };
+  document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+  fsBtn.addEventListener('click', async () => {
+    fsBtn.blur();
+    try {
+      if (fsEl()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else await (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen());
+    } catch { /* refused by the browser: stay as is */ }
+    sync();
+  });
+}
 $('entityBtn').addEventListener('click', () => {
   const open = !$('entityPick').classList.contains('open');
   $('entityPick').classList.toggle('open', open);
