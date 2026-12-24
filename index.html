@@ -51,7 +51,7 @@
   #entityBtn .caret { font-size: 10px; color: var(--muted); }
   #entityList .mini-item:disabled { color: var(--muted); }
   #cellMsg {
-    position: fixed; z-index: 3; top: 66px; right: 256px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    position: fixed; z-index: 3; top: 66px; right: 286px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
     background: rgba(255, 255, 255, 0.92); color: var(--ink); box-shadow: 0 2px 8px rgba(23, 64, 107, 0.14); pointer-events: none; white-space: nowrap;
   }
   #cellMsg.err { background: #fdecea; color: #b42318; box-shadow: 0 2px 8px rgba(180, 35, 24, 0.2); }
@@ -70,7 +70,7 @@
   #settings .menu-list button { min-height: 36px; padding: 4px 8px; font-weight: 600; cursor: pointer; }
   #settings .set-title { padding: 4px 8px 5px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); }
   #settings .menu-list button + button { margin-top: 2px; }
-  #cellSide { top: 62px; right: 14px; width: 230px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  #cellSide { top: 62px; right: 14px; width: 260px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
   #cellSide > .card { pointer-events: auto; }
   /* City Builder (the public, play-only edition): the editing controls are gone */
   body.city .builder-only { display: none !important; }
@@ -86,6 +86,7 @@
   #cityTools button:hover { background: #fff; color: var(--ink); }
   #cityTools button[aria-pressed='true'] { color: var(--accent); background: #fff; box-shadow: 0 0 0 2px var(--accent), 0 2px 10px rgba(23, 64, 107, 0.12); }
   #cityTools button[hidden] { display: none; }
+  @media (max-height: 460px) { body.city #cityTools { display: grid !important; grid-template-columns: 40px 40px; } } /* a phone on its side: two columns, clear of the settle spots */
   #cityTools svg { width: 20px; height: 20px; display: block; }
   #fullscreenBtn .fs-exit { display: none; }
   #fullscreenBtn[aria-pressed='true'] .fs-exit { display: block; }
@@ -135,7 +136,36 @@
   #cellView .cv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   #cvAge { font-size: 14.5px; color: var(--ink); margin: 4px 0 0; }
   #cellView .cv-rich-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-  #cellView .cv-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+  #cellView .cv-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; font-size: 13px; }
+  #cellView #cvClocks { height: 18px; line-height: 18px; }
+  /* Next (0.61): the richness of its own a settle needs to evolve by itself, under what it has. Plain text: only the pills are buttons */
+  #cvNext { font-size: 12.5px; color: var(--ink); padding-right: 9px; font-variant-numeric: tabular-nums; }
+  #cvNext[hidden] { display: none; }
+  #cvNextCost { font-weight: 700; margin-left: 3px; }
+  #cvNextCost.short { color: #e03131; }
+  /* The clock as a slot machine (0.61): under each split, what its roll did; the last split is the d20, in the blue of Evolve */
+  #cvBar { position: relative; }
+  #cvLast { position: absolute; top: 0; right: 0; width: 25%; height: 18px; box-sizing: border-box; border: 2.5px solid #2bb5ec; border-radius: 2px 9px 9px 2px; background: #e8edf2; overflow: hidden; }
+  #cvLast[hidden] { display: none; }
+  #cvLastFill { height: 100%; background: #2bb5ec; transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
+  #cvLastFill.snap { transition: none; }
+  #cvD20 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  #cvLast.hit { animation: cv-pulse 0.5s ease-out 1; } #cvLast.hit #cvD20 { color: #fff; }
+  #cvLast.miss { border-color: #e03131; } #cvLast.miss #cvLastFill { background: #e03131; } #cvLast.miss #cvD20 { color: #fff; }
+  #cvLast.wasted { border-color: #8a98a6; } #cvLast.wasted #cvLastFill { background: #8a98a6; } #cvLast.wasted #cvD20 { color: #fff; } /* a good roll, but something is missing */
+  #cvTarget { line-height: 18px; min-width: 24px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  #cvTarget:empty { display: none; }
+  #cvTarget.good { color: #2f9e44; animation: cv-blink 0.4s step-end 3; }
+  #cvTarget.bad { color: #e03131; animation: cv-blink 0.4s step-end 3; }
+  #cvSlots { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; height: 18px; margin-top: 4px; }
+  #cvSlots i { display: block; width: 18px; height: 18px; color: #c2410c; }
+  #cvSlots i.spin { opacity: 0.55; }
+  #cvSlots i.land { animation: cv-pulse 0.35s ease-out 1; }
+  #cvSlots svg { display: block; width: 18px; height: 18px; }
+  #cvRichBtn.lack { animation: cv-lack 0.5s ease-out 3; } /* the d20 was reached, but this was too little (0.62) */
+  @keyframes cv-lack { 0% { box-shadow: 0 0 0 0 rgba(224, 49, 49, 0); } 35% { box-shadow: 0 0 0 3.5px #e03131; } 100% { box-shadow: 0 0 0 0 rgba(224, 49, 49, 0); } }
+  @keyframes cv-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+  @keyframes cv-blink { 0% { opacity: 1; } 50% { opacity: 0.15; } }
   /* The clock (0.37): a small icon, then the clocks the settle has lived (nothing where there is no settle) */
   #cvClocks { display: flex; align-items: center; gap: 5px; color: var(--muted); }
   #cvClocks svg { display: block; width: 17px; height: 17px; flex: none; }
@@ -151,8 +181,8 @@
   .cv-pill.heal { background: #4caf50; color: #fff; }
   .cv-pill.military { background: #6b7440; color: #fff; }
   .cv-pill.short { opacity: 0.45; }
-  #cvMilRow { display: flex; justify-content: flex-end; margin-top: 8px; }
-  #cvMilRow[hidden] { display: none; }
+  #cvActs { display: flex; gap: 8px; margin-top: 10px; }
+  #cvActs[hidden] { display: none; }
   .cv-rich-line { display: flex; align-items: center; gap: 7px; }
   #cvPoor { font-size: 13px; font-weight: 700; color: #8a6236; }
   #cvPoor[hidden] { display: none; }
@@ -194,7 +224,7 @@
   .bd-fill { height: 100%; background: #f2b27c; transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
   .bd-seg.full .bd-fill { background: var(--accent); }
   #budget.snap .bd-fill { transition: none; }
-  #cvClock { position: relative; height: 8px; border-radius: 4px; background: #e8edf2; overflow: hidden; }
+  #cvClock { position: relative; height: 18px; border-radius: 9px; background: #e8edf2; overflow: hidden; }
   #cvClockFill { height: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
   #cvClockFill.snap { transition: none; }
   /* the clock's 4 ticks: dividers at 1/4, 2/4, 3/4 */
@@ -666,7 +696,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v0.55</div>
+<div class="ui" id="brand">City Builder v0.63</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -787,6 +817,7 @@
   <button data-tool="cell" aria-pressed="false" aria-label="Build" title="Build (C): tap a cell to add a settle, tap a settle to see it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 8 8 3l5.5 5"/><path d="M4 7v6.5h8V7"/></svg></button>
   <button data-tool="destroy" aria-pressed="false" aria-label="Destroy" title="Destroy (D): tap a settle to remove it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg></button>
   <button id="cityRebirthBtn" aria-label="Rebirth" title="Rebirth: remove every settle and make the land rich again (Undo brings it back)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="5.5"/></svg></button>
+  <button id="centerBtn" aria-label="Center the view" title="Center the view: back to the starting view"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.500V5M8 11v3.500M1.500 8H5M11 8h3.500"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg></button>
   <button id="fullscreenBtn" aria-pressed="false" aria-label="Fullscreen" title="Fullscreen"><svg class="fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg></button>
 </div>
 
@@ -796,15 +827,16 @@
     <h2 id="cvAge"></h2>
     <div class="cv-rich-wrap">
       <div class="cv-rich-line"><span id="cvPoor" hidden>Poor</span><button class="cv-pill rich" id="cvRichBtn" aria-label="Collect this cell's richness into the vault"><span class="rich-icon"></span><span id="cvRich"></span></button></div>
+      <div id="cvNext" role="img" hidden>Next <span id="cvNextCost"></span></div>
       <div id="cvHealNote" hidden></div>
     </div>
   </div>
   <div class="cv-row">
     <div id="cvClocks" role="img" aria-label="Clock"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.300"/><path d="M8 4.500V8l2.400 1.500"/></svg><b id="cvClocksN"></b></div>
-    <div id="cvClock" role="progressbar" aria-label="Clock" aria-valuemin="0" aria-valuemax="100"><div id="cvClockFill"></div></div>
-    <button class="cv-pill" id="cvAct" hidden></button>
+    <div id="cvBar"><div id="cvClock" role="progressbar" aria-label="Clock" aria-valuemin="0" aria-valuemax="100"><div id="cvClockFill"></div></div><div id="cvLast" hidden><div id="cvLastFill"></div><span id="cvD20"></span></div><div id="cvSlots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+    <b id="cvTarget"></b>
   </div>
-  <div id="cvMilRow" hidden><button class="cv-pill military" id="cvMil"></button></div>
+  <div id="cvActs" hidden><button class="cv-pill" id="cvAct" hidden></button><button class="cv-pill military" id="cvMil" hidden></button></div>
 </section>
 <section class="card folded" id="histCard" aria-label="History">
   <div class="card-head"><h2>History</h2><button class="fold" aria-expanded="false" aria-label="Unfold History">▲</button></div>
@@ -1257,6 +1289,7 @@ const HEAL_BADLAND_PRICE = 100;
 // Hub and Commercial Hub → Financial District: half of EVOLVE_PRICE, rounded up. The military ladder costs the same (0.45).
 // Farm → Residential: 5 (0.52; 1 before); a Garrison still pays 1 to become a Fortress until the military is studied.
 const NATURAL_PRICE = [1, 5, Math.ceil(EVOLVE_PRICE[2] / 2), Math.ceil(EVOLVE_PRICE[3] / 2)];
+const naturalPrice = (st, mil = false) => mil && st === 1 ? 1 : NATURAL_PRICE[st];
 const evolvePrice = (st, mil = false) => mil ? (st < SETTLE_MAX_STAGE ? MIL_PRICE[st + 1] : null) : st <= SETTLE_MAX_STAGE ? EVOLVE_PRICE[st] : null;
 const healPrice = (st, mil = false) => mil ? MIL_PRICE[st] : st === CORP_STAGE ? null : st === APEX_STAGE ? EVOLVE_PRICE[SETTLE_MAX_STAGE] : EVOLVE_PRICE[Math.max(0, st - 1)];
 const nextStage = (st) => st === SETTLE_MAX_STAGE ? APEX_STAGE : st + 1;
@@ -1378,6 +1411,18 @@ function canGrow(e, byCell) {
     }
   }
   return seen.size >= 3;
+}
+// What a settle needs to evolve by itself (0.57, the Cell View's Next): the richness of its own, and its chance on its next
+// clock, in %: 0 without the neighbours it needs or under attack (the richness is told apart). null: it has no next age.
+// `met`: it has the neighbours it needs, if any.
+function naturalNext(e) {
+  const st = settleStage(e);
+  if (st > SETTLE_MAX_STAGE || (e.mil && st === SETTLE_MAX_STAGE)) return null;
+  const own = richAt(e.cell[0], e.cell[1]), top = st === SETTLE_MAX_STAGE; // the top age needs a 20 and no neighbours
+  const price = top ? CORP_RICHNESS : naturalPrice(st, e.mil);
+  const byCell = new Map(entities.filter((o) => o.type === 'settle').map((o) => [cellKey(o), { cell: o.cell, stage: settleStage(o), mil: !!o.mil }]));
+  const met = top || canGrow(e, byCell), open = met && !attackedBy(e);
+  return { price, odds: open ? 5 * (21 - D20_THRESHOLDS[Math.min(st, D20_THRESHOLDS.length - 1)]) : 0, enough: own >= price, met };
 }
 const SETTLE_COLOR = new THREE.Color('#9d9b95');      // stone: bare base, city, tall buildings, skyscrapers
 const SETTLE_TOWN_COLOR = new THREE.Color('#6fa34c'); // green while it is a town (stage 1)
@@ -2166,6 +2211,7 @@ function rerollCell(i, j) { if (i < N && j < N) richness[richIndex(i, j)] = roll
 // is the crossing kept in richPending, and flushRich() writes it into the settle's history once its clock is current.
 const richPending = []; // { cell, d, why, kind?, roll? }
 const addRichness = (i, j, d, why = null) => { // index first: richIndex may replace the array
+  if (tickBy) { const own = tickBy.cell[0] === i && tickBy.cell[1] === j; if (!own) tickMark = d > 0 ? 'gave' : 'took'; else if (!tickMark) tickMark = d > 0 ? 'gain' : 'loss'; } // for the Cell View (0.61)
   const k = richIndex(i, j), was = richness[k];
   richness[k] += d;
   if (why && (was > 0) !== (richness[k] > 0)) richPending.push({ cell: [i, j], d, ...why });
@@ -2284,20 +2330,32 @@ const ghostsNow = (now) => [
   ...quakeGhosts.filter((q) => now - q.t0 < CATASTROPHE_SECONDS * 1000).map((q) => ({ g: q.g, k: (now - q.t0) / (CATASTROPHE_SECONDS * 1000) })),
 ];
 const lastRolls = []; // for tests: every roll since the last clear
+// What the Cell View's slot machine shows (0.61); never saved, no rule reads it. clockSlots: what each split of a settle's
+// clock did to it: 'gain', 'loss', 'gave', 'took' (its d4) or a disaster. clockEnds: its last d20, shown for CLOCK_HOLD_MS.
+const clockSlots = new WeakMap(), clockEnds = new WeakMap(), CLOCK_HOLD_MS = 1600;
+let tickBy = null, tickMark = ''; // the settle whose d4 is moving richness now, and what it did
+const d20Need = (st, mil) => st < SETTLE_MAX_STAGE ? D20_THRESHOLDS[st] : st === SETTLE_MAX_STAGE && !mil ? 20 : null;
+function noteSlot(e, k, what) {
+  let s = clockSlots.get(e);
+  if (!s || k === 0) clockSlots.set(e, s = ['', '', '', '']);
+  s[k] = what;
+}
+function noteSlotAt(e, k, what) { const s = clockSlots.get(e); if (s && k != null) s[k] = what; } // without starting the clock over
 let rolledNow = new Set(); // settles that rolled on the latest growth tick
 function growSettles(dt, now = performance.now()) {
   let changed = false;
   const list = entities.filter((e) => e.type === 'settle'); // skyscrapers roll too: a 1 drops them
   const due = [], towns = [];
   const TICK = SETTLE_STAGE_SECONDS / SETTLE_TICKS;
-  const attacks = [], guards = [];
+  const attacks = [], guards = [], splits = new Map(); // splits: which one each settle just filled (0.61)
   for (const e of list) {
     const before = e.age || 0;
     e.age = before + dt; // time on this settle's clock since its last check
     const ticks = Math.floor((e.age + 1e-9) / TICK) - Math.floor((before + 1e-9) / TICK);
+    if (ticks > 0) { splits.set(e, Math.floor((before + 1e-9) / TICK) % SETTLE_TICKS); noteSlot(e, splits.get(e), ''); }
     if (attackedBy(e)) { // under attack: each tick a critter strikes; no d20, no d4
       if (ticks > 0 && !critterHeld(attackedBy(e))) attacks.push([e, ticks]); // angry or burnt, it does not attack (0.30)
-      if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) { e.age -= SETTLE_STAGE_SECONDS; e.clocks = (e.clocks || 0) + 1; rolledNow.add(e); }
+      if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) { e.age -= SETTLE_STAGE_SECONDS; e.clocks = (e.clocks || 0) + 1; rolledNow.add(e); clockEnds.set(e, { t0: now, roll: null }); }
       continue;
     }
     if (e.mil) { // military: the Garrison rolls a d4; a Watch Tower spends ammunition on the critters around it, a d4 for each
@@ -2328,7 +2386,7 @@ function growSettles(dt, now = performance.now()) {
       return st === 0 ? -1 : st - 1; // -1: an empty settle is swallowed by the earthquake
     }
     if (st < SETTLE_MAX_STAGE && d20Reach(roll) >= st + 2) { // the band of its next age
-      const price = e.mil && st === 1 ? 1 : NATURAL_PRICE[st], own = richAt(e.cell[0], e.cell[1]), near = canGrow(e, byCell);
+      const price = naturalPrice(st, e.mil), own = richAt(e.cell[0], e.cell[1]), near = canGrow(e, byCell);
       if (near && own >= price) {
         addRichness(e.cell[0], e.cell[1], -price, { why: 'expansion' }); showLoss(e.cell, now);
         return st + 1;
@@ -2336,6 +2394,13 @@ function growSettles(dt, now = performance.now()) {
       if (st >= 2) logEvent('settle could not evolve', e.cell, `${ageLabel(st, e.mil)}, d20: ${roll}, ${near ? `richness ${own} of ${price}` : 'not enough neighbours'}`);
     } else if (st === SETTLE_MAX_STAGE && !e.mil && roll === 20) logEvent('settle could not evolve', e.cell, `${ageLabel(st)}, d20: 20, richness ${richAt(e.cell[0], e.cell[1])} of ${CORP_RICHNESS}`);
     return st;
+  });
+  due.forEach((e, k) => { // for the Cell View: the d20 as it was judged, before the ages change
+    const st = settleStage(e), roll = lastRolls[lastRolls.length - due.length + k].roll, need = d20Need(st, e.mil), up = next[k] > st;
+    const short = need != null && richAt(e.cell[0], e.cell[1]) < (st === SETTLE_MAX_STAGE ? CORP_RICHNESS : naturalPrice(st, e.mil));
+    clockEnds.set(e, { t0: now, roll: need == null ? null : roll, need, up, lack: !up && need != null && roll >= need && short, // lack: too little richness stopped it
+      alone: !up && st < SETTLE_MAX_STAGE && need != null && roll >= need && !canGrow(e, byCell) }); // alone: its missing neighbours did; both can be true
+    if (cause.has(e)) noteSlotAt(e, SETTLE_TICKS - 1, cause.get(e));
   });
   for (const e of due) { e.age = Math.max(0, e.age - SETTLE_STAGE_SECONDS); e.clocks = (e.clocks || 0) + 1; } // a clock lived
   // A poor cell produces no richness, for itself or its neighbours: its gains are skipped (its drains still apply, and
@@ -2347,7 +2412,10 @@ function growSettles(dt, now = performance.now()) {
   const levies = due.map((e, k) => [e, settleStage(e), k]).filter(([e, , k]) => e.mil && next[k] !== -1); // the military on its clock change, as it was before this tick
   const moves = towns.length || guards.length || levies.length;
   const poor0 = moves ? poorKey() : '';
+  // what a d4 did, for the Cell View: moving a neighbour's richness says more than its own (addRichness marks it)
+  const noteTick = (e) => { if (tickBy && tickMark && !CATASTROPHES[clockSlots.get(tickBy)?.[splits.get(tickBy)]]) noteSlotAt(tickBy, splits.get(tickBy), tickMark); tickBy = e; tickMark = ''; };
   for (const [e, ticks, st] of towns) for (let n = 0; n < ticks; n++) { // a Farm that dies leaves the map at once
+    noteTick(e);
     const [i, j] = e.cell, roll = rollD4(), reach = d4Reach(roll);
     lastD4.push({ cell: [i, j], roll, stage: st });
     if (st === 2) { // a Residential: 1 consumes 1 from a side cell that is not poor, at random; 2-4 its people work next door, only while a supplier opens the gate (0.50)
@@ -2373,7 +2441,8 @@ function growSettles(dt, now = performance.now()) {
     const d = due.indexOf(e); // -1: its clock did not end on this tick, so it stays a Farm
     if (farmTick(e, roll, now, d < 0 || next[d] === 1)) { changed = true; break; } // it died
   }
-  for (const [e, ticks, st] of guards) for (let n = 0; n < ticks; n++) militaryTick(e, st, now);
+  for (const [e, ticks, st] of guards) for (let n = 0; n < ticks; n++) { noteTick(e); militaryTick(e, st, now); }
+  noteTick(null);
   for (const [e, st] of levies) militaryClock(e, st, now);
   const poorFlip = moves && poorKey() !== poor0;
   for (const e of due) rolledNow.add(e); // the Cell View shows these settles' Clock full on this tick
@@ -2400,7 +2469,7 @@ function growSettles(dt, now = performance.now()) {
   flushRich(); // the richness crossings of this tick, after the age changes they came with
   for (const t of towers) if (entities.includes(t) && pollute(t, now)) changed = true;
   for (const t of apexes) if (entities.includes(t) && bless(t, now)) changed = true;
-  for (const [e, ticks] of attacks) for (let n = 0; n < ticks && entities.includes(e); n++) { critterStrike(e, now); changed = true; }
+  for (const [e, ticks] of attacks) for (let n = 0; n < ticks && entities.includes(e); n++) { critterStrike(e, now); noteSlotAt(e, splits.get(e), catastrophes.get(cellKey(e))?.kind || ''); changed = true; }
   if (attacks.length) startGrowAnim();
   militaryTimers(dt, now); // recruiting, and the Silos' count (0.30)
   if (struck.length) {
@@ -2550,6 +2619,31 @@ function blinkCells(cells) {
     if (n >= 6) clearInterval(blinkTimer);
   }, 160);
 }
+// The d20 was reached but the neighbours it needs were missing (0.63): the four cells beside the selected settle pulse red
+// three times, in time with the richness's outline. It says where to look, never how many or which.
+const nearMesh = overlayMesh('#e03131', 0, 6), NEAR_PULSE_MS = 1500;
+let nearPulse = null; // { key, t0 }
+function pulseNear(e, now = performance.now()) {
+  const s = SIZE / N, arr = [];
+  for (const [i, j] of sideCells(...e.cell)) {
+    if (hasEntity(i, j)) { // on a settle's top; on land, on its two faces
+      const y = settleTop(i, j) + 0.03, x0 = -SIZE / 2 + i * s, z0 = -SIZE / 2 + j * s, x1 = x0 + s, z1 = z0 + s;
+      arr.push(x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0);
+    } else for (const t of [2 * (j * N + i), 2 * (j * N + i) + 1]) for (let c = 0; c < 3; c++) { vertexPos(triVerts[3 * t + c], tmpA); arr.push(tmpA.x, tmpA.y, tmpA.z); }
+  }
+  setPositions(nearMesh, new Float32Array(arr));
+  const run = nearPulse = { key: cellKey(e), t0: now };
+  const frame = () => {
+    if (nearPulse !== run) return; // a newer one took over
+    const k = (performance.now() - run.t0) / NEAR_PULSE_MS;
+    if (k >= 1 || selSettle !== run.key || tool !== 'cell') { nearPulse = null; nearMesh.visible = false; requestRender(); return; }
+    nearMesh.visible = true;
+    nearMesh.material.opacity = 0.7 * Math.sin(Math.PI * ((k * 3) % 1));
+    requestRender();
+    requestAnimationFrame(frame);
+  };
+  frame();
+}
 // Message where the status pill was (the pill is hidden in Cell mode).
 // ---------- Cell View (Cell mode only) ----------
 // Exploring cells (0.23, Entity: Settle): the 1st tap on a cell selects it and opens the Cell View (Richness, Age, Clock,
@@ -2646,10 +2740,10 @@ function cvPills(r, price, kind, note) {
     act.setAttribute('aria-label', kind === 'heal' ? `Heal: ${price} richness points from the vault` : `Evolve: ${price} richness points, from its own richness first, then from the vault`);
   }
 }
-// The convert pill (0.29), in a row under the Clock: only while the settle can become military.
+// The convert pill (0.29), beside the action pill under the Clock: only while the settle can become military.
 function cvMilitary(e) {
   const show = !!e && canConvert(e);
-  $('cvMilRow').hidden = !show;
+  $('cvMil').hidden = !show;
   if (!show) return;
   const st = settleStage(e), price = MIL_PRICE[st], can = Math.max(0, richAt(...e.cell)) + vault >= price, key = `${st}|${can}`, b = $('cvMil');
   if (b.dataset.key === key) return;
@@ -2658,6 +2752,74 @@ function cvMilitary(e) {
   b.innerHTML = `${PILL_ICONS.military}<span>${price}</span>`;
   b.setAttribute('aria-label', `Convert into a ${MIL_LABELS[st]}: ${price} richness points, from its own richness first, then from the vault`);
 }
+function cvNext(e) {
+  const x = e && !isPoor(...e.cell) && naturalNext(e), box = $('cvNext'); // a poor one shows what healing it costs instead
+  box.hidden = !x;
+  if (!x) return;
+  $('cvNextCost').textContent = String(x.price); $('cvNextCost').classList.toggle('short', !x.enough);
+  box.setAttribute('aria-label', `Next age, by itself: ${x.price} richness points of its own${x.enough ? '' : ', not enough yet'}`);
+}
+// The clock as a slot machine (0.61, Ricardo; a trial). While a split fills, the icon under it changes at random among the
+// things its roll can do; when it is full it stays on what the roll did (nothing: empty). The last split is also the d20:
+// blue, with a random number that stops on the real one. Reached: a pulse and the x+ blinks green; not reached: red; reached
+// but without the richness or the neighbours: grey, the x+ green, and what was missing pulses red: the richness, the cells beside it (pulseNear), or both. Then the next clock starts over.
+const SLOT_ICONS = {
+  gain: '<svg viewBox="0 0 16 16"><path d="M8 2.500 13 5.300v5.400L8 13.500 3 10.700V5.300z" fill="#2f9e44"/></svg>',
+  loss: '<svg viewBox="0 0 16 16"><path d="M8 2.500 13 5.300v5.400L8 13.500 3 10.700V5.300z" fill="#e03131"/></svg>',
+  gave: '<svg viewBox="0 0 16 16"><path d="M4 3l9 5-9 5z" fill="#2f9e44"/></svg>',
+  took: '<svg viewBox="0 0 16 16"><path d="M12 3 3 8l9 5z" fill="#e03131"/></svg>',
+  fire: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.600 1c.5 2.600 4.200 4.200 4.200 8.200A4.800 4.800 0 0 1 8 14.500a4.800 4.800 0 0 1-4.800-5C3.200 7 5 6.200 5.200 4c1.200.6 1.700 1.500 1.800 2.600C8.300 5.300 9 3.300 8.600 1zM8 13c1.300 0 2.100-.9 2.100-2.100 0-1.300-1.200-1.900-1.700-3.100-.7 1.200-2.500 1.700-2.500 3.300C5.900 12.200 6.800 13 8 13z" fill-rule="evenodd"/></svg>',
+  tornado: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><path d="M2 3h12M3.500 6h8.500M5.500 9h5M7 12h2.500M8 14.500h.5"/></svg>',
+  earthquake: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M1.200 8.500h2.600L5.500 4l2.600 8.500L10.400 6l1.300 2.500h3.100"/></svg>',
+  vandalism: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.200h5.500V14H4zM5 7.200V5.300h3.500v1.900M6 5.300V3.300h1.500v2M10.800 3.200h.1M13 2h.1M13 4.500h.1"/></svg>',
+};
+function slotFaces(e, last) { // what can come up under a split: only things that can really happen there
+  const st = settleStage(e), c = attackedBy(e);
+  if (c) return critterHeld(c) ? [] : st === 0 ? ['earthquake'] : ['earthquake', 'fire'];
+  const poor = isPoor(...e.cell);
+  const d4 = e.mil ? (st === 1 ? ['loss', 'took', 'gain'] : st === 0 && !poor && crittersAround(e).length ? ['loss'] : [])
+    : st === 1 ? (poor ? ['took'] : ['loss', 'gain', 'gave']) : st === 2 ? ['took', 'gave'] : st === 3 || st === 4 ? ['loss', 'gain'] : [];
+  return last && st < CORP_STAGE ? [...d4, ...(st === 0 ? ['earthquake'] : Object.keys(CATASTROPHES))] : d4;
+}
+const cvReel = { key: '', faces: ['', '', '', ''], n: 0, held: false };
+function cvSetSlot(k, what, cls) {
+  const i = $('cvSlots').children[k];
+  if (cvReel.faces[k] !== what) { cvReel.faces[k] = what; i.innerHTML = SLOT_ICONS[what] || ''; }
+  if (i.className !== cls) i.className = cls;
+}
+function cvSpin(e, now = performance.now(), step = true) {
+  const last = $('cvLast'), target = $('cvTarget'), fill = $('cvLastFill');
+  const set = (cls, tcls, num, txt) => { if (last.className !== cls) last.className = cls; if (target.className !== tcls) target.className = tcls; if (num != null && $('cvD20').textContent !== num) $('cvD20').textContent = num; if (target.textContent !== txt) target.textContent = txt; };
+  if (!e) { $('cvRichBtn').classList.remove('lack'); last.hidden = true; set('', '', '', ''); for (let k = 0; k < SETTLE_TICKS; k++) cvSetSlot(k, '', ''); cvReel.key = ''; cvReel.held = false; return; }
+  const key = `${cellKey(e)},${e.seed}`, end = clockEnds.get(e), hold = !!end && now - end.t0 < CLOCK_HOLD_MS, slots = clockSlots.get(e) || [];
+  $('cvRichBtn').classList.toggle('lack', hold && !!end.lack);
+  if (hold && end.alone && !end.pulsed) { end.pulsed = true; pulseNear(e, now); }
+  const other = key !== cvReel.key, st = settleStage(e), atk = !!attackedBy(e);
+  cvReel.key = key;
+  const jump = (x) => { const v = `scaleX(${x})`; if (fill.style.transform === v) return; if (other || x < Number(cvReel.x || 0)) { fill.classList.add('snap'); fill.style.transform = v; void fill.offsetWidth; fill.classList.remove('snap'); } else fill.style.transform = v; cvReel.x = x; };
+  if (hold) {
+    last.hidden = end.roll == null;
+    for (let k = 0; k < SETTLE_TICKS; k++) cvSetSlot(k, slots[k] || '', slots[k] && k === SETTLE_TICKS - 1 ? 'land' : '');
+    const good = end.roll != null && end.roll >= end.need;
+    jump(1);
+    set(end.roll == null ? '' : end.up ? 'hit' : good ? 'wasted' : 'miss', end.roll == null ? '' : good ? 'good' : 'bad', end.roll == null ? '' : String(end.roll), end.roll == null ? '' : `${end.need}+`);
+    cvReel.held = true;
+    return;
+  }
+  const k0 = Math.min(SETTLE_TICKS - 1, Math.floor(((e.age || 0) + 1e-9) / (SETTLE_STAGE_SECONDS / SETTLE_TICKS))), need = atk ? null : d20Need(st, e.mil);
+  last.hidden = need == null;
+  jump(Math.max(0, Math.min(1, (e.age || 0) / (SETTLE_STAGE_SECONDS / SETTLE_TICKS) - (SETTLE_TICKS - 1))));
+  for (let k = 0; k < SETTLE_TICKS; k++) {
+    if (k < k0) cvSetSlot(k, slots[k] || '', slots[k] ? 'land' : '');
+    else if (k > k0) cvSetSlot(k, '', '');
+    else if (step || other || $('cvSlots').children[k].className !== 'spin') { const f = slotFaces(e, k === SETTLE_TICKS - 1); cvSetSlot(k, f.length ? f[(cvReel.n + Math.floor(Math.random() * 2)) % f.length] : '', 'spin'); }
+  }
+  const spin = need != null && k0 === SETTLE_TICKS - 1;
+  set('', '', spin ? (step || other ? String(1 + Math.floor(Math.random() * 20)) : null) : '', need == null ? '' : `${need}+`);
+  if (step) cvReel.n++;
+  cvReel.held = false;
+}
+setInterval(() => { if (!$('cellView').hidden && !paused && !document.hidden) cvSpin(selectedSettle()); }, 100);
 function cvClocks(n) { // null: no settle here, no number
   const b = $('cvClocksN'), txt = n == null ? '' : String(n);
   if (b.textContent === txt && $('cvClocks').dataset.n === txt) return;
@@ -2672,10 +2834,13 @@ function updateCellView() {
   if (!cell) { cvShown = { key: '', frac: 0 }; cvHistKey = ''; return; }
   const e = selectedSettle();
   cvMilitary(e);
+  cvNext(e);
   cvClocks(e ? e.clocks || 0 : null);
+  cvSpin(e || null, performance.now(), false);
+  const actsRow = () => { $('cvActs').hidden = $('cvAct').hidden && $('cvMil').hidden; };
   if (!e) { // bare land: its richness, Age "Land" (or "Water"), an empty Clock, an empty History
     const r = richAt(cell[0], cell[1]);
-    cvPills(r, r <= 0 ? HEAL_BADLAND_PRICE : null, 'heal', null);
+    cvPills(r, r <= 0 ? HEAL_BADLAND_PRICE : null, 'heal', null); actsRow();
     $('cvAge').textContent = r <= 0 ? 'Badland' : cellUnderWater(cell[0], cell[1]) ? 'Water' : 'Land';
     $('cvAge').classList.remove('attack');
     const fill = $('cvClockFill');
@@ -2689,17 +2854,18 @@ function updateCellView() {
   const r = richAt(e.cell[0], e.cell[1]), st = settleStage(e);
   if (r <= 0) cvPills(r, healPrice(st, e.mil), 'heal', healPrice(st, e.mil));
   else cvPills(r, evolvePrice(st, e.mil), 'evolve', null);
+  actsRow();
   const atk = !!attackedBy(e);
   $('cvAge').textContent = ageLabel(st, e.mil) + (e.mil && st === 0 && r <= 0 ? ' · abandoned' : '') + (atk ? ' · under attack' : '');
   $('cvAge').classList.toggle('attack', atk);
   $('cvClockFill').classList.toggle('attack', atk);
   const frac = rolledNow.has(e) ? 1 : Math.min(1, (e.age || 0) / SETTLE_STAGE_SECONDS);
   const key = `${cellKey(e)},${e.seed}`;
-  const fill = $('cvClockFill');
-  if (key !== cvShown.key || frac < cvShown.frac - 1e-6) { // another settle, or the clock restarted after a roll: jump, don't slide back
-    fill.classList.add('snap'); fill.style.transform = `scaleX(${frac})`; void fill.offsetWidth; fill.classList.remove('snap');
-  } else fill.style.transform = `scaleX(${frac})`;
-  cvShown = { key, frac };
+  const fill = $('cvClockFill'), end = clockEnds.get(e), shown = end && performance.now() - end.t0 < CLOCK_HOLD_MS ? 1 : frac; // full while the d20 is read
+  if (key !== cvShown.key || shown < cvShown.frac - 1e-6) { // another settle, or the clock restarted after a roll: jump, don't slide back
+    fill.classList.add('snap'); fill.style.transform = `scaleX(${shown})`; void fill.offsetWidth; fill.classList.remove('snap');
+  } else fill.style.transform = `scaleX(${shown})`;
+  cvShown = { key, frac: shown };
   const hk = `${key}|${(e.hist || []).length}`;
   if (hk !== cvHistKey) { // rebuilt only when another settle is shown or an event was added
     cvHistKey = hk;
@@ -5479,6 +5645,40 @@ pivotMarker.visible = false;
 pivotMarker.frustumCulled = false;
 scene.add(pivotMarker);
 
+// The camera never leaves the land (0.56): it looks from a little above the horizontal plane to almost straight down, its
+// centre stays near the ground of the map (the slack grows with the distance, so the land is always in sight), and it
+// never goes under the ground. Angles in radians; slacks as a part of the camera's distance.
+const VIEW_LIMITS = { low: THREE.MathUtils.degToRad(3), high: THREE.MathUtils.degToRad(84), side: 0.08, up: 0.25, clear: 0.5 };
+const viewF = new THREE.Vector3(), viewShift = new THREE.Vector3();
+const viewQ = new THREE.Quaternion();
+const viewElevation = () => Math.asin(THREE.MathUtils.clamp(-viewF.set(0, 0, -1).applyQuaternion(camera.quaternion).y, -1, 1));
+function groundAt(x, z) { // height of the land, or of the water over it; outside the map, of its nearest edge
+  const u = THREE.MathUtils.clamp((x / SIZE + 0.5) * N, 0, N), v = THREE.MathUtils.clamp((z / SIZE + 0.5) * N, 0, N);
+  const i = Math.min(N - 1, Math.floor(u)), j = Math.min(N - 1, Math.floor(v)), a = u - i, b = v - j, k = j * (N + 1) + i;
+  const h = (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + N + 1] * (1 - a) + H[k + N + 2] * a) * b;
+  return water.on ? Math.max(h, water.height) : h;
+}
+function keepViewOnLand() { // moves the camera and its centre together; the distance always stays
+  const f = view.focus, half = SIZE / 2 + VIEW_LIMITS.side * view.dist, clamp = THREE.MathUtils.clamp;
+  viewShift.set(clamp(f.x, -half, half) - f.x, 0, clamp(f.z, -half, half) - f.z);
+  const g = groundAt(f.x + viewShift.x, f.z + viewShift.z), slack = VIEW_LIMITS.up * view.dist;
+  viewShift.y = clamp(f.y, g - slack, g + slack) - f.y;
+  f.add(viewShift);
+  camera.position.add(viewShift);
+  if (projection === 'isometric') return; // it stands far away: only its centre counts
+  // into a hill: it looks down over it, from higher up around the same centre, so the land stays in sight (only lifting
+  // both could leave it looking at the sky)
+  const under = () => { const p = camera.position; return Math.max(Math.abs(p.x), Math.abs(p.z)) <= SIZE / 2 ? groundAt(p.x, p.z) + VIEW_LIMITS.clear - p.y : 0; };
+  for (let el = viewElevation(); under() > 1e-6 && el < VIEW_LIMITS.high - 1e-6;) {
+    const step = Math.min(THREE.MathUtils.degToRad(1), VIEW_LIMITS.high - el);
+    rotateAround(viewShift.copy(f), viewQ.setFromAxisAngle(viewF.set(1, 0, 0).applyQuaternion(camera.quaternion), -step));
+    el += step;
+  }
+  const up = Math.max(0, under()); // almost straight above the centre: what is left is little
+  f.y += up;
+  camera.position.y += up;
+}
+
 function setView(pos, target) {
   camera.position.copy(pos);
   camera.lookAt(target);
@@ -5506,6 +5706,7 @@ function restoreView() {
     if (s && [...s.pos, ...s.focus].every(Number.isFinite)) {
       setView(new THREE.Vector3(...s.pos), new THREE.Vector3(...s.focus));
       setProjection(s.projection, true);
+      if (viewElevation() < VIEW_LIMITS.low - 0.01) resetView(); // left under the horizon by an older version
       return;
     }
   } catch { /* fall back to the home view */ }
@@ -5513,6 +5714,7 @@ function restoreView() {
 }
 
 function cameraChanged() {
+  keepViewOnLand();
   saveViewSoon();
   // keep the brush ring under a still pointer while the camera moves
   if (tool === 'brush' && lastPointer && !paint) showBrush(terrainHit(lastPointer)?.point || null);
@@ -5526,7 +5728,8 @@ function rotateAround(pivot, q) {
   camera.quaternion.premultiply(q);
 }
 
-// Turntable orbit like Blender: yaw around the world vertical, pitch around the camera's right axis.
+// Turntable orbit like Blender: yaw around the world vertical, pitch around the camera's right axis. The pitch stops
+// exactly at its limits, however fast the drag: a fast swipe used to jump over the pole and turn the land upside down.
 function orbit(dx, dy) {
   if (projection === 'isometric') { // keep the isometric angle: turn a quarter at a time around the pivot
     nav.acc = (nav.acc || 0) + dx;
@@ -5541,9 +5744,8 @@ function orbit(dx, dy) {
   const k = (2 * Math.PI * NAV.orbitSpeed) / (canvas.clientHeight || 1);
   rotateAround(nav.pivot, navQ.setFromAxisAngle(WORLD_UP, -dx * k));
   navR.set(1, 0, 0).applyQuaternion(camera.quaternion);
-  navQ.setFromAxisAngle(navR, -dy * k);
-  navF.set(0, 0, -1).applyQuaternion(camera.quaternion).applyQuaternion(navQ);
-  if (Math.abs(navF.y) < 0.995) rotateAround(nav.pivot, navQ); // stop short of straight up/down
+  const el = viewElevation();
+  rotateAround(nav.pivot, navQ.setFromAxisAngle(navR, el - THREE.MathUtils.clamp(el + dy * k, VIEW_LIMITS.low, VIEW_LIMITS.high)));
   cameraChanged();
 }
 
@@ -6688,9 +6890,10 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#tagPic
 // ----- ADD panel (Cell mode) -----
 function closeEntityList() { $('entityPick').classList.remove('open'); $('entityBtn').setAttribute('aria-expanded', 'false'); }
 $('rebirthBtn').addEventListener('click', () => { rebirth(); $('rebirthBtn').blur(); });
-// City Builder column: Build / Destroy modes, Rebirth, Fullscreen (browsers allow fullscreen only from a tap or click;
+// City Builder column: Build / Destroy modes, Rebirth, Center the view, Fullscreen (browsers allow fullscreen only from a tap or click;
 // iPhone Safari has none, so the button hides there and the home-screen app opens without the address bar instead)
 for (const b of $('cityTools').querySelectorAll('[data-tool]')) b.addEventListener('click', () => { setTool(b.dataset.tool); b.blur(); });
+$('centerBtn').addEventListener('click', () => { resetView(); $('centerBtn').blur(); });
 $('cityRebirthBtn').addEventListener('click', () => { rebirth(); $('cityRebirthBtn').blur(); });
 {
   const root = document.documentElement, fsBtn = $('fullscreenBtn');
@@ -7269,7 +7472,7 @@ window.terrainBuilder = {
   settlePop, D4_TALL, CORP_MODELS, setTowerRoll(fn) { rollTower = fn || (() => Math.floor(Math.random() * CORP_MODELS.length)); }, population, POP_OF_STAGE, get critters() { return critters; }, get critterFx() { return critterFx; }, spawnCritter, critterTick, killCritterAt, critterAt, critterHit, critterStrike, critterSearch, critterClaimed, CRITTER_AIM, CRITTER_STEP, CRITTER_DIG, CRITTER_UNDER, CRITTER_RISE, CRITTER_BLOW, CRITTER_RADIUS, CRITTER_GIFT, HEAL_SECONDS, checkCritterTriggers, critterTriggers,
   get critterFlags() { return critterFlags; }, get cellMsgCell() { return cellMsgCell; }, cellMsg, pivotNow: () => getPivot(new THREE.Vector3()).toArray(), critterWeight, setCritterSpawns(on) { critterSpawns = on; critterFlags = null; }, setCritterAuto(on) { critterAuto = on; }, setCritterRand(fn) { critterRand = fn || Math.random; }, attackedBy, critterMesh, rebuildCritters, get district() { return district; }, corpDistrict, CRITTER_FALL, CRITTER_LAND, CRITTER_DIE, get critterTarget() { return critterTarget; }, startCritterLoop, get budget() { return budget; }, setBudget(v, lock = false) { budget = v; budgetLocked = lock; updateBudgetUI(); }, budgetBand, budgetAllows, BUDGET_BANDS, tickBudget,
   get units() { return units; }, get missiles() { return missiles; }, milTimers, lastCombat, newUnit, unitTick, militaryTimers, critterSense, missileStrike, pathStep, startCritterLoop, UNIT_TICK, MISSILE_SECONDS, unitsState,
-  MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, landSides, towersFiring, crittersAround,
+  nearMesh, get nearPulse() { return nearPulse; }, SLOT_ICONS, updateCellView, naturalNext, clockSlots, clockEnds, slotFaces, cvSpin, d20Need, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, landSides, towersFiring, crittersAround,
   setPickSide(fn) { pickSide = fn || ((n) => Math.floor(Math.random() * n)); },
   SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
