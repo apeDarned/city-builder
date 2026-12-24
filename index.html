@@ -541,14 +541,7 @@
     #settings { top: 10px; right: 10px; } body.city #settings { top: 58px; }
   }
 </style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
-  }
-}
-</script>
+<script src="vendor/three-0.187.0.js"></script>
 </head>
 <body>
 <div id="viewport"></div>
@@ -673,7 +666,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v0.54</div>
+<div class="ui" id="brand">City Builder v0.55</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -871,9 +864,7 @@
 <div id="error"></div>
 
 <script type="module">
-import * as THREE from 'three';
-import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const { THREE, GLTFExporter, GLTFLoader } = globalThis.TB_THREE; // vendor/three-*.js: nothing comes from the internet
 
 // ---------- settings ----------
 const SIZE = 40;          // width and depth of the plane, world units
@@ -7138,6 +7129,7 @@ $('goLiveBtn').addEventListener('click', async () => {
 
 // ---------- City Builder start ----------
 // The player's game on this published terrain, kept in their browser; a new publish (another PUBLISH_ID) starts over.
+const TERRAIN_URL = `terrain.glb?v=${encodeURIComponent(PUBLISH_ID)}`;
 async function startCity() {
   document.body.classList.add('city');
   $('toolSeg').querySelector('.menu-title').title = 'Mode (C / D)';
@@ -7146,7 +7138,7 @@ async function startCity() {
     if (s && s.publishId === PUBLISH_ID && applyState(s)) return;
   } catch { /* a bad copy: start over */ }
   try {
-    const r = await fetch(`terrain.glb?v=${encodeURIComponent(PUBLISH_ID)}`, { cache: 'no-store' });
+    const r = await fetch(TERRAIN_URL, { cache: 'no-store' });
     if (!r.ok) throw new Error(`terrain.glb: ${r.status}`);
     const state = stateFromGltf(await new GLTFLoader().parseAsync(await r.arrayBuffer(), ''));
     if (!applyState({ ...state, entities: [], actors: [] })) throw new Error('not a terrain');
@@ -7293,12 +7285,12 @@ window.terrainBuilder = {
 logEvent(`page opened, ${$('brand').textContent.trim()}`, null, `${N} × ${N}, mode ${tool}`);
 </script>
 <script>
-  // If the module never ran (no internet for the three.js CDN, or WebGL blocked), say so.
+  // If the module never ran (the vendor folder is missing, or WebGL is blocked), say so.
   setTimeout(() => {
     if (!window.terrainBuilder) {
       const el = document.getElementById('error');
       el.style.display = 'grid';
-      el.textContent = 'Could not start: three.js loads from the internet (cdn.jsdelivr.net) and needs WebGL.';
+      el.textContent = window.TB_THREE ? 'Could not start: this browser needs WebGL.' : 'Could not start: a game file is missing (vendor folder).';
     }
   }, 6000);
 </script>
