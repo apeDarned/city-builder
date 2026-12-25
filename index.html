@@ -163,6 +163,7 @@
   #cvSlots i.land { animation: cv-pulse 0.35s ease-out 1; }
   #cvSlots svg { display: block; width: 18px; height: 18px; }
   #cvRichBtn.lack { animation: cv-lack 0.5s ease-out 3; } /* the d20 was reached, but this was too little (0.62) */
+  @media (prefers-reduced-motion: reduce) { #cvLast.hit, #cvTarget.good, #cvTarget.bad, #cvSlots i.land { animation: none; } #cvRichBtn.lack { animation: none; box-shadow: 0 0 0 3px #e03131; } } /* the colours say it all */
   @keyframes cv-lack { 0% { box-shadow: 0 0 0 0 rgba(224, 49, 49, 0); } 35% { box-shadow: 0 0 0 3.5px #e03131; } 100% { box-shadow: 0 0 0 0 rgba(224, 49, 49, 0); } }
   @keyframes cv-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
   @keyframes cv-blink { 0% { opacity: 1; } 50% { opacity: 0.15; } }
@@ -696,7 +697,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v0.63</div>
+<div class="ui" id="brand">City Builder v0.64</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -1163,7 +1164,10 @@ if (!CITY) {
   window.addEventListener('pagehide', () => { try { if (logUnsent.length) sessionStorage.setItem(LOG_STASH, JSON.stringify(logUnsent)); } catch { /* ignore */ } }); // a reload loses nothing
 }
 let paused = false;
+let pausedAt = 0, pausedMs = 0;
+const playMs = () => (paused ? pausedAt : performance.now()) - pausedMs; // a clock that stops with the game: a result can be read while paused (0.64)
 function setPaused(on) {
+  if (!paused && on) pausedAt = performance.now(); else if (paused && !on) pausedMs += performance.now() - pausedAt;
   if (paused !== !!on) logEvent(on ? 'paused' : 'playing');
   paused = !!on;
   const b = document.getElementById('playPause');
@@ -2332,7 +2336,9 @@ const ghostsNow = (now) => [
 const lastRolls = []; // for tests: every roll since the last clear
 // What the Cell View's slot machine shows (0.61); never saved, no rule reads it. clockSlots: what each split of a settle's
 // clock did to it: 'gain', 'loss', 'gave', 'took' (its d4) or a disaster. clockEnds: its last d20, shown for CLOCK_HOLD_MS.
-const clockSlots = new WeakMap(), clockEnds = new WeakMap(), CLOCK_HOLD_MS = 1600;
+const clockSlots = new WeakMap(), clockEnds = new WeakMap(), CLOCK_HOLD_MS = 1600; // the hold is counted in playMs
+let clockGone = null; // { cell, end, slots }: the last roll of an empty settle that its d20 swallowed, so its 1 can be read (0.64)
+const ROLLS_KEPT = 5000;
 let tickBy = null, tickMark = ''; // the settle whose d4 is moving richness now, and what it did
 const d20Need = (st, mil) => st < SETTLE_MAX_STAGE ? D20_THRESHOLDS[st] : st === SETTLE_MAX_STAGE && !mil ? 20 : null;
 function noteSlot(e, k, what) {
@@ -2355,7 +2361,7 @@ function growSettles(dt, now = performance.now()) {
     if (ticks > 0) { splits.set(e, Math.floor((before + 1e-9) / TICK) % SETTLE_TICKS); noteSlot(e, splits.get(e), ''); }
     if (attackedBy(e)) { // under attack: each tick a critter strikes; no d20, no d4
       if (ticks > 0 && !critterHeld(attackedBy(e))) attacks.push([e, ticks]); // angry or burnt, it does not attack (0.30)
-      if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) { e.age -= SETTLE_STAGE_SECONDS; e.clocks = (e.clocks || 0) + 1; rolledNow.add(e); clockEnds.set(e, { t0: now, roll: null }); }
+      if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) { e.age -= SETTLE_STAGE_SECONDS; e.clocks = (e.clocks || 0) + 1; rolledNow.add(e); clockEnds.set(e, { t0: playMs(), roll: null }); }
       continue;
     }
     if (e.mil) { // military: the Garrison rolls a d4; a Watch Tower spends ammunition on the critters around it, a d4 for each
@@ -2398,9 +2404,10 @@ function growSettles(dt, now = performance.now()) {
   due.forEach((e, k) => { // for the Cell View: the d20 as it was judged, before the ages change
     const st = settleStage(e), roll = lastRolls[lastRolls.length - due.length + k].roll, need = d20Need(st, e.mil), up = next[k] > st;
     const short = need != null && richAt(e.cell[0], e.cell[1]) < (st === SETTLE_MAX_STAGE ? CORP_RICHNESS : naturalPrice(st, e.mil));
-    clockEnds.set(e, { t0: now, roll: need == null ? null : roll, need, up, lack: !up && need != null && roll >= need && short, // lack: too little richness stopped it
+    clockEnds.set(e, { t0: playMs(), roll: need == null ? null : roll, need, up, lack: !up && need != null && roll >= need && short, // lack: too little richness stopped it
       alone: !up && st < SETTLE_MAX_STAGE && need != null && roll >= need && !canGrow(e, byCell) }); // alone: its missing neighbours did; both can be true
     if (cause.has(e)) noteSlotAt(e, SETTLE_TICKS - 1, cause.get(e));
+    if (next[k] === -1 && selSettle === cellKey(e)) clockGone = { cell: cellKey(e), end: clockEnds.get(e), slots: [...(clockSlots.get(e) || [])] };
   });
   for (const e of due) { e.age = Math.max(0, e.age - SETTLE_STAGE_SECONDS); e.clocks = (e.clocks || 0) + 1; } // a clock lived
   // A poor cell produces no richness, for itself or its neighbours: its gains are skipped (its drains still apply, and
@@ -2442,8 +2449,9 @@ function growSettles(dt, now = performance.now()) {
     if (farmTick(e, roll, now, d < 0 || next[d] === 1)) { changed = true; break; } // it died
   }
   for (const [e, ticks, st] of guards) for (let n = 0; n < ticks; n++) { noteTick(e); militaryTick(e, st, now); }
+  for (const [e, st] of levies) { noteTick(e); militaryClock(e, st, now); } // what a Fortress takes and a Hexagon gives, too (0.64)
   noteTick(null);
-  for (const [e, st] of levies) militaryClock(e, st, now);
+  for (const l of [lastRolls, lastD4]) if (l.length > ROLLS_KEPT) l.splice(0, l.length - ROLLS_KEPT / 2); // kept only for the tests
   const poorFlip = moves && poorKey() !== poor0;
   for (const e of due) rolledNow.add(e); // the Cell View shows these settles' Clock full on this tick
   const towers = due.filter((e) => settleStage(e) === CORP_STAGE); // towers as they were before this tick pollute
@@ -2776,9 +2784,19 @@ const SLOT_ICONS = {
 function slotFaces(e, last) { // what can come up under a split: only things that can really happen there
   const st = settleStage(e), c = attackedBy(e);
   if (c) return critterHeld(c) ? [] : st === 0 ? ['earthquake'] : ['earthquake', 'fire'];
-  const poor = isPoor(...e.cell);
-  const d4 = e.mil ? (st === 1 ? ['loss', 'took', 'gain'] : st === 0 && !poor && crittersAround(e).length ? ['loss'] : [])
-    : st === 1 ? (poor ? ['took'] : ['loss', 'gain', 'gave']) : st === 2 ? ['took', 'gave'] : st === 3 || st === 4 ? ['loss', 'gain'] : [];
+  const [i, j] = e.cell, poor = isPoor(i, j), sides = sideCells(i, j), richSide = sides.some((q) => !isPoor(...q)), out = [];
+  const may = (ok, what) => { if (ok && !out.includes(what)) out.push(what); }, civil = sideSettles(e).some((o) => !o.mil && !isPoor(...o.cell));
+  if (e.mil) {
+    if (st === 0) { may(!poor && crittersAround(e).length, 'loss'); may(last && !poor && civil, 'took'); }
+    else if (st === 1) { may(true, 'loss'); may(sideSettles(e).some((o) => !isPoor(...o.cell)), 'took'); may(!poor, 'gain'); }
+    else if (st === 2) may(last && civil, 'took');
+    else if (st === 3) may(last && !poor && entities.some((o) => o.type === 'settle' && o.mil && settleStage(o) <= 2 && Math.hypot(o.cell[0] - i, o.cell[1] - j) <= HEX_RADIUS + 1e-9), 'gave');
+  } else if (st === 1) {
+    if (poor) may(sides.some((q) => !hasEntity(...q) && !isPoor(...q)), 'took');
+    else { may(true, 'loss'); may(true, 'gain'); may(sideSettles(e).some((o) => o.mil || settleStage(o) > 0), 'gave'); }
+  } else if (st === 2) { may(richSide, 'took'); may(!poor && besideRich(i, j, SUPPLIES_CITY), 'gave'); }
+  else if (st === 3 || st === 4) { may(true, 'loss'); may(!poor && (st === 4 || besideRich(i, j, SUPPLIES_HUB)), 'gain'); }
+  const d4 = out;
   return last && st < CORP_STAGE ? [...d4, ...(st === 0 ? ['earthquake'] : Object.keys(CATASTROPHES))] : d4;
 }
 const cvReel = { key: '', faces: ['', '', '', ''], n: 0, held: false };
@@ -2787,13 +2805,21 @@ function cvSetSlot(k, what, cls) {
   if (cvReel.faces[k] !== what) { cvReel.faces[k] = what; i.innerHTML = SLOT_ICONS[what] || ''; }
   if (i.className !== cls) i.className = cls;
 }
-function cvSpin(e, now = performance.now(), step = true) {
+function cvSpin(e, now = playMs(), step = true) {
   const last = $('cvLast'), target = $('cvTarget'), fill = $('cvLastFill');
   const set = (cls, tcls, num, txt) => { if (last.className !== cls) last.className = cls; if (target.className !== tcls) target.className = tcls; if (num != null && $('cvD20').textContent !== num) $('cvD20').textContent = num; if (target.textContent !== txt) target.textContent = txt; };
+  if (!e && clockGone && clockGone.cell === selSettle && now - clockGone.end.t0 < CLOCK_HOLD_MS) { // swallowed: its last roll stays to be read
+    last.hidden = false; $('cvRichBtn').classList.remove('lack');
+    for (let k = 0; k < SETTLE_TICKS; k++) cvSetSlot(k, clockGone.slots[k] || '', k === SETTLE_TICKS - 1 ? 'land' : '');
+    if (fill.style.transform !== 'scaleX(1)') { fill.classList.add('snap'); fill.style.transform = 'scaleX(1)'; void fill.offsetWidth; fill.classList.remove('snap'); } // full at once: its number is white
+    cvReel.x = 1; cvReel.key = '';
+    set('miss', 'bad', String(clockGone.end.roll), `${clockGone.end.need}+`);
+    return;
+  }
   if (!e) { $('cvRichBtn').classList.remove('lack'); last.hidden = true; set('', '', '', ''); for (let k = 0; k < SETTLE_TICKS; k++) cvSetSlot(k, '', ''); cvReel.key = ''; cvReel.held = false; return; }
   const key = `${cellKey(e)},${e.seed}`, end = clockEnds.get(e), hold = !!end && now - end.t0 < CLOCK_HOLD_MS, slots = clockSlots.get(e) || [];
   $('cvRichBtn').classList.toggle('lack', hold && !!end.lack);
-  if (hold && end.alone && !end.pulsed) { end.pulsed = true; pulseNear(e, now); }
+  if (hold && end.alone && !end.pulsed) { end.pulsed = true; pulseNear(e); }
   const other = key !== cvReel.key, st = settleStage(e), atk = !!attackedBy(e);
   cvReel.key = key;
   const jump = (x) => { const v = `scaleX(${x})`; if (fill.style.transform === v) return; if (other || x < Number(cvReel.x || 0)) { fill.classList.add('snap'); fill.style.transform = v; void fill.offsetWidth; fill.classList.remove('snap'); } else fill.style.transform = v; cvReel.x = x; };
@@ -2819,7 +2845,9 @@ function cvSpin(e, now = performance.now(), step = true) {
   if (step) cvReel.n++;
   cvReel.held = false;
 }
-setInterval(() => { if (!$('cellView').hidden && !paused && !document.hidden) cvSpin(selectedSettle()); }, 100);
+const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let calmN = 0;
+setInterval(() => { if (!$('cellView').hidden && !paused && !document.hidden && (!calmMotion.matches || calmN++ % 8 === 0)) cvSpin(selectedSettle() || null); }, 100); // slower for who asks for less motion
 function cvClocks(n) { // null: no settle here, no number
   const b = $('cvClocksN'), txt = n == null ? '' : String(n);
   if (b.textContent === txt && $('cvClocks').dataset.n === txt) return;
@@ -2836,7 +2864,7 @@ function updateCellView() {
   cvMilitary(e);
   cvNext(e);
   cvClocks(e ? e.clocks || 0 : null);
-  cvSpin(e || null, performance.now(), false);
+  cvSpin(e || null, playMs(), false);
   const actsRow = () => { $('cvActs').hidden = $('cvAct').hidden && $('cvMil').hidden; };
   if (!e) { // bare land: its richness, Age "Land" (or "Water"), an empty Clock, an empty History
     const r = richAt(cell[0], cell[1]);
@@ -2861,7 +2889,7 @@ function updateCellView() {
   $('cvClockFill').classList.toggle('attack', atk);
   const frac = rolledNow.has(e) ? 1 : Math.min(1, (e.age || 0) / SETTLE_STAGE_SECONDS);
   const key = `${cellKey(e)},${e.seed}`;
-  const fill = $('cvClockFill'), end = clockEnds.get(e), shown = end && performance.now() - end.t0 < CLOCK_HOLD_MS ? 1 : frac; // full while the d20 is read
+  const fill = $('cvClockFill'), end = clockEnds.get(e), shown = end && playMs() - end.t0 < CLOCK_HOLD_MS ? 1 : frac; // full while the d20 is read
   if (key !== cvShown.key || shown < cvShown.frac - 1e-6) { // another settle, or the clock restarted after a roll: jump, don't slide back
     fill.classList.add('snap'); fill.style.transform = `scaleX(${shown})`; void fill.offsetWidth; fill.classList.remove('snap');
   } else fill.style.transform = `scaleX(${shown})`;
@@ -7472,7 +7500,7 @@ window.terrainBuilder = {
   settlePop, D4_TALL, CORP_MODELS, setTowerRoll(fn) { rollTower = fn || (() => Math.floor(Math.random() * CORP_MODELS.length)); }, population, POP_OF_STAGE, get critters() { return critters; }, get critterFx() { return critterFx; }, spawnCritter, critterTick, killCritterAt, critterAt, critterHit, critterStrike, critterSearch, critterClaimed, CRITTER_AIM, CRITTER_STEP, CRITTER_DIG, CRITTER_UNDER, CRITTER_RISE, CRITTER_BLOW, CRITTER_RADIUS, CRITTER_GIFT, HEAL_SECONDS, checkCritterTriggers, critterTriggers,
   get critterFlags() { return critterFlags; }, get cellMsgCell() { return cellMsgCell; }, cellMsg, pivotNow: () => getPivot(new THREE.Vector3()).toArray(), critterWeight, setCritterSpawns(on) { critterSpawns = on; critterFlags = null; }, setCritterAuto(on) { critterAuto = on; }, setCritterRand(fn) { critterRand = fn || Math.random; }, attackedBy, critterMesh, rebuildCritters, get district() { return district; }, corpDistrict, CRITTER_FALL, CRITTER_LAND, CRITTER_DIE, get critterTarget() { return critterTarget; }, startCritterLoop, get budget() { return budget; }, setBudget(v, lock = false) { budget = v; budgetLocked = lock; updateBudgetUI(); }, budgetBand, budgetAllows, BUDGET_BANDS, tickBudget,
   get units() { return units; }, get missiles() { return missiles; }, milTimers, lastCombat, newUnit, unitTick, militaryTimers, critterSense, missileStrike, pathStep, startCritterLoop, UNIT_TICK, MISSILE_SECONDS, unitsState,
-  nearMesh, get nearPulse() { return nearPulse; }, SLOT_ICONS, updateCellView, naturalNext, clockSlots, clockEnds, slotFaces, cvSpin, d20Need, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, landSides, towersFiring, crittersAround,
+  CATASTROPHES, nearMesh, get nearPulse() { return nearPulse; }, SLOT_ICONS, updateCellView, naturalNext, clockSlots, clockEnds, slotFaces, cvSpin, d20Need, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, landSides, towersFiring, crittersAround,
   setPickSide(fn) { pickSide = fn || ((n) => Math.floor(Math.random() * n)); },
   SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
