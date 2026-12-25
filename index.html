@@ -51,7 +51,7 @@
   #entityBtn .caret { font-size: 10px; color: var(--muted); }
   #entityList .mini-item:disabled { color: var(--muted); }
   #cellMsg {
-    position: fixed; z-index: 3; top: 66px; right: 286px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    position: fixed; z-index: 3; top: 66px; right: 326px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
     background: rgba(255, 255, 255, 0.92); color: var(--ink); box-shadow: 0 2px 8px rgba(23, 64, 107, 0.14); pointer-events: none; white-space: nowrap;
   }
   #cellMsg.err { background: #fdecea; color: #b42318; box-shadow: 0 2px 8px rgba(180, 35, 24, 0.2); }
@@ -70,7 +70,7 @@
   #settings .menu-list button { min-height: 36px; padding: 4px 8px; font-weight: 600; cursor: pointer; }
   #settings .set-title { padding: 4px 8px 5px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); }
   #settings .menu-list button + button { margin-top: 2px; }
-  #cellSide { top: 62px; right: 14px; width: 260px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  #cellSide { top: 62px; right: 14px; width: 300px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
   #cellSide > .card { pointer-events: auto; }
   /* City Builder (the public, play-only edition): the editing controls are gone */
   body.city .builder-only { display: none !important; }
@@ -136,34 +136,36 @@
   #cellView .cv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   #cvAge { font-size: 14.5px; color: var(--ink); margin: 4px 0 0; }
   #cellView .cv-rich-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-  #cellView .cv-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; font-size: 13px; }
+  #cellView .cv-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
   #cellView #cvClocks { height: 18px; line-height: 18px; }
   /* Next (0.61): the richness of its own a settle needs to evolve by itself, under what it has. Plain text: only the pills are buttons */
   #cvNext { font-size: 12.5px; color: var(--ink); padding-right: 9px; font-variant-numeric: tabular-nums; }
   #cvNext[hidden] { display: none; }
   #cvNextCost { font-weight: 700; margin-left: 3px; }
   #cvNextCost.short { color: #e03131; }
-  /* The clock as a slot machine (0.61): under each split, what its roll did; the last split is the d20, in the blue of Evolve */
+  /* The clock as a slot machine (0.61; inside the ticks since 0.66): ( i )( i )( i )( i | d ). i: what the tick's roll did to the
+     richness; d: the d20. The last tick has two beats, in the blue of Evolve */
   #cvBar { position: relative; }
-  #cvLast { position: absolute; top: 0; right: 0; width: 25%; height: 18px; box-sizing: border-box; border: 2.5px solid #2bb5ec; border-radius: 2px 9px 9px 2px; background: #e8edf2; overflow: hidden; }
+  #cvLast { position: absolute; top: 0; right: 0; width: 25%; height: 24px; box-sizing: border-box; border: 2.5px solid #2bb5ec; border-radius: 2px 12px 12px 2px; background: #e8edf2; overflow: hidden; }
   #cvLast[hidden] { display: none; }
   #cvLastFill { height: 100%; background: #2bb5ec; transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
   #cvLastFill.snap { transition: none; }
-  #cvD20 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
-  #cvLast.hit { animation: cv-pulse 0.5s ease-out 1; } #cvLast.hit #cvD20 { color: #fff; }
-  #cvLast.miss { border-color: #e03131; } #cvLast.miss #cvLastFill { background: #e03131; } #cvLast.miss #cvD20 { color: #fff; }
-  #cvLast.wasted { border-color: #8a98a6; } #cvLast.wasted #cvLastFill { background: #8a98a6; } #cvLast.wasted #cvD20 { color: #fff; } /* a good roll, but something is missing */
+  #cvD20 { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; box-sizing: border-box; border-left: 2px solid #2bb5ec; display: flex; align-items: center; justify-content: center; }
+  #cvD20 b { display: block; font-size: 12px; line-height: 1; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  #cvLast.hit #cvD20 { background: #2f9e44; } #cvLast.miss #cvD20 { background: #e03131; }
+  #cvLast.hit #cvD20 b, #cvLast.miss #cvD20 b { color: #fff; animation: cv-pulse 0.4s ease-out 1; }
   #cvTarget { line-height: 18px; min-width: 24px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   #cvTarget:empty { display: none; }
   #cvTarget.good { color: #2f9e44; animation: cv-blink 0.4s step-end 3; }
   #cvTarget.bad { color: #e03131; animation: cv-blink 0.4s step-end 3; }
-  #cvSlots { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; height: 18px; margin-top: 4px; }
-  #cvSlots i { display: block; width: 18px; height: 18px; color: #c2410c; }
-  #cvSlots i.spin { opacity: 0.55; }
-  #cvSlots i.land { animation: cv-pulse 0.35s ease-out 1; }
-  #cvSlots svg { display: block; width: 18px; height: 18px; }
+  #cvSlots { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); pointer-events: none; }
+  #cvSlots i { display: flex; align-items: center; justify-content: center; }
+  #cvLast:not([hidden]) ~ #cvSlots i:last-child { width: 50%; } /* its first beat */
+  #cvSlots svg, #cvD20 svg { display: block; box-sizing: border-box; width: 17px; height: 17px; padding: 2px; border-radius: 50%; background: #fff; color: #c2410c; } /* a white disc: read on any colour of the bar */
+  #cvSlots i.spin svg { opacity: 0.75; }
+  #cvSlots i.land svg { animation: cv-pulse 0.35s ease-out 1; }
   #cvRichBtn.lack { animation: cv-lack 0.5s ease-out 3; } /* the d20 was reached, but this was too little (0.62) */
-  @media (prefers-reduced-motion: reduce) { #cvLast.hit, #cvTarget.good, #cvTarget.bad, #cvSlots i.land { animation: none; } #cvRichBtn.lack { animation: none; box-shadow: 0 0 0 3px #e03131; } } /* the colours say it all */
+  @media (prefers-reduced-motion: reduce) { #cvLast.hit #cvD20 b, #cvLast.miss #cvD20 b, #cvTarget.good, #cvTarget.bad, #cvSlots i.land svg { animation: none; } #cvRichBtn.lack { animation: none; box-shadow: 0 0 0 3px #e03131; } } /* the colours say it all */
   @keyframes cv-lack { 0% { box-shadow: 0 0 0 0 rgba(224, 49, 49, 0); } 35% { box-shadow: 0 0 0 3.5px #e03131; } 100% { box-shadow: 0 0 0 0 rgba(224, 49, 49, 0); } }
   @keyframes cv-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
   @keyframes cv-blink { 0% { opacity: 1; } 50% { opacity: 0.15; } }
@@ -184,11 +186,11 @@
   .cv-pill.short { opacity: 0.45; }
   #cvActs { display: flex; gap: 8px; margin-top: 10px; }
   #cvActs[hidden] { display: none; }
-  .cv-rich-line { display: flex; align-items: center; gap: 7px; }
+  .cv-rich-line { display: flex; align-items: center; gap: 5px; }
+  .cv-rich-line .cv-pill { padding: 2px 7px; gap: 4px; } /* room for a long title beside Poor (Heal) (Richness) */
   #cvPoor { font-size: 13px; font-weight: 700; color: #8a6236; }
   #cvPoor[hidden] { display: none; }
-  #cvHealNote { font-size: 11px; color: #8a6236; }
-  #cvHealNote[hidden] { display: none; }
+  #cvNext.keep[hidden] { display: block; visibility: hidden; } /* a poor settle keeps its line, so the card does not jump (0.67) */
   #budget { display: flex; gap: 7px; align-items: flex-end;
     background: rgba(255, 255, 255, 0.9); border-radius: 10px; padding: 6px 10px 8px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); }
   #budget[hidden] { display: none; }
@@ -225,7 +227,7 @@
   .bd-fill { height: 100%; background: #f2b27c; transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
   .bd-seg.full .bd-fill { background: var(--accent); }
   #budget.snap .bd-fill { transition: none; }
-  #cvClock { position: relative; height: 18px; border-radius: 9px; background: #e8edf2; overflow: hidden; }
+  #cvClock { position: relative; height: 24px; border-radius: 12px; background: #e8edf2; overflow: hidden; }
   #cvClockFill { height: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
   #cvClockFill.snap { transition: none; }
   /* the clock's 4 ticks: dividers at 1/4, 2/4, 3/4 */
@@ -697,7 +699,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v0.64</div>
+<div class="ui" id="brand">City Builder v0.67</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -827,14 +829,13 @@
   <div class="cv-head">
     <h2 id="cvAge"></h2>
     <div class="cv-rich-wrap">
-      <div class="cv-rich-line"><span id="cvPoor" hidden>Poor</span><button class="cv-pill rich" id="cvRichBtn" aria-label="Collect this cell's richness into the vault"><span class="rich-icon"></span><span id="cvRich"></span></button></div>
+      <div class="cv-rich-line"><span id="cvPoor" hidden>Poor</span><button class="cv-pill heal" id="cvHeal" hidden></button><button class="cv-pill rich" id="cvRichBtn" aria-label="Collect this cell's richness into the vault"><span class="rich-icon"></span><span id="cvRich"></span></button></div>
       <div id="cvNext" role="img" hidden>Next <span id="cvNextCost"></span></div>
-      <div id="cvHealNote" hidden></div>
     </div>
   </div>
   <div class="cv-row">
     <div id="cvClocks" role="img" aria-label="Clock"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.300"/><path d="M8 4.500V8l2.400 1.500"/></svg><b id="cvClocksN"></b></div>
-    <div id="cvBar"><div id="cvClock" role="progressbar" aria-label="Clock" aria-valuemin="0" aria-valuemax="100"><div id="cvClockFill"></div></div><div id="cvLast" hidden><div id="cvLastFill"></div><span id="cvD20"></span></div><div id="cvSlots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+    <div id="cvBar"><div id="cvClock" role="progressbar" aria-label="Clock" aria-valuemin="0" aria-valuemax="100"><div id="cvClockFill"></div></div><div id="cvLast" hidden><div id="cvLastFill"></div><span id="cvD20"><b></b></span></div><div id="cvSlots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     <b id="cvTarget"></b>
   </div>
   <div id="cvActs" hidden><button class="cv-pill" id="cvAct" hidden></button><button class="cv-pill military" id="cvMil" hidden></button></div>
@@ -2336,7 +2337,7 @@ const ghostsNow = (now) => [
 const lastRolls = []; // for tests: every roll since the last clear
 // What the Cell View's slot machine shows (0.61); never saved, no rule reads it. clockSlots: what each split of a settle's
 // clock did to it: 'gain', 'loss', 'gave', 'took' (its d4) or a disaster. clockEnds: its last d20, shown for CLOCK_HOLD_MS.
-const clockSlots = new WeakMap(), clockEnds = new WeakMap(), CLOCK_HOLD_MS = 1600; // the hold is counted in playMs
+const clockSlots = new WeakMap(), clockEnds = new WeakMap(), CLOCK_HOLD_MS = 2400, BEAT_MS = 450; // the hold is counted in playMs; it plays in beats (0.66): the d4, the d20, what was too little
 let clockGone = null; // { cell, end, slots }: the last roll of an empty settle that its d20 swallowed, so its 1 can be read (0.64)
 const ROLLS_KEPT = 5000;
 let tickBy = null, tickMark = ''; // the settle whose d4 is moving richness now, and what it did
@@ -2405,8 +2406,8 @@ function growSettles(dt, now = performance.now()) {
     const st = settleStage(e), roll = lastRolls[lastRolls.length - due.length + k].roll, need = d20Need(st, e.mil), up = next[k] > st;
     const short = need != null && richAt(e.cell[0], e.cell[1]) < (st === SETTLE_MAX_STAGE ? CORP_RICHNESS : naturalPrice(st, e.mil));
     clockEnds.set(e, { t0: playMs(), roll: need == null ? null : roll, need, up, lack: !up && need != null && roll >= need && short, // lack: too little richness stopped it
-      alone: !up && st < SETTLE_MAX_STAGE && need != null && roll >= need && !canGrow(e, byCell) }); // alone: its missing neighbours did; both can be true
-    if (cause.has(e)) noteSlotAt(e, SETTLE_TICKS - 1, cause.get(e));
+      st, kind: cause.get(e) }); // kind: the disaster a 1 brought, shown in its place
+    if (cause.has(e) && need == null) noteSlotAt(e, SETTLE_TICKS - 1, cause.get(e)); // no second beat (a Silo)
     if (next[k] === -1 && selSettle === cellKey(e)) clockGone = { cell: cellKey(e), end: clockEnds.get(e), slots: [...(clockSlots.get(e) || [])] };
   });
   for (const e of due) { e.age = Math.max(0, e.age - SETTLE_STAGE_SECONDS); e.clocks = (e.clocks || 0) + 1; } // a clock lived
@@ -2627,31 +2628,6 @@ function blinkCells(cells) {
     if (n >= 6) clearInterval(blinkTimer);
   }, 160);
 }
-// The d20 was reached but the neighbours it needs were missing (0.63): the four cells beside the selected settle pulse red
-// three times, in time with the richness's outline. It says where to look, never how many or which.
-const nearMesh = overlayMesh('#e03131', 0, 6), NEAR_PULSE_MS = 1500;
-let nearPulse = null; // { key, t0 }
-function pulseNear(e, now = performance.now()) {
-  const s = SIZE / N, arr = [];
-  for (const [i, j] of sideCells(...e.cell)) {
-    if (hasEntity(i, j)) { // on a settle's top; on land, on its two faces
-      const y = settleTop(i, j) + 0.03, x0 = -SIZE / 2 + i * s, z0 = -SIZE / 2 + j * s, x1 = x0 + s, z1 = z0 + s;
-      arr.push(x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0);
-    } else for (const t of [2 * (j * N + i), 2 * (j * N + i) + 1]) for (let c = 0; c < 3; c++) { vertexPos(triVerts[3 * t + c], tmpA); arr.push(tmpA.x, tmpA.y, tmpA.z); }
-  }
-  setPositions(nearMesh, new Float32Array(arr));
-  const run = nearPulse = { key: cellKey(e), t0: now };
-  const frame = () => {
-    if (nearPulse !== run) return; // a newer one took over
-    const k = (performance.now() - run.t0) / NEAR_PULSE_MS;
-    if (k >= 1 || selSettle !== run.key || tool !== 'cell') { nearPulse = null; nearMesh.visible = false; requestRender(); return; }
-    nearMesh.visible = true;
-    nearMesh.material.opacity = 0.7 * Math.sin(Math.PI * ((k * 3) % 1));
-    requestRender();
-    requestAnimationFrame(frame);
-  };
-  frame();
-}
 // Message where the status pill was (the pill is hidden in Cell mode).
 // ---------- Cell View (Cell mode only) ----------
 // Exploring cells (0.23, Entity: Settle): the 1st tap on a cell selects it and opens the Cell View (Richness, Age, Clock,
@@ -2722,31 +2698,29 @@ const histText = (x) => x.ev === 'found' ? (x.poor ? 'Founded · poor land' : 'F
   : x.ev === 'critter' ? `Critter · ${CATASTROPHES[x.kind] || 'Attack'} ↓ ${ageLabel(x.to, x.mil)}`
   : x.ev === 'convert' ? `Became a ${ageLabel(x.to, true)}`
   : x.ev === 'arrive' ? (x.from ? `Critter attacks from the ${x.from}` : 'Critter arrived') : x.ev === 'removed' ? 'Critter removed' : '';
-// The Cell View's pills (0.27): the richness pill (its points; pale brown when poor), the "N to heal" note under it, and
-// the action pill: Evolve (blue, ↑ price) or heal (green, a pine, price); greyed when the points cannot pay for it.
+// The Cell View's pills (0.27): the richness pill (its points; pale brown when poor), Heal at its left while the
+// cell is poor (green, a pine, price) and Evolve under the clock (blue, ↑ price); greyed when the points cannot pay for it.
 const PILL_ICONS = {
   military: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 4h13.2v3.2H9.6L9 9H6.4l-1 4.6H1.8L3.4 7.2H1z"/></svg>',
   evolve: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13.5V3M3.5 7.5 8 3l4.5 4.5"/></svg>',
   heal: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.2 4.6 5.6h2L3.9 9.2h2.4L3.3 12.8h9.4l-3-3.6h2.4L9.4 5.6h2z"/><rect x="7.2" y="12.6" width="1.6" height="2.4"/></svg>',
 };
-function cvPills(r, price, kind, note) {
+function cvPills(r, heal, evolve) { // two places since 0.67: Poor (Heal) (Richness) above, Evolve below, grey while the settle is poor
   $('cvRich').textContent = String(r);
   $('cvRichBtn').classList.toggle('poor', r <= 0);
   $('cvPoor').hidden = r > 0; // the word too (0.53; lost in 0.27): poor stops a settle, the colour alone did not say it
   $('cvRichBtn').classList.toggle('debt', r < 0); // below zero its cube is red
-  $('cvHealNote').hidden = note == null;
-  if (note != null) $('cvHealNote').textContent = `${note} to heal`;
-  const act = $('cvAct');
-  act.hidden = price == null;
-  if (price == null) return;
-  const can = kind === 'heal' ? vault >= price : Math.max(0, r) + vault >= price;
-  const key = `${kind}|${price}|${can}`;
-  if (act.dataset.key !== key) {
-    act.dataset.key = key;
-    act.className = `cv-pill ${kind}${can ? '' : ' short'}`;
-    act.innerHTML = `${PILL_ICONS[kind]}<span>${price}</span>`;
-    act.setAttribute('aria-label', kind === 'heal' ? `Heal: ${price} richness points from the vault` : `Evolve: ${price} richness points, from its own richness first, then from the vault`);
-  }
+  const put = (b, kind, price, can, label) => {
+    b.hidden = price == null;
+    const key = `${price}|${can}|${label}`;
+    if (price == null || b.dataset.key === key) return;
+    b.dataset.key = key;
+    b.className = `cv-pill ${kind}${can ? '' : ' short'}`;
+    b.innerHTML = `${PILL_ICONS[kind]}<span>${price}</span>`;
+    b.setAttribute('aria-label', label);
+  };
+  put($('cvHeal'), 'heal', r <= 0 ? heal : null, vault >= heal, `Heal: ${heal} richness points from the vault`);
+  put($('cvAct'), 'evolve', evolve, r > 0 && r + vault >= evolve, r > 0 ? `Evolve: ${evolve} richness points, from its own richness first, then from the vault` : 'Evolve: not while it is poor');
 }
 // The convert pill (0.29), beside the action pill under the Clock: only while the settle can become military.
 function cvMilitary(e) {
@@ -2761,16 +2735,17 @@ function cvMilitary(e) {
   b.setAttribute('aria-label', `Convert into a ${MIL_LABELS[st]}: ${price} richness points, from its own richness first, then from the vault`);
 }
 function cvNext(e) {
-  const x = e && !isPoor(...e.cell) && naturalNext(e), box = $('cvNext'); // a poor one shows what healing it costs instead
-  box.hidden = !x;
+  const x = e && !isPoor(...e.cell) && naturalNext(e), box = $('cvNext'); // a poor one has to be healed first
+  box.hidden = !x; box.classList.toggle('keep', !!e && !x);
   if (!x) return;
   $('cvNextCost').textContent = String(x.price); $('cvNextCost').classList.toggle('short', !x.enough);
   box.setAttribute('aria-label', `Next age, by itself: ${x.price} richness points of its own${x.enough ? '' : ', not enough yet'}`);
 }
-// The clock as a slot machine (0.61, Ricardo; a trial). While a split fills, the icon under it changes at random among the
-// things its roll can do; when it is full it stays on what the roll did (nothing: empty). The last split is also the d20:
-// blue, with a random number that stops on the real one. Reached: a pulse and the x+ blinks green; not reached: red; reached
-// but without the richness or the neighbours: grey, the x+ green, and what was missing pulses red: the richness, the cells beside it (pulseNear), or both. Then the next clock starts over.
+// The clock as a slot machine (0.61, Ricardo; a trial), inside its ticks since 0.66: ( i )( i )( i )( i | d ).
+// i, the richness: while a tick fills, its icon goes in order through what its d4 can do, and stays on what it did (nothing: empty).
+// d, the d20: a disaster, 2, 3 … 20, another disaster … The dice are thrown at the same instant, when the last tick is full; the
+// card tells them one at a time (BEAT_MS): the i stops; then the d, green if it reached the x+, red if not, a disaster in place of
+// a 1; then the richness is outlined in red if it was too little. Missing neighbours are not told: the player finds them (0.66).
 const SLOT_ICONS = {
   gain: '<svg viewBox="0 0 16 16"><path d="M8 2.500 13 5.300v5.400L8 13.500 3 10.700V5.300z" fill="#2f9e44"/></svg>',
   loss: '<svg viewBox="0 0 16 16"><path d="M8 2.500 13 5.300v5.400L8 13.500 3 10.700V5.300z" fill="#e03131"/></svg>',
@@ -2796,58 +2771,66 @@ function slotFaces(e, last) { // what can come up under a split: only things tha
     else { may(true, 'loss'); may(true, 'gain'); may(sideSettles(e).some((o) => o.mil || settleStage(o) > 0), 'gave'); }
   } else if (st === 2) { may(richSide, 'took'); may(!poor && besideRich(i, j, SUPPLIES_CITY), 'gave'); }
   else if (st === 3 || st === 4) { may(true, 'loss'); may(!poor && (st === 4 || besideRich(i, j, SUPPLIES_HUB)), 'gain'); }
-  const d4 = out;
-  return last && st < CORP_STAGE ? [...d4, ...(st === 0 ? ['earthquake'] : Object.keys(CATASTROPHES))] : d4;
+  return out; // the disasters of the d20 have their own beat (nextDie)
 }
-const cvReel = { key: '', faces: ['', '', '', ''], n: 0, held: false };
+const cvReel = { key: '', faces: ['', '', '', ''], x: 0, die: '', n: 0, bad: 0 }; // die: what the d shows; n: its place in the round; bad: disasters passed
+function nextFace(e, k) { // the one after the icon shown now; a single one takes turns with nothing, or it would look chosen
+  const f = slotFaces(e, k === SETTLE_TICKS - 1), now = cvReel.faces[k];
+  return f.length === 1 ? (now === f[0] ? '' : f[0]) : f.length ? f[(f.indexOf(now) + 1) % f.length] : '';
+}
+function nextDie(st) { // disaster, 2, 3 … 20, the next disaster …
+  cvReel.n = cvReel.n % 20 + 1;
+  if (cvReel.n > 1) return String(cvReel.n);
+  const f = st === 0 ? ['earthquake'] : Object.keys(CATASTROPHES);
+  return f[cvReel.bad++ % f.length];
+}
+function cvSetDie(what) {
+  if (cvReel.die === what) return;
+  cvReel.die = what;
+  const b = $('cvD20').firstElementChild;
+  if (SLOT_ICONS[what]) b.innerHTML = SLOT_ICONS[what]; else b.textContent = what;
+}
 function cvSetSlot(k, what, cls) {
   const i = $('cvSlots').children[k];
   if (cvReel.faces[k] !== what) { cvReel.faces[k] = what; i.innerHTML = SLOT_ICONS[what] || ''; }
   if (i.className !== cls) i.className = cls;
 }
 function cvSpin(e, now = playMs(), step = true) {
-  const last = $('cvLast'), target = $('cvTarget'), fill = $('cvLastFill');
-  const set = (cls, tcls, num, txt) => { if (last.className !== cls) last.className = cls; if (target.className !== tcls) target.className = tcls; if (num != null && $('cvD20').textContent !== num) $('cvD20').textContent = num; if (target.textContent !== txt) target.textContent = txt; };
-  if (!e && clockGone && clockGone.cell === selSettle && now - clockGone.end.t0 < CLOCK_HOLD_MS) { // swallowed: its last roll stays to be read
-    last.hidden = false; $('cvRichBtn').classList.remove('lack');
-    for (let k = 0; k < SETTLE_TICKS; k++) cvSetSlot(k, clockGone.slots[k] || '', k === SETTLE_TICKS - 1 ? 'land' : '');
-    if (fill.style.transform !== 'scaleX(1)') { fill.classList.add('snap'); fill.style.transform = 'scaleX(1)'; void fill.offsetWidth; fill.classList.remove('snap'); } // full at once: its number is white
-    cvReel.x = 1; cvReel.key = '';
-    set('miss', 'bad', String(clockGone.end.roll), `${clockGone.end.need}+`);
-    return;
-  }
-  if (!e) { $('cvRichBtn').classList.remove('lack'); last.hidden = true; set('', '', '', ''); for (let k = 0; k < SETTLE_TICKS; k++) cvSetSlot(k, '', ''); cvReel.key = ''; cvReel.held = false; return; }
-  const key = `${cellKey(e)},${e.seed}`, end = clockEnds.get(e), hold = !!end && now - end.t0 < CLOCK_HOLD_MS, slots = clockSlots.get(e) || [];
-  $('cvRichBtn').classList.toggle('lack', hold && !!end.lack);
-  if (hold && end.alone && !end.pulsed) { end.pulsed = true; pulseNear(e); }
-  const other = key !== cvReel.key, st = settleStage(e), atk = !!attackedBy(e);
+  const last = $('cvLast'), target = $('cvTarget'), fill = $('cvLastFill'), rich = $('cvRichBtn').classList;
+  const set = (cls, tcls, txt) => { if (last.className !== cls) last.className = cls; if (target.className !== tcls) target.className = tcls; if (target.textContent !== txt) target.textContent = txt; };
+  const gone = !e && clockGone && clockGone.cell === selSettle && now - clockGone.end.t0 < CLOCK_HOLD_MS; // swallowed: its last roll stays to be read
+  if (!e && !gone) { rich.remove('lack'); last.hidden = true; set('', '', ''); cvSetDie(''); for (let k = 0; k < SETTLE_TICKS; k++) cvSetSlot(k, '', ''); cvReel.key = ''; return; }
+  const key = gone ? `gone ${clockGone.cell}` : `${cellKey(e)},${e.seed}`, other = key !== cvReel.key;
+  const end = gone ? clockGone.end : clockEnds.get(e), slots = (gone ? clockGone.slots : clockSlots.get(e)) || [];
   cvReel.key = key;
-  const jump = (x) => { const v = `scaleX(${x})`; if (fill.style.transform === v) return; if (other || x < Number(cvReel.x || 0)) { fill.classList.add('snap'); fill.style.transform = v; void fill.offsetWidth; fill.classList.remove('snap'); } else fill.style.transform = v; cvReel.x = x; };
-  if (hold) {
+  const jump = (x) => { const v = `scaleX(${x})`; if (fill.style.transform === v) return; if (other || x < cvReel.x) { fill.classList.add('snap'); fill.style.transform = v; void fill.offsetWidth; fill.classList.remove('snap'); } else fill.style.transform = v; cvReel.x = x; };
+  if (end && now - end.t0 < CLOCK_HOLD_MS) { // the result, in beats
+    if (paused) end.told = true; // paused: all of it at once, to be read
+    const beat = end.told ? 2 : Math.floor((now - end.t0) / BEAT_MS), good = end.roll >= end.need;
     last.hidden = end.roll == null;
     for (let k = 0; k < SETTLE_TICKS; k++) cvSetSlot(k, slots[k] || '', slots[k] && k === SETTLE_TICKS - 1 ? 'land' : '');
-    const good = end.roll != null && end.roll >= end.need;
     jump(1);
-    set(end.roll == null ? '' : end.up ? 'hit' : good ? 'wasted' : 'miss', end.roll == null ? '' : good ? 'good' : 'bad', end.roll == null ? '' : String(end.roll), end.roll == null ? '' : `${end.need}+`);
-    cvReel.held = true;
+    rich.toggle('lack', beat >= 2 && !!end.lack);
+    if (end.roll == null) { set('', '', ''); cvSetDie(''); }
+    else if (beat < 1) { set('', '', `${end.need}+`); if (step || other) cvSetDie(nextDie(end.st)); }
+    else { cvSetDie(end.kind || String(end.roll)); set(good ? 'hit' : 'miss', good ? 'good' : 'bad', `${end.need}+`); cvReel.n = 0; }
     return;
   }
-  const k0 = Math.min(SETTLE_TICKS - 1, Math.floor(((e.age || 0) + 1e-9) / (SETTLE_STAGE_SECONDS / SETTLE_TICKS))), need = atk ? null : d20Need(st, e.mil);
+  rich.remove('lack');
+  const need = attackedBy(e) ? null : d20Need(settleStage(e), e.mil), k0 = Math.min(SETTLE_TICKS - 1, Math.floor(((e.age || 0) + 1e-9) / (SETTLE_STAGE_SECONDS / SETTLE_TICKS)));
   last.hidden = need == null;
   jump(Math.max(0, Math.min(1, (e.age || 0) / (SETTLE_STAGE_SECONDS / SETTLE_TICKS) - (SETTLE_TICKS - 1))));
   for (let k = 0; k < SETTLE_TICKS; k++) {
     if (k < k0) cvSetSlot(k, slots[k] || '', slots[k] ? 'land' : '');
     else if (k > k0) cvSetSlot(k, '', '');
-    else if (step || other || $('cvSlots').children[k].className !== 'spin') { const f = slotFaces(e, k === SETTLE_TICKS - 1); cvSetSlot(k, f.length ? f[(cvReel.n + Math.floor(Math.random() * 2)) % f.length] : '', 'spin'); }
+    else if (step || other || $('cvSlots').children[k].className !== 'spin') cvSetSlot(k, nextFace(e, k), 'spin');
   }
-  const spin = need != null && k0 === SETTLE_TICKS - 1;
-  set('', '', spin ? (step || other ? String(1 + Math.floor(Math.random() * 20)) : null) : '', need == null ? '' : `${need}+`);
-  if (step) cvReel.n++;
-  cvReel.held = false;
+  set('', '', need == null ? '' : `${need}+`);
+  if (need == null || k0 < SETTLE_TICKS - 1) { cvSetDie(''); cvReel.n = 0; } else if (step || other || !cvReel.die) cvSetDie(nextDie(settleStage(e)));
 }
 const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let calmN = 0;
-setInterval(() => { if (!$('cellView').hidden && !paused && !document.hidden && (!calmMotion.matches || calmN++ % 8 === 0)) cvSpin(selectedSettle() || null); }, 100); // slower for who asks for less motion
+setInterval(() => { if (!$('cellView').hidden && !document.hidden) cvSpin(selectedSettle() || null, playMs(), !paused && (!calmMotion.matches || calmN++ % 8 === 0)); }, 100); // the icons turn slower for who asks for less motion, and stop while paused
 function cvClocks(n) { // null: no settle here, no number
   const b = $('cvClocksN'), txt = n == null ? '' : String(n);
   if (b.textContent === txt && $('cvClocks').dataset.n === txt) return;
@@ -2868,7 +2851,7 @@ function updateCellView() {
   const actsRow = () => { $('cvActs').hidden = $('cvAct').hidden && $('cvMil').hidden; };
   if (!e) { // bare land: its richness, Age "Land" (or "Water"), an empty Clock, an empty History
     const r = richAt(cell[0], cell[1]);
-    cvPills(r, r <= 0 ? HEAL_BADLAND_PRICE : null, 'heal', null); actsRow();
+    cvPills(r, HEAL_BADLAND_PRICE, null); actsRow();
     $('cvAge').textContent = r <= 0 ? 'Badland' : cellUnderWater(cell[0], cell[1]) ? 'Water' : 'Land';
     $('cvAge').classList.remove('attack');
     const fill = $('cvClockFill');
@@ -2880,8 +2863,7 @@ function updateCellView() {
     return;
   }
   const r = richAt(e.cell[0], e.cell[1]), st = settleStage(e);
-  if (r <= 0) cvPills(r, healPrice(st, e.mil), 'heal', healPrice(st, e.mil));
-  else cvPills(r, evolvePrice(st, e.mil), 'evolve', null);
+  cvPills(r, healPrice(st, e.mil), evolvePrice(st, e.mil));
   actsRow();
   const atk = !!attackedBy(e);
   $('cvAge').textContent = ageLabel(st, e.mil) + (e.mil && st === 0 && r <= 0 ? ' · abandoned' : '') + (atk ? ' · under attack' : '');
@@ -4644,6 +4626,7 @@ function evolveSettle(e) {
   const st = settleStage(e), price = evolvePrice(st, e.mil), [i, j] = e.cell;
   if (price == null) return false;
   if (attackedBy(e)) { cellMsg('A critter is attacking it: it cannot evolve now', 'err', e.cell); return false; }
+  if (isPoor(i, j)) { cellMsg('It is poor: it cannot evolve now', 'err', e.cell); return false; } // the rule lives here, not in the button (0.67)
   const own = Math.max(0, richAt(i, j)), fromOwn = Math.min(own, price), fromVault = price - fromOwn;
   if (fromVault > vault) { cellMsg(`Evolving needs ${price} richness points: there are ${own + vault}`, 'err', e.cell); return false; }
   pushUndo(investSnap(e.cell));
@@ -6143,12 +6126,8 @@ $('cvRichBtn').addEventListener('click', () => {
   const c = selectedCell(), had = vault, from = $('cvRichBtn').getBoundingClientRect();
   if (c && collectRichness(c[0], c[1])) flyToVault(vault - had, from);
 });
-$('cvAct').addEventListener('click', () => {
-  const c = selectedCell(), e = c && selectedSettle();
-  if (!c) return;
-  if (isPoor(c[0], c[1])) healCell(c[0], c[1]);
-  else if (e) evolveSettle(e);
-});
+$('cvHeal').addEventListener('click', () => { const c = selectedCell(); if (c && isPoor(c[0], c[1])) healCell(c[0], c[1]); });
+$('cvAct').addEventListener('click', () => { const e = selectedSettle(); if (e) evolveSettle(e); });
 $('cvMil').addEventListener('click', () => { const e = selectedSettle(); if (e) convertSettle(e); });
 const densityInput = $('density');
 const undoBtn = $('undoBtn'), redoBtn = $('redoBtn');
@@ -7500,7 +7479,7 @@ window.terrainBuilder = {
   settlePop, D4_TALL, CORP_MODELS, setTowerRoll(fn) { rollTower = fn || (() => Math.floor(Math.random() * CORP_MODELS.length)); }, population, POP_OF_STAGE, get critters() { return critters; }, get critterFx() { return critterFx; }, spawnCritter, critterTick, killCritterAt, critterAt, critterHit, critterStrike, critterSearch, critterClaimed, CRITTER_AIM, CRITTER_STEP, CRITTER_DIG, CRITTER_UNDER, CRITTER_RISE, CRITTER_BLOW, CRITTER_RADIUS, CRITTER_GIFT, HEAL_SECONDS, checkCritterTriggers, critterTriggers,
   get critterFlags() { return critterFlags; }, get cellMsgCell() { return cellMsgCell; }, cellMsg, pivotNow: () => getPivot(new THREE.Vector3()).toArray(), critterWeight, setCritterSpawns(on) { critterSpawns = on; critterFlags = null; }, setCritterAuto(on) { critterAuto = on; }, setCritterRand(fn) { critterRand = fn || Math.random; }, attackedBy, critterMesh, rebuildCritters, get district() { return district; }, corpDistrict, CRITTER_FALL, CRITTER_LAND, CRITTER_DIE, get critterTarget() { return critterTarget; }, startCritterLoop, get budget() { return budget; }, setBudget(v, lock = false) { budget = v; budgetLocked = lock; updateBudgetUI(); }, budgetBand, budgetAllows, BUDGET_BANDS, tickBudget,
   get units() { return units; }, get missiles() { return missiles; }, milTimers, lastCombat, newUnit, unitTick, militaryTimers, critterSense, missileStrike, pathStep, startCritterLoop, UNIT_TICK, MISSILE_SECONDS, unitsState,
-  CATASTROPHES, nearMesh, get nearPulse() { return nearPulse; }, SLOT_ICONS, updateCellView, naturalNext, clockSlots, clockEnds, slotFaces, cvSpin, d20Need, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, landSides, towersFiring, crittersAround,
+  CATASTROPHES, SLOT_ICONS, BEAT_MS, CLOCK_HOLD_MS, updateCellView, naturalNext, clockSlots, clockEnds, slotFaces, cvSpin, d20Need, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, landSides, towersFiring, crittersAround,
   setPickSide(fn) { pickSide = fn || ((n) => Math.floor(Math.random() * n)); },
   SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
