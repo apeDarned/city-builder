@@ -123,7 +123,14 @@
   #pollution svg { width: 18px; height: 18px; color: #4a4843; }
   #pollution.none { opacity: 0.45; }
   #pollutionValue { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  #counts { display: flex; gap: 10px; align-items: stretch; }
+  /* The Urban Level (0.75): the highest age standing, beside the pollution; faded at 0 */
+  #urbanLevel { display: flex; align-items: center; gap: 6px; color: var(--ink); cursor: default; }
+  #urbanLevel svg { width: 17px; height: 17px; color: var(--muted); }
+  #urbanLevel.none { opacity: 0.45; }
+  #urbanLevelValue { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 0.6em; text-align: center; }
+  /* one strip for the four (0.75), like the urban spots: over the land they were hard to read */
+  #counts { display: flex; gap: 14px; align-items: stretch; padding: 0 13px; border-radius: 10px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); }
+  #counts[hidden] { display: none; }
   @media (min-width: 1000px) { /* the builder: centred while it fits, else it starts right after the menus */
     body:not(.city) #hud { left: 468px; right: 468px; transform: none; justify-content: safe center; pointer-events: none; }
     #hud > * { pointer-events: auto; flex: none; }
@@ -139,9 +146,10 @@
   #cellView .cv-row { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; font-size: 13px; }
   #cellView #cvClocks { height: 18px; line-height: 18px; }
   /* Next (0.61): the richness of its own a settle needs to evolve by itself, under what it has. Plain text: only the pills are buttons */
-  #cvNext { font-size: 12.5px; color: var(--ink); padding-right: 9px; font-variant-numeric: tabular-nums; }
+  #cvNext { display: flex; align-items: center; gap: 3px; font-size: 12.5px; color: var(--ink); padding-right: 9px; font-variant-numeric: tabular-nums; }
   #cvNext[hidden] { display: none; }
-  #cvNextCost { font-weight: 700; margin-left: 3px; }
+  #cvNextCost { font-weight: 700; margin-left: 1px; }
+  #cvNext .rich-icon { width: 14px; height: 14px; } /* it is a cost, in richness (0.74) */
   #cvNextCost.short { color: #e03131; }
   /* The clock (0.37): a small icon, then the clocks the settle has lived (nothing where there is no settle) */
   #cvClocks { display: flex; align-items: center; gap: 5px; color: var(--muted); }
@@ -164,7 +172,7 @@
   .cv-rich-line .cv-pill { padding: 2px 7px; gap: 4px; } /* room for a long title beside Poor (Heal) (Richness) */
   #cvPoor { font-size: 13px; font-weight: 700; color: #8a6236; }
   #cvPoor[hidden] { display: none; }
-  #cvNext.keep[hidden] { display: block; visibility: hidden; } /* a poor settle keeps its line, so the card does not jump (0.67) */
+  #cvNext.keep[hidden] { display: flex; visibility: hidden; } /* a poor settle keeps its line, so the card does not jump (0.67) */
   #budget { display: flex; gap: 7px; align-items: flex-end;
     background: rgba(255, 255, 255, 0.9); border-radius: 10px; padding: 6px 10px 8px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); }
   #budget[hidden] { display: none; }
@@ -201,7 +209,9 @@
   .bd-fill { height: 100%; background: #f2b27c; transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
   .bd-seg.full .bd-fill { background: var(--accent); }
   #budget.snap .bd-fill { transition: none; }
-  #cvClock { height: 14px; border-radius: 7px; background: #e8edf2; overflow: hidden; }
+  /* four divisions, one a tick (back in 0.74): 3 px gaps cut out of the bar */
+  #cvClock { height: 14px; border-radius: 7px; background: #e8edf2; overflow: hidden;
+    -webkit-mask: linear-gradient(90deg, #000 calc(100% - 3px), transparent 0) 0 0 / calc((100% + 3px) / 4) 100%; mask: linear-gradient(90deg, #000 calc(100% - 3px), transparent 0) 0 0 / calc((100% + 3px) / 4) 100%; }
   #cvClockFill { height: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
   #cvClockFill.snap { transition: none; }
   .menu .menu-title:disabled, .menu .menu-title:disabled:hover { opacity: 0.4; cursor: default; background: transparent; }
@@ -395,14 +405,14 @@
   /* Urban spots (0.32): how many settles of each age there are, bottom left; a civilian row and a military one */
   #urban { left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
   #urban[hidden] { display: none; }
-  .urban-row { display: flex; gap: 6px; }
-  .urban-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 52px; padding: 5px 10px; border-radius: 999px; font-size: 13px; line-height: 1.35; white-space: nowrap;
-    background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(23, 64, 107, 0.14); }
-  .urban-pill b { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .urban-pill.mil { background: #6b7440; color: #fff; }
-  .urban-pill.none { background: rgba(228, 233, 238, 0.9); color: #7b8a99; box-shadow: none; }
-  .urban-pill svg { width: 17px; height: 17px; flex: none; }
-  @media (hover: hover) { .urban-pill { pointer-events: auto; cursor: default; } } /* with a mouse, the name shows on hover */
+  /* one strip a row (0.74): as separate pills they looked like buttons */
+  .urban-row { display: flex; align-self: flex-start; padding: 5px 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.9); color: var(--ink); box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); }
+  .urban-row.mil { background: #6b7440; color: #fff; }
+  .urban-spot { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 52px; padding: 0 5px; font-size: 13px; line-height: 1.35; white-space: nowrap; }
+  .urban-spot b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .urban-spot.none { opacity: 0.45; }
+  .urban-spot svg { width: 17px; height: 17px; flex: none; }
+  @media (hover: hover) { .urban-spot { pointer-events: auto; cursor: default; } } /* with a mouse, the name shows on hover */
   @media (max-width: 860px) { #urban { bottom: 100px; } body.city #urban { bottom: 74px; } } /* over the action buttons (and the save name) */
 
   /* Undo / Redo / Save / Load / Export */
@@ -489,6 +499,16 @@
   .pchip button { border: 0; background: transparent; padding: 0 3px; font-size: 13px; line-height: 1; color: var(--muted); }
   .pchip button:hover { color: #c0392b; background: transparent; }
 
+  #devConsole {
+    position: fixed; z-index: 7; left: 50%; bottom: 24px; transform: translateX(-50%); width: 460px; max-width: calc(100vw - 28px); box-sizing: border-box;
+    padding: 10px 12px; border-radius: 12px; background: rgba(22, 30, 41, 0.94); color: #dbe6f1; box-shadow: 0 12px 40px rgba(23, 64, 107, 0.35);
+    font: 12.5px/1.5 Consolas, 'Cascadia Mono', monospace;
+  }
+  #devConsole[hidden] { display: none; }
+  #devConsole label { display: flex; gap: 8px; align-items: center; color: #7fd6a4; }
+  #devIn::placeholder { color: #8fa3b8; }
+  #devIn { flex: 1; min-width: 0; border: 0; outline: 0; padding: 2px 0; background: transparent; color: #fff; font: inherit; }
+
   #savesDlg {
     width: 380px; max-width: calc(100% - 28px); border: 0; border-radius: 14px; padding: 16px; color: var(--ink);
     box-shadow: 0 12px 40px rgba(23, 64, 107, 0.25);
@@ -524,15 +544,15 @@
   /* phones (narrow screens): the menus stay top left, the Play | Pause, budget and population go under them, scaled
      to fit; the Cell View sits at the bottom; the City Builder hides the Add card (Settle is the only thing to add) */
   @media (max-width: 640px) {
-    #counts { display: grid; grid-template-columns: auto auto; gap: 1px 8px; justify-content: start; align-content: center; }
-    #counts > div { gap: 4px; } #popValue, #vaultValue, #pollutionValue { font-size: 13px; } #pollution svg { width: 16px; height: 16px; } /* two lines: the population, then the vault and the pollution */
-    #population { grid-column: 1 / -1; }
+    #counts { display: grid; grid-template-columns: auto auto auto; gap: 1px 6px; padding: 2px 7px; justify-content: start; align-content: center; }
+    #counts > div { gap: 4px; } #popValue, #vaultValue, #pollutionValue, #urbanLevelValue { font-size: 13px; } #pollution svg { width: 16px; height: 16px; } /* two lines: the population and the Urban Level, then the vault and the pollution */
+    #population { grid-area: 1 / 1 / 2 / 3; } #urbanLevel { grid-area: 1 / 3; } #vault { grid-area: 2 / 1; } #pollution { grid-area: 2 / 2 / 3 / 4; } #urbanLevel svg { width: 16px; height: 16px; }
     #hud { top: 58px; left: 50%; transform: translateX(-50%) scale(0.8); transform-origin: top center; }
     #cellSide { top: auto; left: 10px; right: 10px; width: auto; }
     #cvHist { max-height: 20vh; }
     #urban { left: 10px; right: 10px; }
-    .urban-row { gap: 4px; }
-    .urban-pill { min-width: 48px; padding: 4px 7px; gap: 4px; }
+    .urban-row { padding: 4px; }
+    .urban-spot { min-width: 46px; padding: 0 3px; gap: 4px; }
     #cellSide { bottom: 164px; } body.city #cellSide { bottom: 138px; } /* above the urban spots */
     #cellMsg { top: 122px; left: 10px; right: 10px; white-space: normal; text-align: center; }
     body.city #addCard { display: none !important; }
@@ -542,6 +562,7 @@
     body.city #cellMsg { top: 58px; left: 62px; right: 62px; }
     #settings { top: 10px; right: 10px; } body.city #settings { top: 58px; }
   }
+  @media (max-width: 380px) { body.city #hud { transform: scale(0.75); } } /* a million people still fits (0.75) */
 </style>
 <script src="vendor/three-0.187.0.js"></script>
 </head>
@@ -556,7 +577,7 @@
         <button class="builder-only" data-tool="vertex" aria-pressed="true" title="Vertex (V): drag a vertex to raise or lower it, Shift snaps to 0.5">Vertex</button>
         <button class="builder-only" data-tool="face" aria-pressed="false" title="Face (F): click a triangle to select it, Shift+click adds or removes, Esc clears. Drag a selected face to move its corners (all selected faces together) up or down; Shift snaps the move to 0.5">Face</button>
         <button data-tool="cell" aria-pressed="false" title="Cell (C): click a cell to select its two triangles, Shift+click adds or removes, Esc clears. Selection only: it does not change the terrain">Cell</button>
-        <button data-tool="destroy" aria-pressed="false" title="Destroy (D): click a settle to remove it (Undo brings it back). Settles light up red under the pointer">Destroy</button>
+        <button data-tool="destroy" aria-pressed="false" title="Destroy (R): click a settle to remove it (Undo brings it back). Settles light up red under the pointer">Destroy</button>
         <button class="builder-only" data-tool="brush" aria-pressed="false" title="Brush (B): hold on the terrain to pull it to the target height, drag to paint. Alt+click picks the height, [ ] change the radius">Brush</button>
       </div>
     </div>
@@ -668,7 +689,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v0.69</div>
+<div class="ui" id="brand">City Builder v0.83</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -774,7 +795,7 @@
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="5" r="2.2"/><path d="M1.8 13.5c0-2.7 1.8-4.3 4.2-4.3s4.2 1.6 4.2 4.3"/><circle cx="11.3" cy="5.6" r="1.8"/><path d="M11 9.4c2 0 3.4 1.4 3.4 3.8"/></svg>
     <div id="popValue">0</div>
   </div>
-  <div id="vault" hidden aria-label="Vault" title="Vault: richness points collected from the land">
+  <div id="vault" hidden aria-label="Vault" title="Vault: richness points you hold">
     <span class="rich-icon"></span>
     <div id="vaultValue">0</div>
   </div>
@@ -782,12 +803,16 @@
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4.6 9.500a2.700 2.700 0 0 1-.2-5.400 3.700 3.700 0 0 1 7-.6 3 3 0 0 1 .3 6z"/><path d="M2.500 12h7M12 12h1.500M5 14.500h7.500"/></svg>
     <div id="pollutionValue">0</div>
   </div>
+  <div id="urbanLevel" hidden aria-label="Urban Level" title="Urban Level">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M3 14v-3.500M8 14V7M13 14V2.500"/></svg>
+    <div id="urbanLevelValue">0</div>
+  </div>
   </div>
 </div>
 
 <div class="ui city-only" id="cityTools" role="group" aria-label="Tools">
   <button data-tool="cell" aria-pressed="false" aria-label="Build" title="Build (C): tap a cell to add a settle, tap a settle to see it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 8 8 3l5.5 5"/><path d="M4 7v6.5h8V7"/></svg></button>
-  <button data-tool="destroy" aria-pressed="false" aria-label="Destroy" title="Destroy (D): tap a settle to remove it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg></button>
+  <button data-tool="destroy" aria-pressed="false" aria-label="Destroy" title="Destroy (R): tap a settle to remove it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg></button>
   <button id="cityRebirthBtn" aria-label="Rebirth" title="Rebirth: remove every settle and make the land rich again (Undo brings it back)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="5.5"/></svg></button>
   <button id="centerBtn" aria-label="Center the view" title="Center the view: back to the starting view"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.500V5M8 11v3.500M1.500 8H5M11 8h3.500"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg></button>
   <button id="fullscreenBtn" aria-pressed="false" aria-label="Fullscreen" title="Fullscreen"><svg class="fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg></button>
@@ -799,7 +824,7 @@
     <h2 id="cvAge"></h2>
     <div class="cv-rich-wrap">
       <div class="cv-rich-line"><span id="cvPoor" hidden>Poor</span><button class="cv-pill heal" id="cvHeal" hidden></button><button class="cv-pill rich" id="cvRichBtn" aria-label="Collect this cell's richness into the vault"><span class="rich-icon"></span><span id="cvRich"></span></button></div>
-      <div id="cvNext" role="img" hidden>Next <span id="cvNextCost"></span></div>
+      <div id="cvNext" role="img" hidden>Next <span id="cvNextCost"></span><span class="rich-icon"></span></div>
     </div>
   </div>
   <div class="cv-row">
@@ -846,6 +871,10 @@
   </div>
 </div>
 
+<div id="devConsole" class="builder-only" role="dialog" aria-label="Developer console" hidden>
+  <label>&gt;<input type="text" id="devIn" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code" /></label>
+</div>
+
 <dialog id="savesDlg">
   <div class="dlg-head"><h2 id="dlgTitle">Save</h2><button class="x" id="dlgClose" aria-label="Close">×</button></div>
   <div id="saveList" role="listbox" aria-label="Saves"></div>
@@ -879,7 +908,7 @@ const UNDO_LIMIT = 60;
 // from the published terrain.glb next to it, and the player's game is kept in their browser.
 const EDITION = 'city';
 const CITY = EDITION === 'city';
-const PUBLISH_ID = '6c01598ce9a0'; // City Builder: which published terrain this copy carries (written by the build)
+const PUBLISH_ID = 'a5c2e7f98e4e'; // City Builder: which published terrain this copy carries (written by the build)
 const STORE_KEY = CITY ? 'city-builder-v1' : 'lowpoly-terrain-builder-v1';
 const BRUSH_KEY = 'lowpoly-terrain-builder-brush-v1';
 const BRUSH_RATE = 12;    // at 100% strength a vertex covers ~95% of the way to the target in 0.25 s
@@ -1253,13 +1282,14 @@ const APEX_RADIUS = 3;
 //   Evolve: the price of the step from stage st to the next (st 4 → the Apex), paid from the settle's own richness
 //   first, then from the vault. Heal a badland: HEAL_BADLAND_PRICE. Heal a poor settle: the price of the step into its
 //   age (an empty settle: the first step's); a corporate tower cannot be healed.
-const EVOLVE_PRICE = [5, 30, 50, 75, 150];
+const EVOLVE_PRICE = [5, 30, 50, 160, 150]; // a Hub → a Financial District: 160 (0.82; 75 before)
 const HEAL_BADLAND_PRICE = 100;
-// What an age costs a settle that evolves by itself (0.44): needed, and drained, from its own richness. City → Commercial
-// Hub and Commercial Hub → Financial District: half of EVOLVE_PRICE, rounded up. The military ladder costs the same (0.45).
-// Farm → Residential: 5 (0.52; 1 before); a Garrison still pays 1 to become a Fortress until the military is studied.
-const NATURAL_PRICE = [1, 5, Math.ceil(EVOLVE_PRICE[2] / 2), Math.ceil(EVOLVE_PRICE[3] / 2)];
-const naturalPrice = (st, mil = false) => mil && st === 1 ? 1 : NATURAL_PRICE[st];
+// What an age costs a settle that evolves by itself (0.44): needed, and drained, from its own richness. From a Farm on:
+// half of EVOLVE_PRICE, rounded up (Farm → Residential 15 since 0.76; 5 before). A Commercial Hub earns fast among Residentials:
+// 80 since 0.81 (38 before). The military ladder pays the same (0.45), but a Garrison pays 1 to become a Fortress and a Hexagon
+// still 38 to become a Silo, until the military is studied.
+const NATURAL_PRICE = [1, ...[1, 2, 3].map((st) => Math.ceil(EVOLVE_PRICE[st] / 2))];
+const naturalPrice = (st, mil = false) => mil && st === 1 ? 1 : mil && st === 3 ? 38 : NATURAL_PRICE[st];
 const evolvePrice = (st, mil = false) => mil ? (st < SETTLE_MAX_STAGE ? MIL_PRICE[st + 1] : null) : st <= SETTLE_MAX_STAGE ? EVOLVE_PRICE[st] : null;
 const healPrice = (st, mil = false) => mil ? MIL_PRICE[st] : st === CORP_STAGE ? null : st === APEX_STAGE ? EVOLVE_PRICE[SETTLE_MAX_STAGE] : EVOLVE_PRICE[Math.max(0, st - 1)];
 const nextStage = (st) => st === SETTLE_MAX_STAGE ? APEX_STAGE : st + 1;
@@ -1294,26 +1324,28 @@ const cloneEntities = (list) => (list || []).map((e) => ({ type: e.type, cell: [
 //   (a key of RICH_WHY, disaster with its `kind`, d4 causes with their `roll`); a settle
 //   founded on poor land has `poor` on its found entry. A settle that is swallowed or destroyed is gone, and its history
 //   with it.
-const HIST_EVENTS = ['found', 'up', 'down', 'poll', 'critter', 'arrive', 'removed', 'poor', 'rich', 'invest', 'bless', 'convert'];
+const HIST_EVENTS = ['took', 'bad', 'found', 'up', 'down', 'poll', 'critter', 'arrive', 'removed', 'poor', 'rich', 'invest', 'bless', 'convert'];
 // What changed a settle's land, as the story reads it (docs/DESIGN.md, "What the mechanics mean"); the mechanic behind
 // each shows on hover. The d4 rolls keep their face in `roll`.
 const RICH_WHY = {
-  expansion: ['expansion', 'Evolving drains richness: 1 to a Farm, 5 to a Residential, 25 to a Commercial Hub, 38 to a Financial District; the same to their military counterparts, but 1 to a Fortress'],
+  expansion: ['expansion', 'Evolving drains richness: 1 to a Farm, 15 to a Residential, 25 to a Commercial Hub, 80 to a Financial District. Their military counterparts: 1, 1, 25 and 38'],
   disaster: ['', 'A d20 roll of 1 drains 1 richness'],
   takeover: ['corporate takeover', 'Becoming a corporate tower drains 100 richness, and empties the vault'],
   overwork: ['overworked land', 'Before v0.28: a Farm\'s d4 rolled 1, −1 richness on its own cell'],
-  trade: ["a nearby farm's harvest", 'A nearby Farm\'s d4 rolled 4: it gives 1 richness to each side settle that is not empty, from its own'],
+  trade: ["a nearby farm's harvest", 'A nearby Farm\'s d4 rolled 4: it gives 1 richness to each side settle that is not empty'],
   season: ['a bad season', 'A Farm\'s d4 rolled 1: −1 richness'],
   tend: ['tended its land', 'A Farm\'s d4 rolled 2: +1 richness'],
-  given: ['shared its harvest', 'A Farm\'s d4 rolled 4: it pays 1 richness for each side settle it feeds'],
+  given: ['shared its harvest', 'Before v0.72: a Farm\'s d4 rolled 4, −1 richness for each side settle it fed'],
+  sold: ['sold its harvest', 'A Farm\'s d4 rolled 4: +1 richness for each side settle it feeds'],
   forage: ['fed by the land beside it', 'A poor Farm\'s d4 rolled 4: it takes 1 richness from a side land'],
-  demand: ['residential demand', 'A nearby Residential\'s d4 rolled 1: −1 richness to one of its side cells, at random'],
-  commerce: ["a nearby Residential's work", 'A nearby Residential\'s d4 rolled 2–4, with a Farm or a Commercial Hub beside it that is not poor: +1 richness to each side settle'],
+  demand: ['residential demand', 'A nearby Residential\'s d4 rolled 1: −1 richness to one of its side cells, at random: land, a Farm or another Residential'],
+  commerce: ["a nearby Residential's work", 'A nearby Residential\'s d4 rolled 2 or 3, with a Farm or a Commercial Hub beside it that is not poor: +1 richness to each side settle'],
+  needs: ['lived off its own', 'A Residential\'s d4 rolled 1 with nothing to take around it: −1 richness of its own'],
   wages: ['wages brought home', 'A Residential\'s d4 rolled 4, with a Farm or a Commercial Hub beside it that is not poor: +1 richness'],
   market: ['residential market', 'Before v0.50: a Residential\'s d4 rolled 4, +1 richness to each side cell and to its own'],
   neglect: ['neglect', 'Tall buildings or skyscrapers d4 rolled 1: −2 richness, −100 people'],
-  investment: ['investment', 'Tall buildings d4 rolled 2–3: +1 richness, with a Farm, a Residential or a Financial District beside it that is not poor · skyscrapers: +2 richness, +200 people'],
-  boom: ['boom', 'Tall buildings d4 rolled 4: +2 richness, with a Farm, a Residential or a Financial District beside it that is not poor; +100 people'],
+  investment: ['investment', 'Skyscrapers d4 rolled 2–3: +2 richness, +200 people'],
+  boom: ['boom', 'Tall buildings d4 rolled 4: +1 richness, or +2 while it is poor, with a Farm, a Residential or a Financial District beside it that is not poor; +100 people'],
   crowding: ['overcrowding', 'Skyscrapers d4 rolled 4: −2 richness, +300 people'],
   ruins: ['ruins returned to the land', 'A critter strike gives +1 richness'],
   gift: ["a critter's sacrifice", 'A critter with nothing left to hunt explodes: +3 richness to the cell below'],
@@ -1328,11 +1360,14 @@ const RICH_WHY = {
   supplies: ["a Hexagon's supplies", 'A Hexagon within 3 cells gives +1 richness on its clock'],
   ammo: ['spent on ammunition', 'A Watch Tower loses 1 richness a tick for each critter around it'],
   collapse: ['a corporation collapsed', 'The Corporate Nexus beside it was destroyed: its richness fell to 0'],
+  fed: ['a poor Farm fed on it', 'A poor Farm beside it rolled a 4 on its d4: it took 1 richness from this land'],
+  grave: ['a poor Farm died here', 'A poor Farm\'s d4 rolled 1: it died, and left its land worn out'],
+  missile: ['a missile struck here', 'A missile leaves only badlands around the place it hits'],
   rest: ['the land rested', 'The cell\'s richness re-rolled after a settle was removed there (saves from before 0.24)'],
 };
+const clockNow = (e) => ({ c: e.clocks || 0, t: Math.min(SETTLE_TICKS - 1, Math.floor(((e.age || 0) + 1e-9) / (SETTLE_STAGE_SECONDS / SETTLE_TICKS))) });
 function logSettle(e, ev, extra = {}) {
-  const t = Math.min(SETTLE_TICKS - 1, Math.floor(((e.age || 0) + 1e-9) / (SETTLE_STAGE_SECONDS / SETTLE_TICKS)));
-  (e.hist || (e.hist = [])).push({ c: e.clocks || 0, t, ev, ...extra, ...(e.mil && extra.to !== undefined ? { mil: true } : {}) });
+  (e.hist || (e.hist = [])).push({ ...clockNow(e), ev, ...extra, ...(e.mil && extra.to !== undefined ? { mil: true } : {}) });
   logEvent('settle', e.cell, histText(e.hist[e.hist.length - 1]));
 }
 const cellKey = (e) => `${e.cell[0]},${e.cell[1]}`;
@@ -1439,6 +1474,7 @@ const hasEntity = (i, j) => entities.some((e) => e.cell[0] === i && e.cell[1] ==
 const SHADES = {
   brown: [new THREE.Color('#6e5640'), new THREE.Color('#dcc8a6')],
   gray: [new THREE.Color('#4e4f52'), new THREE.Color('#cfcfcb')],
+  beige: [new THREE.Color('#b8935a'), new THREE.Color('#f7e8c4')], // a worn sub-cell: close to being poor (0.83)
   corp: [new THREE.Color('#1f2023'), new THREE.Color('#5b5d62')], // a corporate district: dark greys
 };
 function shadeColor(c, shade, out) {
@@ -1447,10 +1483,11 @@ function shadeColor(c, shade, out) {
 }
 const povertyColor = (c, out) => shadeColor(c, 'brown', out);
 function soup() {
-  const pos = [], col = [], api = { dim: 0, shade: null }; // dim: darken (vandalism, smog); shade: 'brown' poverty, 'gray' decline
+  const pos = [], col = [], api = { dim: 0, shade: null, wornAt: null }; // wornAt(x, z): is this spot on a worn sub-cell (0.83); dim: darken (vandalism, smog); shade: 'brown' poverty, 'gray' decline
   const dimCol = new THREE.Color();
   const tri = (p, q, r, c) => {
-    if (api.shade) c = shadeColor(c, api.shade, dimCol);
+    const shade = api.wornAt && api.shade !== 'brown' && api.wornAt((p[0] + q[0] + r[0]) / 3, (p[2] + q[2] + r[2]) / 3) ? 'beige' : api.shade;
+    if (shade) c = shadeColor(c, shade, dimCol);
     if (api.dim) c = dimCol.copy(c).multiplyScalar(1 - api.dim);
     pos.push(...p, ...q, ...r);
     for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b);
@@ -1496,6 +1533,7 @@ function soup() {
 const C = (h) => new THREE.Color(h);
 const TOWN = {
   walls: ['#f1e3c6', '#e8d1b0', '#f4efe6', '#dcc6a3'].map(C), roofs: ['#b5523b', '#a0442f', '#8f5a3c', '#c0643f'].map(C),
+  homeWall: C('#e6e8ea'), flats: ['#ffffff', '#4f86c6', '#8b949e'].map(C), tank: C('#dfe7ee'), tankCap: C('#4f86c6'),
   grass: C('#7fb35a'), leaves: C('#4c8a3f'), trunk: C('#6b4a2f'), soil: C('#b58a57'), crop: C('#8fbf4f'),
   road: C('#4b4f55'), dash: C('#e8e4d8'), storeWall: C('#efe9df'), awnings: ['#2f8f83', '#d8892b', '#c4473d'].map(C), flat: C('#8a8d91'),
   tall: ['#cfc6b8', '#bfb3a2', '#d8cfc0'].map(C), windows: C('#6d8597'), glass: ['#7fa6c4', '#6b93b5', '#8fb3cc'].map(C), frame: C('#d9dee3'),
@@ -1513,12 +1551,14 @@ function townPlan(seed, stage) {
   if (!plan.some(green)) plan[pick(() => true, 8)].kind = 'park';                   // a town has some green
   while (plan.filter((p) => p.kind === 'house').length < 3) plan[pick(green, 9)].kind = 'house'; // and some houses
   if (stage >= 2) {
-    plan.forEach((p, sub) => {
-      if (green(p) && r(sub, 3) < 0.6) p.kind = 'road';
-      else if (p.kind === 'house' && r(sub, 4) < 0.45) p.kind = 'house2';
-    });
-    const st = pick((p) => p.kind === 'house' || p.kind === 'house2', 5);
+    plan.forEach((p, sub) => { if (green(p) && r(sub, 3) < 0.6) p.kind = 'road'; });
+    const st = pick((p) => p.kind === 'house', 5);
     if (st >= 0 && r(st, 6) < 0.75) plan[st].kind = 'store';
+  }
+  if (stage === 2) { // its own look (0.74), so it is not read as a Farm: flat roofs, no crops, a water tank. The later ages grow from the plan above
+    const at = pick((p) => p.kind === 'farm', 10), spot = at >= 0 ? at : pick((p) => p.kind === 'park' || p.kind === 'road', 10);
+    plan.forEach((p) => { if (p.kind === 'house') p.kind = 'home'; else if (p.kind === 'farm') p.kind = 'park'; });
+    plan[spot].kind = 'tank'; // there is always one: a Farm has some green
   }
   if (stage >= 3) {
     plan.forEach((p) => { if (green(p)) p.kind = 'road'; else if (p.kind !== 'road') p.kind = 'tall'; });
@@ -1552,6 +1592,19 @@ function catastropheOf(e, now) {
   const c = catastrophes.get(cellKey(e));
   return c && now < (c.t1 || c.t0 + CATASTROPHE_SECONDS * 1000) ? c : null;
 }
+// A disaster takes everything at once (0.79), but the settle looks as rich as it was until the disaster has passed.
+const shownRich = (e, now = performance.now()) => { const c = catastropheOf(e, now); return c && c.rich !== undefined ? c.rich : richAt(...e.cell); };
+const shownPoor = (e, now = performance.now()) => shownRich(e, now) <= 0;
+// A settle close to being poor shows it (0.83, Ricardo): from WORN points down, one of its 9 sub-cells turns beige for each
+// point lost: 1 at 9 points, all 9 at 1. At 0 it is poor, and brown. Always the same order in a settle, so one that comes
+// back is the last that went. A corporate district hides it, as it hides poverty.
+const WORN = 9, BEIGE = new THREE.Color('#e3c98f');
+function wornCells(e, now = performance.now()) {
+  const r = shownRich(e, now), n = r > 0 && r <= WORN && !district.has(cellKey(e)) && destroyTarget !== cellKey(e) ? WORN + 1 - r : 0;
+  return n ? [0, 1, 2, 3, 4, 5, 6, 7, 8].map((s) => [hash01((e.seed || 0) * 0.7548776 + s * 11.7), s]).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, s]) => s) : [];
+}
+const wornKey = () => entities.map((e) => e.type === 'settle' ? Math.max(0, Math.min(WORN + 1, shownRich(e))) : '').join();
+let wornShown = '';
 const shownStage = (e, now = performance.now()) => { const c = catastropheOf(e, now); return c ? c.from : settleStage(e); };
 const catProgress = (c, now) => Math.min(1, Math.max(0, (now - c.t0) / ((c.t1 || c.t0 + CATASTROPHE_SECONDS * 1000) - c.t0)));
 function quakeOffset(e, now) {
@@ -1954,6 +2007,11 @@ function drawTown(S, e, now, F) {
   const cell = SIZE / N, sub = cell / 3, y0 = settleTop(i, j) + quakeOffset(e, now);
   if (cat && cat.kind === 'earthquake') drawDust(F, i, j, y0, cat, now);
   if (cat && cat.kind === 'tornado') drawTornado(F, i, j, y0, cat, now);
+  const worn = new Set(e.ghostDim === undefined ? wornCells(e, now) : []);
+  for (const s of worn) { // the ground of a worn sub-cell, under what stands there
+    const x0 = coord(i) + (s % 3) * sub, z0 = coord(j) + Math.floor(s / 3) * sub, y = y0 + 0.012;
+    S.quad([x0, y, z0], [x0, y, z0 + sub], [x0 + sub, y, z0 + sub], [x0 + sub, y, z0], BEIGE);
+  }
   if (stage < 1 && !e.mil) { if (e.ghostDim !== undefined ? e.ruin : isRuin(e)) drawRuin(S, e, i, j, y0); return; }
   const plan = e.mil ? [] : townPlan(e.seed, stage), prev = townPlan(e.seed, stage - 1);
   const t0 = cat ? undefined : growing.get(cellKey(e)), k = t0 === undefined ? 1 : Math.min(1, (now - t0) / (GROW_SECONDS * 1000));
@@ -1968,16 +2026,18 @@ function drawTown(S, e, now, F) {
   // their greenery. While a catastrophe or smog still shows the old age, the old colours show too.
   const declinedNow = !!e.declined && !cat && !e.ghostDim;
   const inCorp = district.has(`${i},${j}`); // corporate district: its own colours; poverty and decline do not show
-  const poor = !inCorp && (isPoor(i, j) || declinedNow); // no greenery
+  const poor = !inCorp && (shownPoor(e, now) || declinedNow); // no greenery
   const inApex = !inCorp && apexDistrict.has(`${i},${j}`); // an Apex district (0.27): white and clear; poverty and decline still show
   const Z = inCorp && stage >= 2 ? CORP_LOOK[stage >= 4 ? 'sky' : stage >= 3 ? 'tall' : 'city']
     : inApex && !poor ? APEX_LOOK[stage >= 4 ? 'sky' : stage >= 3 ? 'tall' : 'city'] : null;
-  const baseShade = inCorp ? (stage <= 1 || e.mil ? 'corp' : null) : isPoor(i, j) ? 'brown' : declinedNow ? 'gray' : null;
+  const baseShade = inCorp ? (stage <= 1 || e.mil ? 'corp' : null) : shownPoor(e, now) ? 'brown' : declinedNow ? 'gray' : null;
   S.shade = baseShade;
   S.dim = e.ghostDim !== undefined ? e.ghostDim : cat && cat.kind === 'pollution' ? 0.45 * Math.min(1, catProgress(cat, now) * 3) : vandal * 0.5; // smog darkens too
   if (e.mil) {
     const sink = e.ghostDim !== undefined ? ((e.ghostDim - 0.3) / 0.6) * MIL_TOP[stage] : 0; // swallowed: it goes down with its block
-    drawMilitary(S, i, j, y0 - sink, ease, stage, isPoor(i, j) && !e.ghostDim, e.seed || 0);
+    if (worn.size) S.wornAt = (x, z) => worn.has(Math.min(2, Math.max(0, Math.floor((x - coord(i)) / sub))) + 3 * Math.min(2, Math.max(0, Math.floor((z - coord(j)) / sub))));
+    drawMilitary(S, i, j, y0 - sink, ease, stage, shownPoor(e, now) && !e.ghostDim, e.seed || 0);
+    S.wornAt = null;
     if (vandal >= 1) for (let d = 0; d < 9; d++) { // debris
       const a = r(d, 20) * Math.PI * 2, rad = cell * (0.25 + 0.2 * r(d, 30)), size = cell * (0.03 + 0.03 * r(d, 40));
       S.box(coord(i) + cell / 2 + Math.cos(a) * rad, coord(j) + cell / 2 + Math.sin(a) * rad, size, size * 0.8, y0, size * 0.6, FX.debris[d % 2]);
@@ -1991,14 +2051,35 @@ function drawTown(S, e, now, F) {
     const br = broken(s);
     const cx = coord(i) + (s % 3 + 0.5) * sub, cz = coord(j) + (Math.floor(s / 3) + 0.5) * sub;
     const alongX = r(s, 1) < 0.5, pick = (list, n) => list[Math.floor(r(s, n) * list.length)];
-    S.shade = Z && inCorp && (p.kind === 'park' || p.kind === 'farm') ? 'corp' : baseShade; // a corporate district's ground is dark
+    S.shade = Z && inCorp && (p.kind === 'park' || p.kind === 'farm') ? 'corp' : worn.has(s) ? 'beige' : baseShade; // a corporate district's ground is dark
     switch (p.kind) {
-      case 'house': case 'house2': {
-        const w = sub * (alongX ? 0.62 : 0.5), d = sub * (alongX ? 0.5 : 0.62), h = (p.kind === 'house2' ? 0.62 : 0.32) * g * (br ? 0.55 : 1);
+      case 'house': {
+        const w = sub * (alongX ? 0.62 : 0.5), d = sub * (alongX ? 0.5 : 0.62), h = 0.32 * g * (br ? 0.55 : 1);
         S.box(cx, cz, w, d, y0, h, Z ? Z.wall : pick(TOWN.walls, 2));
         if (Z) S.box(cx, cz, w * 1.03, d * 1.03, y0 + h * 0.55, 0.05 * g, Z.band); // industrial yellow band
         if (!br) S.roof(cx, cz, w, d, y0 + h, 0.22 * g, alongX, Z ? Z.roof : pick(TOWN.roofs, 3)); // broken: the roof is gone
         tops[s] = y0 + h + (br ? 0 : 0.22 * g);
+        break;
+      }
+      case 'home': { // a Residential's: one story, a flat roof with a low edge
+        const w = sub * (alongX ? 0.74 : 0.6), d = sub * (alongX ? 0.6 : 0.74), h = 0.34 * g * (br ? 0.55 : 1), roof = Z ? Z.roof : pick(TOWN.flats, 3);
+        S.box(cx, cz, w, d, y0, h, Z ? Z.wall : TOWN.homeWall);
+        if (Z) S.box(cx, cz, w * 1.03, d * 1.03, y0 + h * 0.55, 0.05 * g, Z.band);
+        if (!br) S.box(cx, cz, w * 1.1, d * 1.1, y0 + h, 0.07 * g, roof); // broken: the roof is gone
+        tops[s] = y0 + h + (br ? 0 : 0.07 * g);
+        break;
+      }
+      case 'tank': { // a Residential's water tank, on four legs, over its roofs
+        const leg = 0.5 * g * (br ? 0.3 : 1), rad = sub * 0.27, hh = 0.36 * g, o = sub * 0.16, y1 = y0 + 0.03 + leg, y2 = y1 + hh;
+        S.box(cx, cz, sub * 0.9, sub * 0.9, y0, 0.03, Z ? Z.road : poor ? TOWN.soil : TOWN.grass);
+        for (const ox of [-o, o]) for (const oz of [-o, o]) S.box(cx + ox, cz + oz, sub * 0.06, sub * 0.06, y0 + 0.03, leg, TOWN.flat);
+        const wall = Z ? Z.wall : TOWN.tank, cap = Z ? Z.band : TOWN.tankCap;
+        for (let k = 0; k < 8; k++) {
+          const a0 = (k / 8) * Math.PI * 2, a1 = ((k + 1) / 8) * Math.PI * 2, P = (a, y) => [cx + Math.cos(a) * rad, y, cz + Math.sin(a) * rad];
+          S.quad(P(a1, y1), P(a0, y1), P(a0, y2), P(a1, y2), tmpCol.copy(wall).offsetHSL(0, 0, (k % 2) * -0.05).clone());
+          if (!br) S.tri(P(a1, y2), P(a0, y2), [cx, y2 + 0.14 * g, cz], tmpCol.copy(cap).offsetHSL(0, 0, (k % 2) * -0.05).clone());
+        }
+        tops[s] = y2;
         break;
       }
       case 'store': {
@@ -2092,6 +2173,7 @@ function setSoup(mesh, S) {
 }
 function rebuildTowns(now = performance.now()) {
   district = corpDistrict();
+  wornShown = wornKey();
   const S = soup(), F = soup();
   for (const e of entities) if (e.type === 'settle' && e.cell[0] < N && e.cell[1] < N) drawTown(S, e, now, F);
   for (const { g, k } of ghostsNow(now)) { // destroyed by pollution: fades (darkens, sinks) under the cloud
@@ -2117,7 +2199,7 @@ function settleBase(e, now = performance.now()) {
   const [i, j] = e.cell;
   if (destroyTarget === `${i},${j}`) return 'destroy';
   if (district.has(`${i},${j}`)) return 'district'; // a corporate district hides poverty and decline
-  if (isPoor(i, j)) return 'poor';
+  if (shownPoor(e, now)) return 'poor';
   if (e.declined && !catastropheOf(e, now)) return 'declined';
   if (e.mil) return 'military';
   if (apexDistrict.has(`${i},${j}`)) return 'apex';
@@ -2172,17 +2254,31 @@ let richRecover = new Map();      // 'i,j' → seconds left until that cell's ri
 function rollAllRichness() {
   richness = Int16Array.from({ length: N * N }, () => rollRichness());
   richRecover = new Map();
+  landHist = new Map();
 }
 const richIndex = (i, j) => { if (richness.length !== N * N) rollAllRichness(); return j * N + i; };
 const richAt = (i, j) => richness[richIndex(i, j)];
 // A settle died here: the land is freed and its richness rolled again (whatever the settle had is lost with it).
-function rerollCell(i, j) { if (i < N && j < N) richness[richIndex(i, j)] = rollRichness(); }
+function rerollCell(i, j) { if (i < N && j < N) { richness[richIndex(i, j)] = rollRichness(); landHist.delete(`${i},${j}`); } }
 // `why` (what changed it) marks a change the settle's history may note: only when its cell crosses the poor line (0)
 // is the crossing kept in richPending, and flushRich() writes it into the settle's history once its clock is current.
 const richPending = []; // { cell, d, why, kind?, roll? }
+// How a badland became one (0.76): what the bare land lost, one line for each cause in a row, and the life of the settle that
+// died there. `left`: the richness the story ends with; if the cell holds another, something healed it and the story is over.
+// Entries are replaced, never changed, so Undo can keep the same ones.
+let landHist = new Map(); // 'i,j' -> { left, list: [{ ev: 'took' | 'bad', why, d }, or a settle's own entries] }
+const landStory = (i, j) => { const h = landHist.get(`${i},${j}`); return h && h.left === richAt(i, j) ? h.list : []; };
+function noteLand(i, j, was, d, why) {
+  const old = landHist.get(`${i},${j}`), list = old && old.left === was ? old.list : [], last = list[list.length - 1];
+  const same = last && last.ev === 'took' && last.why === why, left = was + d;
+  landHist.set(`${i},${j}`, { left, list: [...(same ? list.slice(0, -1) : list), { ev: left > 0 ? 'took' : 'bad', d: d + (same ? last.d : 0), ...(why ? { why } : {}) }] });
+}
+// A settle died and its land is not rolled again: its history stays with the badland.
+function buryIn(e, why) { landHist.set(cellKey(e), { left: richAt(...e.cell), list: [...(e.hist || []), { ...clockNow(e), ev: 'bad', why }] }); }
 const addRichness = (i, j, d, why = null) => { // index first: richIndex may replace the array
   const k = richIndex(i, j), was = richness[k];
   richness[k] += d;
+  if (d < 0 && !hasEntity(i, j)) noteLand(i, j, was, d, why?.why);
   if (why && (was > 0) !== (richness[k] > 0)) richPending.push({ cell: [i, j], d, ...why });
 };
 function flushRich() {
@@ -2219,8 +2315,9 @@ function growTick() {
     tickBudget(dt);                       // the budget refills in both build modes
   }
   updateBudgetUI();
-  if (tool === 'cell' && !paused && now - logMinute > 60000) { logMinute = now; logEvent('a minute of play'); }
-  if (tool === 'cell' && !paused) { rolledNow = new Set(); growSettles(dt, now); checkCritterTriggers(now); } // settles grow only in Cell mode
+  if (tool === 'cell' && !paused && now - logMinute > 60000) { logMinute = now; logEvent('a minute of play', null, `Hubs gave the vault ${hubPaid}`); hubPaid = 0; }
+  if (tool === 'cell' && !paused) { rolledNow = new Set(); growSettles(dt, now); checkCritterTriggers(now); }
+  if (wornKey() !== wornShown) { rebuildTowns(now); requestRender(); } // closer to being poor, or further: only the towns are drawn again // settles grow only in Cell mode
   refreshLand(); // badlands and land props follow the richness
   updateCellView();
 }
@@ -2334,11 +2431,12 @@ function growSettles(dt, now = performance.now()) {
       addRichness(e.cell[0], e.cell[1], -CORP_RICHNESS, { why: 'takeover' }); showLoss(e.cell, now);
       return CORP_STAGE;
     }
-    if (roll === 1) { // a catastrophe: drains richness too; the old age shows while it plays
+    if (roll === 1 && naturalDisasters) { // a catastrophe: takes all the richness of its cell (0.79; 1 before) and an age; the old age shows while it plays
       const kind = st === 0 ? 'earthquake' : pickCatastrophe();
-      addRichness(e.cell[0], e.cell[1], -1, { why: 'disaster', kind });
+      const all = Math.max(0, richAt(e.cell[0], e.cell[1])), rich = richAt(e.cell[0], e.cell[1]);
+      if (all) addRichness(e.cell[0], e.cell[1], -all, { why: 'disaster', kind });
       if (st > 0) showLoss(e.cell, now); // an empty one is swallowed whole
-      catastrophes.set(cellKey(e), { kind, t0: now, from: st });
+      catastrophes.set(cellKey(e), { kind, t0: now, from: st, rich });
       struck.push({ kind, from: st, cell: [e.cell[0], e.cell[1]] });
       cause.set(e, kind);
       return st === 0 ? -1 : st - 1; // -1: an empty settle is swallowed by the earthquake
@@ -2366,23 +2464,26 @@ function growSettles(dt, now = performance.now()) {
   for (const [e, ticks, st] of towns) for (let n = 0; n < ticks; n++) { // a Farm that dies leaves the map at once
     const [i, j] = e.cell, roll = rollD4(), reach = d4Reach(roll);
     lastD4.push({ cell: [i, j], roll, stage: st });
-    if (st === 2) { // a Residential: 1 consumes 1 from a side cell that is not poor, at random; 2-4 its people work next door, only while a supplier opens the gate (0.50)
+    if (st === 2) { // a Residential: 1 consumes 1 from a side cell that is not poor, at random; while a supplier opens the gate (0.50), 2-3 its people work next door and 4 it earns 1 for itself, nothing for them (0.77)
       if (reach === 1) {
-        const rich = sideCells(i, j).filter(([a, b]) => !isPoor(a, b)); // never below 0
+        const rich = sideCells(i, j).filter(([a, b]) => { const o = settleOn(a, b); return !isPoor(a, b) && (!o || (!o.mil && [1, 2].includes(settleStage(o)))); }); // never below 0; only from land, a Farm or a Residential (0.77; towers safe too since 0.78)
         if (rich.length) { const q = rich[pickSide(rich.length)]; addRichness(...q, -1, { why: 'demand', roll }); showFlow(q, [i, j], 'drain', now); }
+        else if (!isPoor(i, j)) { addRichness(i, j, -1, { why: 'needs', roll }); showLoss([i, j], now); } // nothing left around it to take: it lives off its own (0.82)
       } else if (!isPoor(i, j) && besideRich(i, j, SUPPLIES_CITY)) {
-        for (const q of sideCells(i, j)) {
+        if (reach === 3) { addRichness(i, j, 1, { why: 'wages', roll }); showGain([i, j], now); }
+        else for (const q of sideCells(i, j)) {
           const o = settleOn(...q);
           if (o && (o.mil || settleStage(o) < CORP_STAGE)) { addRichness(...q, 1, { why: 'commerce', roll }); showFlow([i, j], q, 'give', now); } // never the land, nor a tower
         }
-        if (reach === 3) { addRichness(i, j, 1, { why: 'wages', roll }); showGain([i, j], now); }
       }
       continue;
     }
     if (st !== 1) { // tall buildings / skyscrapers: their own cell's richness and their extra people
       let [dr, dp] = D4_TALL[st][reach - 1];
       if (st === 3 && dr > 0 && !besideRich(i, j, SUPPLIES_HUB)) dr = 0; // a Hub with nobody to trade with earns nothing (its people still come)
-      if (dr < 0 || (dr > 0 && !isPoor(i, j))) { addRichness(i, j, dr, { why: reach === 1 ? 'neglect' : reach === 2 ? 'investment' : st === 3 ? 'boom' : 'crowding', roll }); if (dr > 0) showGain([i, j], now); else if (dr < 0) showLoss([i, j], now); } // a poor cell produces no richness (its people still come and go)
+      if (st === 3 && reach === 2) { if (dr && !isPoor(i, j)) payVault([i, j], dr, now); dr = 0; } // its 2-3 goes to the vault, not to itself (0.80)
+      if (st === 3 && reach === 3 && dr && !isPoor(i, j)) { payVault([i, j], 1, now); dr = 1; } // its 4: one for itself, one for the vault; a poor one keeps both, to get out of poverty (0.81)
+      if (dr < 0 || (dr > 0 && (st === 3 || !isPoor(i, j)))) { addRichness(i, j, dr, { why: reach === 1 ? 'neglect' : reach === 2 ? 'investment' : st === 3 ? 'boom' : 'crowding', roll }); if (dr > 0) showGain([i, j], now); else if (dr < 0) showLoss([i, j], now); } // a poor cell produces no richness (its people still come and go), but for a Hub's 4
       if (dp) { e.extraPop = (e.extraPop || 0) + dp; if (!e.extraPop) delete e.extraPop; }
       continue;
     }
@@ -2433,8 +2534,8 @@ function growSettles(dt, now = performance.now()) {
 }
 // ---------- a Farm lives off its own land (0.48) ----------
 // Its d4, the lowest face punishes and the highest rewards. With richness: 1 a bad season (-1) · 2 it tends its land (+1) ·
-// 3 nothing · 4 it gives 1 to each side settle and pays 1 for each; short of richness, to as many as it can pay, picked at
-// random. Poor: 1 it dies, and its worn-out land stays as it is, a badland (no re-roll) · 2, 3 nothing · 4 it takes 1 for
+// 3 nothing · 4 it gives 1 to each side settle and gains 1 for each (0.72; it paid 1 for each before, and often went poor).
+// Poor: 1 it dies, and its worn-out land stays as it is, a badland (no re-roll) · 2, 3 nothing · 4 it takes 1 for
 // itself from a side land (never a settle) that is not poor, at random. Returns true when it died. `stays`: it is still a
 // Farm after this tick (one whose d20 just changed its age does not die).
 // Supply is a gate (0.50): it moves no richness, it lets a settle beside it work. A Residential works only beside a Farm
@@ -2449,21 +2550,21 @@ function farmTick(e, roll, now, stays = true) {
   if (isPoor(i, j)) {
     if (roll === 1 && stays) {
       raiseDust(e, now, 0, 'its worn-out land');
+      buryIn(e, 'grave');
       entities = entities.filter((o) => o !== e);
       return true;
     }
     const land = roll === 4 ? sides.filter(([a, b]) => !hasEntity(a, b) && !isPoor(a, b)) : [];
     if (!land.length) return false;
     const q = land[pickSide(land.length)];
-    addRichness(...q, -1);
+    addRichness(...q, -1, { why: 'fed' });
     addRichness(i, j, 1, { why: 'forage', roll });
     showFlow(q, [i, j], 'drain', now);
   } else if (roll === 1) { addRichness(i, j, -1, { why: 'season', roll }); showLoss([i, j], now); }
   else if (roll === 2) { addRichness(i, j, 1, { why: 'tend', roll }); showGain([i, j], now); }
   else if (roll === 4) {
     const fed = sides.filter(([a, b]) => { const o = settleOn(a, b); return !!o && (o.mil || settleStage(o) > 0); }); // an empty settle has no use for a harvest (0.50)
-    while (fed.length > richAt(i, j)) fed.splice(pickSide(fed.length), 1); // it cannot pay for all: some go without
-    if (fed.length) addRichness(i, j, -fed.length, { why: 'given', roll }); // no red cube: the triangles show it leaving
+    if (fed.length) { addRichness(i, j, fed.length, { why: 'sold', roll }); showGain([i, j], now); } // as much as it gives (0.72): a 4 rewards the one who rolled it
     for (const q of fed) { addRichness(...q, 1, { why: 'trade', roll }); showFlow([i, j], q, 'give', now); }
   }
   return false;
@@ -2623,11 +2724,13 @@ function selectSettle(key) {
   requestRender();
 }
 let cvHistKey = '';
-const HIST_TONE = { up: 'good', down: 'bad', poll: 'bad', critter: 'bad', removed: 'good', poor: 'poor', rich: 'good', invest: 'good', bless: 'good' };
+const HIST_TONE = { up: 'good', down: 'bad', poll: 'bad', critter: 'bad', removed: 'good', poor: 'poor', rich: 'good', invest: 'good', bless: 'good', bad: 'poor' };
 const richWhy = (x) => x.why === 'disaster' ? (CATASTROPHES[x.kind] || 'disaster') : (RICH_WHY[x.why] || [''])[0];
 const withWhy = (head, x) => richWhy(x) ? `${head} · ${richWhy(x)}` : head;
 const histText = (x) => x.ev === 'found' ? (x.poor ? 'Founded · poor land' : 'Founded')
   : x.ev === 'poor' ? withWhy(`Poor · −${Math.abs(x.d || 0)}`, x)
+  : x.ev === 'bad' ? withWhy(`Badland${x.d ? ` · −${Math.abs(x.d)}` : ''}`, x)
+  : x.ev === 'took' ? withWhy(`−${Math.abs(x.d || 0)}`, x)
   : x.ev === 'rich' ? withWhy(`Rich again · +${Math.abs(x.d || 0)}`, x)
   : x.ev === 'up' ? `↑ ${ageLabel(x.to, x.mil)}`
   : x.ev === 'invest' ? `↑ ${ageLabel(x.to, x.mil)} · invested`
@@ -2680,13 +2783,24 @@ function cvNext(e) {
   $('cvNextCost').textContent = String(x.price); $('cvNextCost').classList.toggle('short', !x.enough);
   box.setAttribute('aria-label', `Next age, by itself: ${x.price} richness points of its own${x.enough ? '' : ', not enough yet'}`);
 }
-// The clock is a plain bar (0.68): it says when, never what. The map shows what the rolls do and the History keeps it; the slot
+// The clock is a bar in four parts, one a tick (0.74; plain in 0.68): it says when, never what. The map shows what the rolls do and the History keeps it; the slot
 // machine of 0.61 to 0.67 read as rolls that add up (docs/DESIGN.md).
 function cvClocks(n) { // null: no settle here, no number
   const b = $('cvClocksN'), txt = n == null ? '' : String(n);
   if (b.textContent === txt && $('cvClocks').dataset.n === txt) return;
   b.textContent = txt; $('cvClocks').dataset.n = txt;
   $('cvClocks').setAttribute('aria-label', n == null ? 'Clock' : `Clocks passed: ${n}`);
+}
+function showHist(list) { // the newest first; what the bare land lost has no time: no clock runs there
+  $('cvHist').replaceChildren(...list.slice().reverse().map((x) => {
+    const li = document.createElement('li'), what = document.createElement('span'), when = document.createElement('span');
+    what.className = 'what'; what.textContent = histText(x);
+    when.className = 'when'; when.textContent = x.c == null ? '' : `${x.c}:${x.t}`;
+    li.className = x.ev === 'poll' && !x.n ? '' : HIST_TONE[x.ev] || ''; // smog that harmed nothing reads plain
+    if (RICH_WHY[x.why]) li.title = RICH_WHY[x.why][1]; // the mechanic behind the story
+    li.append(what, when);
+    return li;
+  }));
 }
 function updateCellView() {
   const box = $('cellView');
@@ -2699,7 +2813,7 @@ function updateCellView() {
   cvNext(e);
   cvClocks(e ? e.clocks || 0 : null);
   const actsRow = () => { $('cvActs').hidden = $('cvAct').hidden && $('cvMil').hidden; };
-  if (!e) { // bare land: its richness, Age "Land" (or "Water"), an empty Clock, an empty History
+  if (!e) { // bare land: its richness, Age "Land" (or "Water"), an empty Clock, an empty History; a badland's tells how it became one (0.76)
     const r = richAt(cell[0], cell[1]);
     cvPills(r, HEAL_BADLAND_PRICE, null); actsRow();
     $('cvAge').textContent = r <= 0 ? 'Badland' : cellUnderWater(cell[0], cell[1]) ? 'Water' : 'Land';
@@ -2708,7 +2822,8 @@ function updateCellView() {
     fill.classList.remove('attack');
     fill.classList.add('snap'); fill.style.transform = 'scaleX(0)'; void fill.offsetWidth; fill.classList.remove('snap');
     cvShown = { key: `land ${selSettle}`, frac: 0 };
-    if (cvHistKey !== cvShown.key) { cvHistKey = cvShown.key; $('cvHist').replaceChildren(); }
+    const story = r <= 0 ? landStory(...cell) : [], hk = `${cvShown.key}|${JSON.stringify(story)}`;
+    if (cvHistKey !== hk) { cvHistKey = hk; showHist(story); }
     $('cvClock').setAttribute('aria-valuenow', '0');
     return;
   }
@@ -2729,15 +2844,7 @@ function updateCellView() {
   const hk = `${key}|${(e.hist || []).length}`;
   if (hk !== cvHistKey) { // rebuilt only when another settle is shown or an event was added
     cvHistKey = hk;
-    $('cvHist').replaceChildren(...(e.hist || []).slice().reverse().map((x) => {
-      const li = document.createElement('li'), what = document.createElement('span'), when = document.createElement('span');
-      what.className = 'what'; what.textContent = histText(x);
-      when.className = 'when'; when.textContent = `${x.c}:${x.t}`;
-      li.className = x.ev === 'poll' && !x.n ? '' : HIST_TONE[x.ev] || ''; // smog that harmed nothing reads plain
-      if (RICH_WHY[x.why]) li.title = RICH_WHY[x.why][1]; // the mechanic behind the story
-      li.append(what, when);
-      return li;
-    }));
+    showHist(e.hist || []);
   }
   $('cvClock').setAttribute('aria-valuenow', String(Math.floor(frac * 100 + 1e-9)));
 }
@@ -2781,8 +2888,8 @@ const POP_ADD = [0, 1500, 7000, 15000, 50000, 0, 0]; // added on reaching each a
 const POP_OF_STAGE = POP_ADD.map((_, st) => POP_ADD.slice(0, st + 1).reduce((a, b) => a + b, 0));
 const settlePop = (e) => Math.max(0, POP_OF_STAGE[settleStage(e)] + (e.mil ? MIL_POP[settleStage(e)] : 0) + (e.extraPop || 0)); // its age's people + the extra ones (d4)
 const population = () => entities.reduce((sum, e) => sum + (e.type === 'settle' ? settlePop(e) : 0), 0);
-// Urban spots (0.32): a pill for each age, its icon and how many settles there are now; grey where there is none. Empty
-// settles have no pill. [stage, name (tooltip and screen readers), icon]
+// Urban spots (0.32): each age's icon and how many settles there are now, in a strip a row (0.74); faded where there is none.
+// Empty settles are not counted. [stage, name (tooltip and screen readers), icon]
 const URBAN = {
   civ: [
     [1, 'Farms', '<path d="M2 8 8 3l6 5"/><path d="M3.8 7v6.3h8.4V7"/><path d="M8 13.3v-3"/>'], // a house
@@ -2810,8 +2917,8 @@ function updateUrbanUI() {
   const key = JSON.stringify(n);
   if (key === urbanKey) return;
   urbanKey = key;
-  const pill = (cls, name, icon, v) => `<span class="urban-pill ${cls}${v ? '' : ' none'}" role="img" aria-label="${name}: ${v}" title="${name}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><b>${v.toLocaleString('en-US')}</b></span>`;
-  box.innerHTML = Object.keys(URBAN).map((row) => `<div class="urban-row">${URBAN[row].map(([st, name, icon]) => pill(row, name, icon, n[row][st])).join('')}</div>`).join('');
+  const spot = (name, icon, v) => `<span class="urban-spot${v ? '' : ' none'}" role="img" aria-label="${name}: ${v}" title="${name}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><b>${v.toLocaleString('en-US')}</b></span>`;
+  box.innerHTML = Object.keys(URBAN).map((row) => `<div class="urban-row ${row}">${URBAN[row].map(([st, name, icon]) => spot(name, icon, n[row][st])).join('')}</div>`).join('');
 }
 // Collected richness flies to the vault (0.35; cubes since 0.47, they were numbers): a stream of richness cubes, one a
 // point up to CHAIN_MAX, and the vault's total climbs as each lands. Only for show: `vault` already holds the points.
@@ -2840,12 +2947,24 @@ function flyToVault(points, from) {
   }
   updatePopulationUI();
 }
+// A settle that works for the vault (0.80): the points are there at once, and a cube flies from the settle while its flow is shown.
+let hubPaid = 0; // since the last minute of the log
+function payVault(cell, n, now) {
+  vault += n; hubPaid += n;
+  if (!document.hidden && flowSeen({ from: cell, to: cell })) { const [left, top] = cellOnScreen(cell, 3); flyToVault(n, { left, top, width: 0, height: 0 }); }
+  updatePopulationUI();
+}
+function cellOnScreen(cell, up) { // where a point over a cell is seen, in page pixels
+  const r = canvas.getBoundingClientRect();
+  bubbleP.set(coord(cell[0]) + SIZE / N / 2, critterGround(...cell) + up, coord(cell[1]) + SIZE / N / 2).project(viewCam());
+  return [r.left + ((bubbleP.x + 1) / 2) * r.width, r.top + ((1 - bubbleP.y) / 2) * r.height];
+}
 // The other way (0.45): a new Corporate Nexus empties the vault, and its points fly out to the tower as red cubes.
 function flyFromVault(points, cell, up = 5, cls = 'out') { // up: how high over the ground they go; cls: '' green, 'out' red
-  const from = $('vault').querySelector('.rich-icon').getBoundingClientRect(), r = canvas.getBoundingClientRect();
+  const from = $('vault').querySelector('.rich-icon').getBoundingClientRect();
   if (!(points > 0) || !from.width) return;
-  bubbleP.set(coord(cell[0]) + SIZE / N / 2, critterGround(...cell) + up, coord(cell[1]) + SIZE / N / 2).project(viewCam());
-  const x0 = from.left + from.width / 2, y0 = from.top + from.height / 2, x1 = r.left + ((bubbleP.x + 1) / 2) * r.width, y1 = r.top + ((1 - bubbleP.y) / 2) * r.height;
+  const [x1, y1] = cellOnScreen(cell, up);
+  const x0 = from.left + from.width / 2, y0 = from.top + from.height / 2;
   const n = Math.min(CHAIN_MAX, points), mx = (x0 + x1) / 2, my = Math.min(y0, y1) + Math.abs(y1 - y0) * 0.12;
   const steps = Array.from({ length: 13 }, (_, q) => { const k = q / 12, a = (1 - k) ** 2, b = 2 * k * (1 - k), c = k * k;
     return { transform: `translate(${(a * x0 + b * mx + c * x1).toFixed(1)}px, ${(a * y0 + b * my + c * y1).toFixed(1)}px) scale(${(0.7 + 0.5 * k).toFixed(2)})`, opacity: q === 0 || q === 12 ? 0 : 1 }; });
@@ -2882,12 +3001,20 @@ function corporateHeist(e, now) {
   flyFromVault(lost, e.cell);
 }
 function cutChain() { chain = []; $('richChain').replaceChildren(); } // the vault changed under it, or it is out of sight
+// The Urban Level (0.75): the highest age standing now, 0 for empty settles to 4 for a Financial District, and 5 for an Apex.
+// A Corporate Nexus is not a level but a distortion: while one stands there is none to read. The military does not count.
+function urbanLevel() {
+  const ages = entities.filter((e) => e.type === 'settle' && !e.mil).map(settleStage);
+  if (ages.includes(CORP_STAGE)) return '-';
+  return ages.includes(APEX_STAGE) ? 5 : Math.max(0, ...ages);
+}
 function updatePopulationUI() {
   updateUrbanUI();
   const box = $('population');
   box.hidden = !cellTool();
   if (!box.hidden) $('popValue').textContent = population().toLocaleString('en-US');
-  $('vault').hidden = box.hidden;
+  $('vault').hidden = $('urbanLevel').hidden = $('counts').hidden = box.hidden;
+  if (!box.hidden) { const l = urbanLevel(); $('urbanLevelValue').textContent = l; $('urbanLevel').classList.toggle('none', !l); }
   if (box.hidden && chain.length) cutChain();
   if (!box.hidden) $('vaultValue').textContent = Math.max(0, vault - chain.reduce((a, o) => a + o.add, 0)).toLocaleString('en-US'); // what is still flying has not landed
   $('pollution').hidden = box.hidden;
@@ -3193,7 +3320,8 @@ let critterFx = [];  // { kind: 'boom' | 'splash' | 'splat' | 'heal', cell, t0 }
 let critterFlags = null; // the triggers' last state ({ pop, corp, poor }); null = take the current state without a spawn
 let critterTarget = null; // Destroy mode: the critter under the pointer (drawn red)
 let critterRand = Math.random;
-let critterSpawns = true; // tests: false = triggers never send critters
+let critterSpawns = true; // false = triggers never send critters: the tests, and the console's crittermood --off (0.73)
+let naturalDisasters = true; // false = a settle's d20 of 1 does nothing: the console's godmood --off (0.73)
 let critterAuto = true;   // tests: false = the frame loop draws critters but does not move them (critterTick by hand)
 const critterMesh = vcMesh();
 critterMesh.castShadow = true;
@@ -3307,6 +3435,7 @@ function rageTick(c, dt, now) { // true: the land changed
   const at = (x) => c.t >= x && c.t - dt < x, roar = (s) => { c.bubble = { text: 'ROAR!', until: now + s * 1000 }; };
   if (at(RAGE.molt)) { critterFx.push({ kind: 'molt', cell: [...c.cell], t0: now }); c.bubble = null; }
   if (at(RAGE.take)) {
+    c.bubble = { text: 'WAARGH!', until: now + 1100 }; // its mouth stays open while the cubes come (0.71)
     const lost = emptyVault();
     logEvent('the vault was emptied', c.cell, `the blue critter took ${nf(lost)}`);
     flyFromVault(lost, c.cell, SIZE / N, '');
@@ -3458,7 +3587,8 @@ function critterPose(c, now) {
   const shake = c.state === 'blow' ? c.t / CRITTER_BLOW : c.state !== 'rage' ? 0 : c.t < RAGE.molt ? c.t / RAGE.molt : (c.t - RAGE.roar) / (RAGE.boom - RAGE.roar);
   if (shake > 0) { const k = Math.min(1, shake); x += Math.sin(now / 25) * 0.03 * cell * k; z += Math.cos(now / 31) * 0.03 * cell * k; } // it trembles
   const look = c.state === 'rage' ? sm((c.t - RAGE.up) / 0.25) * (1 - sm((c.t - RAGE.roar) / 0.2)) : 0; // its head: 1 looks straight up
-  return { x, y: y - sink * 1.15 * cell, z, look, walkPh, roar, drop, hole, ground: y, sink };
+  const arms = roar || (c.state === 'rage' && c.t >= RAGE.up); // up from its look at the vault to the end
+  return { x, y: y - sink * 1.15 * cell, z, look, arms, walkPh, roar, drop, hole, ground: y, sink };
 }
 const rageCalm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const rageBlink = (t) => { const f = rageCalm.matches ? 0 : 5; return ((1.2 * t + (f * t * t) / (2 * RAGE.molt)) % 1) >= 0.5; }; // from about 1 blink a second to 6
@@ -3491,7 +3621,7 @@ function drawCritter(S, c, now) {
   const blue = c.state === 'rage' && (c.t >= RAGE.molt || rageBlink(c.t)), M = blue ? CRIT_BLUE : CRIT;
   const col = (k) => hit ? CRIT.hit : k;
   const B = (a, b, y, la, lb, h, k) => S.box(p.x + fx * a + rx * b, p.z + fz * a + rz * b, Math.abs(fx) * la + Math.abs(rx) * lb, Math.abs(fz) * la + Math.abs(rz) * lb, p.y + y, h, col(k));
-  const breathe = Math.sin(now / 420 + c.seed) * 0.012 * u, sw = Math.sin(p.walkPh), open = p.roar ? 0.13 * u * (0.7 + 0.3 * Math.sin(now / 60)) : 0.03 * u;
+  const breathe = Math.sin(now / 420 + c.seed) * 0.012 * u, sw = Math.sin(p.walkPh), open = p.roar ? (0.13 + 0.09 * p.look) * u * (0.7 + 0.3 * Math.sin(now / 60)) : 0.03 * u;
   // legs (alternate while walking)
   for (const sd of [-1, 1]) B(sw * sd * 0.08 * u, sd * 0.15 * u, Math.max(0, sw * sd) * 0.05 * u, 0.17 * u, 0.15 * u, 0.2 * u, M.dark);
   B(0, 0, 0.18 * u + breathe, 0.52 * u, 0.58 * u, 0.42 * u, M.skin);           // chubby body
@@ -3524,8 +3654,8 @@ function drawCritter(S, c, now) {
   }
   // four arms held forward (raised while roaring)
   for (const [lv, sd] of [[0, -1], [0, 1], [1, -1], [1, 1]]) {
-    const yA = p.roar ? (0.68 + lv * 0.1) * u : (0.42 - lv * 0.1) * u;
-    B(p.roar ? 0.12 * u : 0.36 * u, sd * 0.32 * u, yA + breathe, p.roar ? 0.1 * u : 0.3 * u, 0.08 * u, p.roar ? 0.24 * u : 0.07 * u, M.skin);
+    const yA = p.arms ? (0.68 + lv * 0.1) * u : (0.42 - lv * 0.1) * u;
+    B(p.arms ? 0.12 * u : 0.36 * u, sd * 0.32 * u, yA + breathe, p.arms ? 0.1 * u : 0.3 * u, 0.08 * u, p.arms ? 0.24 * u : 0.07 * u, M.skin);
   }
 }
 // A destroyed settle leaves a cloud of dust for a moment (0.35), whatever destroyed it; the taller it was, the higher
@@ -3539,7 +3669,8 @@ function raiseDust(e, now = performance.now(), wait = 0, by = '') {
 // Land that turns into a badland gives a smaller, brown puff (0.39); none where a settle's cloud already rises.
 const SOIL_SECONDS = 1.2, SOIL = ['#9a7a58', '#b39472', '#7b5d40'].map(C);
 function raiseSoil(cells, now = performance.now()) {
-  for (const q of cells) logEvent('land turned badland', q);
+  const by = { demand: 'a Residential', fed: 'a poor Farm beside it', collect: 'the player', grave: 'a Farm that died poor there', missile: 'a missile' };
+  for (const q of cells) logEvent('land turned badland', q, `because: ${by[landStory(...q).slice(-1)[0]?.why] || 'unknown'}`);
   for (const [i, j] of cells) if (!critterFx.some((f) => f.kind === 'dust' && f.cell[0] === i && f.cell[1] === j)) critterFx.push({ kind: 'soil', cell: [i, j], t0: now });
   startCritterLoop();
 }
@@ -4175,8 +4306,9 @@ function missileStrike([i, j], now = performance.now()) {
     const dead = entities.filter((e) => e.cell[0] === a && e.cell[1] === b);
     for (const e of dead) { raiseDust(e, now, 0, 'the missile'); if (isCorporation(e)) fallen.push(e.cell); }
     if (dead.length) { entities = entities.filter((e) => !dead.includes(e)); growing.delete(`${a},${b}`); catastrophes.delete(`${a},${b}`); }
-    const k = richIndex(a, b);
-    richness[k] = dead.length ? 0 : Math.min(0, richness[k]);
+    const k = richIndex(a, b), was = richness[k];
+    richness[k] = dead.length ? 0 : Math.min(0, was);
+    if (dead.length) buryIn(dead[0], 'missile'); else if (was > 0) noteLand(a, b, was, -was, 'missile');
   }
   for (const q of fallen) corporateCollapse(q);
   flushRich();
@@ -4533,6 +4665,7 @@ function afterInvest(msg, cell) {
   requestRender();
   cellMsg(msg, '', cell);
 }
+const HUB_CRIES = ['Noo!', 'Why?'];
 function collectRichness(i, j) {
   const r = richAt(i, j), e = settleOn(i, j);
   if (e && settleStage(e) === CORP_STAGE) { cellMsg('You cannot take richness from corporations!', 'err', [i, j]); return false; } // 0.33
@@ -4541,6 +4674,7 @@ function collectRichness(i, j) {
   addRichness(i, j, -r, { why: 'collect' });
   vault += r;
   if (!e) critterRobbed(i, j);
+  if (e && !e.mil && settleStage(e) === 3) sayAt([i, j], HUB_CRIES[Math.floor(Math.random() * HUB_CRIES.length)], performance.now()); // all its richness, at once (0.81)
   afterInvest(hasEntity(i, j) ? `Collected ${r} richness points into the vault` : `Collected ${r} richness points: the land is a badland now`, [i, j]);
   return true;
 }
@@ -4621,7 +4755,7 @@ function cellUnderWater(i, j) {
 // Cell mode, Entity: Settle → a click on a cell branches: under water → a water settle, on land → a settle.
 // Settles already standing under water (old saves, a raised water level) are left alone: the rule applies only when building.
 function addSettleAt(i, j) {
-  if (hasEntity(i, j)) { cellMsg('This cell already has a settle. Use Destroy mode (D) to remove it', 'err'); return false; }
+  if (hasEntity(i, j)) { cellMsg('This cell already has a settle. Use Destroy mode (R) to remove it', 'err'); return false; }
   if (isPoor(i, j)) { blinkCells([[i, j]]); cellMsg("Badland: nothing can be built here", 'err'); return false; } // the land must be at least 1 rich (0.24)
   if (cellUnderWater(i, j)) return addWaterSettleAt(i, j);
   if (cellSlope(i, j) > SETTLE_MAX_SLOPE) { blinkCells([[i, j]]); cellMsg("Can't build here: too steep", 'err'); return false; }
@@ -5481,7 +5615,7 @@ canvas.addEventListener('pointermove', (e) => {
     if (e.pointerId === paint.pointerId) { paint.x = e.clientX; paint.y = e.clientY; }
     return;
   }
-  if (idlePress || e.buttons) return;
+  if (idlePress || e.buttons || nav?.alt) return;
   updateHover(e);
 });
 
@@ -5706,13 +5840,82 @@ function zoomFrame(now) {
   else zoomAnim = false;
 }
 
+function zoomBy(f) {
+  view.targetDist = THREE.MathUtils.clamp(view.targetDist * f, NAV.minDist, NAV.maxDist);
+  if (!zoomAnim) { zoomAnim = true; zoomLast = performance.now(); requestAnimationFrame(zoomFrame); }
+}
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   if (drag || paint) return;
   const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1; // lines / pages → pixels
-  view.targetDist = THREE.MathUtils.clamp(view.targetDist * Math.exp(e.deltaY * unit * NAV.zoomStep), NAV.minDist, NAV.maxDist);
-  if (!zoomAnim) { zoomAnim = true; zoomLast = performance.now(); requestAnimationFrame(zoomFrame); }
+  zoomBy(Math.exp(e.deltaY * unit * NAV.zoomStep));
 }, { passive: false });
+
+// Without a mouse (0.70, for a laptop's trackpad): W A S D glide over the ground, Z and X zoom in and out, and Alt with the
+// pointer moving orbits, no button held. Never with Ctrl: Ctrl+W would close the tab, and Ctrl+Z is Undo.
+const CAMERA_KEYS = { KeyW: [0, 1, 0], KeyS: [0, -1, 0], KeyA: [-1, 0, 0], KeyD: [1, 0, 0], KeyZ: [0, 0, -1], KeyX: [0, 0, 1] }; // right, ahead, away
+const KEY_PAN = 0.75, KEY_ZOOM = 1.3, KEY_EASE = 12; // a second: parts of the camera's distance, e-folds; how fast it starts and stops
+const keysDown = new Set(), glide = [0, 0];
+let keyLoop = false, keyLast = 0;
+function keyFrame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - keyLast) / 1000)), want = [0, 0, 0];
+  keyLast = now;
+  for (const c of keysDown) CAMERA_KEYS[c].forEach((v, k) => { want[k] += v; });
+  const len = Math.hypot(want[0], want[1]) || 1, ease = 1 - Math.exp(-KEY_EASE * dt);
+  for (const k of [0, 1]) glide[k] += (want[k] / len - glide[k]) * ease; // diagonals are no faster
+  const moving = Math.hypot(...glide) > 0.01;
+  if (moving && !drag && !paint) {
+    navR.set(1, 0, 0).applyQuaternion(camera.quaternion); navR.y = 0; navR.normalize();
+    navU.crossVectors(WORLD_UP, navR); // ahead, along the ground
+    navR.multiplyScalar(glide[0]).addScaledVector(navU, glide[1]).multiplyScalar(KEY_PAN * view.dist * dt);
+    camera.position.add(navR);
+    view.focus.add(navR);
+    cameraChanged();
+    if (nav?.alt) showPivot(getPivot(nav.pivot));
+  }
+  if (want[2] && !drag && !paint) zoomBy(Math.exp(want[2] * KEY_ZOOM * dt));
+  if (keysDown.size || moving) { requestAnimationFrame(keyFrame); return; }
+  keyLoop = false; glide.fill(0);
+  if (lastPointer && !nav) updateHover(lastPointer); // another cell is under the still pointer now
+}
+function cameraKey(code) { // false: not one of them
+  if (!CAMERA_KEYS[code]) return false;
+  keysDown.add(code);
+  if (!keyLoop) { keyLoop = true; keyLast = performance.now(); requestAnimationFrame(keyFrame); }
+  return true;
+}
+function showPivot(p) {
+  pivotGeom.attributes.position.setXYZ(0, p.x, p.y, p.z);
+  pivotGeom.attributes.position.needsUpdate = true;
+  pivotMarker.visible = true;
+}
+const endAlt = () => { if (nav?.alt) endNav({ pointerId: nav.pointerId }); };
+window.addEventListener('keyup', (e) => {
+  keysDown.delete(e.code);
+  if (e.key === 'Alt') endAlt();
+  if (e.key === 'Meta') keysDown.clear(); // a Mac sends no keyup for the letters held with it
+});
+window.addEventListener('blur', () => { keysDown.clear(); endAlt(); }); // the keyup goes to another window
+window.addEventListener('pointermove', (e) => {
+  if (nav?.alt) {
+    if (!e.altKey) { endAlt(); return; }
+    const dx = e.clientX - nav.x, dy = e.clientY - nav.y;
+    nav.x = e.clientX; nav.y = e.clientY;
+    if (dx || dy) orbit(dx, dy);
+  } else if (e.altKey && !e.buttons && e.pointerType !== 'touch' && e.target === canvas && !nav && !drag && !paint) {
+    nav = { alt: true, pointerId: e.pointerId, mode: 'orbit', x: e.clientX, y: e.clientY, pivot: getPivot(new THREE.Vector3()) };
+    showPivot(nav.pivot);
+    hovered = -1;
+    showMarker(-1);
+    canvas.style.cursor = 'grabbing';
+    requestRender();
+  }
+}, true);
+canvas.addEventListener('pointerdown', (e) => { // a trackpad taps by accident while it orbits: nothing is built or destroyed
+  if (!nav?.alt) return;
+  if (tool === 'brush' || e.button === 1) endAlt(); // Alt + click picks a height; the middle button orbits
+  else { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 
 canvas.addEventListener('pointerdown', (e) => {
   if (e.button !== 1 || drag || paint || nav) return;
@@ -5730,7 +5933,7 @@ canvas.addEventListener('pointerdown', (e) => {
   requestRender();
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (!nav || e.pointerId !== nav.pointerId) return;
+  if (!nav || nav.alt || e.pointerId !== nav.pointerId) return;
   const dx = e.clientX - nav.x, dy = e.clientY - nav.y;
   nav.x = e.clientX;
   nav.y = e.clientY;
@@ -5962,7 +6165,7 @@ function loadBrush() {
 const undoStack = [], redoStack = [];
 function snapshot() {
   if (richness.length !== N * N) rollAllRichness();
-  return { N, H: H.slice(), groups: cloneGroups(groups), tags: tags.slice(), properties: cloneProps(properties), entities: cloneEntities(entities), richness: richness.slice(), richRecover: [...richRecover], vault };
+  return { N, H: H.slice(), groups: cloneGroups(groups), tags: tags.slice(), properties: cloneProps(properties), entities: cloneEntities(entities), richness: richness.slice(), richRecover: [...richRecover], landHist: new Map(landHist), vault };
 }
 function pushUndo(s) {
   undoStack.push(s);
@@ -5994,7 +6197,7 @@ function applySnapshot(s) {
     const now = new Map(entities.map((e) => [cellKey(e), e]));
     entities = cloneEntities(s.entities).map((e) => { const c = now.get(cellKey(e)); return c && ![].concat(s.exact || []).includes(cellKey(e)) ? { ...e, stage: c.stage, age: c.age, seed: c.seed, mil: c.mil, declined: c.declined, ...(c.tower !== undefined ? { tower: c.tower } : {}), extraPop: c.extraPop, clocks: c.clocks, hist: c.hist } : e; }); // `exact`: an investment's settle comes back whole
   }
-  if (s.richness) { richness = s.richness.slice(); richRecover = new Map(s.richRecover || []); } // Undo / Redo restore richness
+  if (s.richness) { richness = s.richness.slice(); richRecover = new Map(s.richRecover || []); landHist = new Map(s.landHist || []); } // Undo / Redo restore richness
   if (Number.isInteger(s.pollution)) pollution = s.pollution; // only Rebirth and Load carry it
   if (Number.isInteger(s.vault)) { cutChain(); vault = s.vault; updatePopulationUI(); }
   renderPropMenu();
@@ -6066,7 +6269,7 @@ densityInput.addEventListener('input', () => {
   groups = cloneGroups(src.groups);
   entities = n === src.N ? cloneEntities(src.entities) : resampleEntities(src.entities, src.N, n);
   if (n !== src.N) { critters = []; critterFx = []; flows = []; clearUnits(); critterFlags = null; } // critters do not survive a density change
-  if (n === src.N) { richness = src.richness.slice(); richRecover = new Map(src.richRecover); }
+  if (n === src.N) { richness = src.richness.slice(); richRecover = new Map(src.richRecover); landHist = new Map(src.landHist); }
   else { N = n; rollAllRichness(); catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; } // the cells changed size: every cell is rolled again
   if (n !== src.N) {
     for (const g of groups) g.vertices = resampleSet(g.vertices.map(([i, j]) => j * (src.N + 1) + i), src.N, n).map((v) => [v % (n + 1), Math.floor(v / (n + 1))]);
@@ -6251,23 +6454,76 @@ $('waterNum').addEventListener('input', (e) => { if (e.target.value !== '' && Nu
 $('waterNum').addEventListener('change', () => syncWaterInputs());
 $('waterNum').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 
+// ---------- the developer console (0.73, builder only): Ctrl+Shift+U ----------
+// For playtests. The switches last until the page is reloaded, and every code is written in the activity log: a game played
+// with one must not be read as a normal one.
+const DEV_CODES = {
+  motherlode: () => {
+    pushUndo(snapshot());
+    vault += 100000;
+    updatePopulationUI(); updateCellView(); save(); requestRender();
+    return `+100,000. The vault has ${nf(vault)}`;
+  },
+  'godmood --on': () => { naturalDisasters = true; return 'Natural disasters: on'; },
+  'godmood --off': () => { naturalDisasters = false; return 'Natural disasters: off'; },
+  'crittermood --on': () => { // what already calls them does not count: a trigger must come on again, as when a map opens
+    if (!critterSpawns) { critterSpawns = true; critterFlags = null; }
+    return 'Critters: on';
+  },
+  'crittermood --off': () => { // those on the map leave too
+    const n = critters.length;
+    critterSpawns = false; critterFlags = null; critterTarget = null; critters = []; hero = null;
+    rebuildCritters(); refreshLand(); updateCellView(); requestRender();
+    return `Critters: off${n ? ` (${n} left the map)` : ''}`;
+  },
+};
+const devPast = []; // codes typed: arrow up and down
+let devAt = 0;
+const devSay = (text) => { $('devIn').placeholder = text; }; // the answer waits in the empty input, until the next key
+function runDevCode(typed) {
+  const code = typed.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!code) return;
+  devPast.push(code); devAt = devPast.length;
+  const found = Object.hasOwn(DEV_CODES, code) && DEV_CODES[code];
+  if (!found) { devSay('Unknown code'); return; }
+  const said = found();
+  devSay(said);
+  logEvent('console', null, `${code} · ${said}`);
+}
+function toggleDevConsole() {
+  const box = $('devConsole');
+  box.hidden = !box.hidden;
+  if (box.hidden) { $('devIn').blur(); return; }
+  devSay('');
+  $('devIn').value = '';
+  $('devIn').focus();
+}
+$('devIn').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { runDevCode(e.target.value); e.target.value = ''; }
+  else if (e.key === 'Escape') { e.stopPropagation(); toggleDevConsole(); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); devAt = Math.max(0, Math.min(devPast.length, devAt + (e.key === 'ArrowUp' ? -1 : 1))); e.target.value = devPast[devAt] || ''; }
+});
+
 $('playPause').addEventListener('click', (e) => { setPaused(!paused); e.currentTarget.blur(); });
 window.addEventListener('keydown', (e) => {
   const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
   const typing = (sel) => e.target instanceof Element && e.target.matches(sel);
   if (ctrl && key === 's') { e.preventDefault(); if (!CITY && !savesDlg.open) quickSave(); return; }
   if (ctrl && key === 'o') { e.preventDefault(); if (!CITY && !savesDlg.open) openSavesDialog('open'); return; }
+  if (ctrl && e.shiftKey && e.code === 'KeyU') { e.preventDefault(); if (!CITY && !savesDlg.open && !e.repeat) toggleDevConsole(); return; }
   if (savesDlg.open || !$('propPanel').hidden) return;
   if (ctrl && (key === 'y' || (key === 'z' && e.shiftKey)) && !typing('input[type="text"], textarea')) { e.preventDefault(); redo(); return; }
   if (ctrl && key === 'z' && !typing('input[type="text"], textarea')) { e.preventDefault(); undo(); return; }
-  if (typing('input[type="number"], input[type="text"], textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (typing('input[type="number"], input[type="text"], textarea') || e.ctrlKey || e.metaKey) return;
+  if (cameraKey(e.code)) { e.preventDefault(); return; } // with Alt too: moving while it orbits
+  if (e.altKey) return;
   if (e.key === 'Escape' && faceTool()) { if (faceSel.size) clearFaceSelection(); selectSettle(null); return; }
   if (e.key === 'Escape' && !$('tagPick').classList.contains('open') && selection.size) { clearSelection(); return; }
   const k = e.key.toLowerCase();
   if (k === 'v') setTool('vertex');
   else if (k === 'f') setTool('face');
   else if (k === 'c') setTool('cell');
-  else if (k === 'd') setTool('destroy');
+  else if (k === 'r') setTool('destroy'); // D moves the camera (0.70)
   else if (k === 'b') setTool('brush');
   else if (k === 'p' && cellTool()) setPaused(!paused);
   else if (k === 'h' && tool === 'cell' && !CITY && !hero) { // builder only, for playtests: the hero without its d20
@@ -6862,6 +7118,8 @@ window.addEventListener('keydown', (e) => {
 // A save is the exported .glb itself: the meshes for other programs, plus the editor state in the group's glTF
 // "extras" (three.js userData), so the tool can read it back exactly.
 const SAVE_FORMAT = 4; // 2: tags and vertex groups; 3: property library, groups refer to it by name (docs/DESIGN.md chapter 4); 4: entities on cells
+// The stories that still hold, for a save: [[i, j, richness left, entries]].
+const landStories = () => [...landHist].map(([k, h]) => [...k.split(',').map(Number), h.left, h.list]).filter(([i, j]) => i < N && j < N && !hasEntity(i, j) && landStory(i, j).length);
 function editorState() {
   return {
     format: SAVE_FORMAT, size: SIZE, N, H: Array.from(H), water: { ...water }, strata: { ...strata },
@@ -6871,6 +7129,7 @@ function editorState() {
     entities: cloneEntities(entities),
     richness: Array.from(richness.length === N * N ? richness : (rollAllRichness(), richness)),
     richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), // [[i, j, seconds left]]
+    landHist: landStories(),
     budget: +budget.toFixed(3),
     vault,
     pollution,
@@ -6962,8 +7221,8 @@ function validDef(n, p) {
 // A saved history, checked entry by entry (unknown or broken entries are dropped).
 function readHist(h) {
   const age = (v) => Number.isInteger(v) && v >= 0 && v <= APEX_STAGE;
-  return (Array.isArray(h) ? h : []).filter((x) => x && Number.isInteger(x.c) && x.c >= 0 && Number.isInteger(x.t) && x.t >= 0 && x.t < SETTLE_TICKS && HIST_EVENTS.includes(x.ev))
-    .map((x) => ({ c: x.c, t: x.t, ev: x.ev, ...(typeof x.kind === 'string' && (x.kind in CATASTROPHES) ? { kind: x.kind } : {}), ...(age(x.to) ? { to: x.to } : {}), ...(Number.isInteger(x.n) && x.n >= 0 && x.n <= 3 ? { n: x.n } : {}),
+  return (Array.isArray(h) ? h : []).filter((x) => x && HIST_EVENTS.includes(x.ev) && ((Number.isInteger(x.c) && x.c >= 0 && Number.isInteger(x.t) && x.t >= 0 && x.t < SETTLE_TICKS) || (x.c === undefined && ['took', 'bad'].includes(x.ev))))
+    .map((x) => ({ ...(x.c === undefined ? {} : { c: x.c, t: x.t }), ev: x.ev, ...(typeof x.kind === 'string' && (x.kind in CATASTROPHES) ? { kind: x.kind } : {}), ...(age(x.to) ? { to: x.to } : {}), ...(Number.isInteger(x.n) && x.n >= 0 && x.n <= 3 ? { n: x.n } : {}),
       ...(Number.isInteger(x.d) && x.d && Math.abs(x.d) <= 9999 ? { d: x.d } : {}), ...(x.why in RICH_WHY ? { why: x.why } : {}),
       ...(Number.isInteger(x.roll) && x.roll >= 1 && x.roll <= 4 ? { roll: x.roll } : {}), ...(x.poor === true ? { poor: true } : {}), ...(x.mil === true && x.to <= SETTLE_MAX_STAGE ? { mil: true } : {}) }));
 }
@@ -7042,6 +7301,8 @@ function applyState(s) {
   for (const r of Array.isArray(s.richRecover) ? s.richRecover : []) {
     if (Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 0 && r[1] >= 0 && r[0] < s.N && r[1] < s.N && Number.isFinite(r[2]) && r[2] > 0 && richness.length === s.N * s.N) richness[r[1] * s.N + r[0]] = rollRichness(); // a re-roll still waiting in an old save happens now (0.24)
   }
+  landHist = new Map();
+  for (const r of Array.isArray(s.landHist) ? s.landHist : []) if (Array.isArray(r) && r.slice(0, 3).every(Number.isInteger) && r[0] >= 0 && r[1] >= 0 && r[0] < s.N && r[1] < s.N) landHist.set(`${r[0]},${r[1]}`, { left: r[2], list: readHist(r[3]) });
   budget = Number.isFinite(s.budget) ? Math.min(BUDGET_MAX, Math.max(0, s.budget)) : 0; // files without it start empty
   cutChain();
   vault = Number.isInteger(s.vault) && s.vault > 0 ? s.vault : 0;
@@ -7294,7 +7555,7 @@ function save(edit = true) {
   if (edit && !dirty) { dirty = true; updateDocName(); }
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({ N, H: Array.from(H, (h) => +h.toFixed(3)), water, strata, tags, properties, groups, entities,
-      richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), budget: +budget.toFixed(3), vault, pollution, actors: actorsState(), name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
+      richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), landHist: landStories(), budget: +budget.toFixed(3), vault, pollution, actors: actorsState(), name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
   } catch { /* storage full or blocked */ }
 }
 function load() {
@@ -7401,12 +7662,12 @@ window.terrainBuilder = {
   settlePop, D4_TALL, CORP_MODELS, setTowerRoll(fn) { rollTower = fn || (() => Math.floor(Math.random() * CORP_MODELS.length)); }, population, POP_OF_STAGE, get critters() { return critters; }, get critterFx() { return critterFx; }, spawnCritter, critterTick, killCritterAt, critterAt, critterHit, critterStrike, critterSearch, critterClaimed, CRITTER_AIM, CRITTER_STEP, CRITTER_DIG, CRITTER_UNDER, CRITTER_RISE, CRITTER_BLOW, CRITTER_RADIUS, CRITTER_GIFT, RAGE, rageBlink, HEAL_SECONDS, checkCritterTriggers, critterTriggers,
   get critterFlags() { return critterFlags; }, get cellMsgCell() { return cellMsgCell; }, cellMsg, pivotNow: () => getPivot(new THREE.Vector3()).toArray(), critterWeight, setCritterSpawns(on) { critterSpawns = on; critterFlags = null; }, setCritterAuto(on) { critterAuto = on; }, setCritterRand(fn) { critterRand = fn || Math.random; }, attackedBy, critterMesh, rebuildCritters, get district() { return district; }, corpDistrict, CRITTER_FALL, CRITTER_LAND, CRITTER_DIE, get critterTarget() { return critterTarget; }, startCritterLoop, get budget() { return budget; }, setBudget(v, lock = false) { budget = v; budgetLocked = lock; updateBudgetUI(); }, budgetBand, budgetAllows, BUDGET_BANDS, tickBudget,
   get units() { return units; }, get missiles() { return missiles; }, milTimers, lastCombat, newUnit, unitTick, militaryTimers, critterSense, missileStrike, pathStep, startCritterLoop, UNIT_TICK, MISSILE_SECONDS, unitsState,
-  CATASTROPHES, updateCellView, naturalNext, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, landSides, towersFiring, crittersAround,
+  CATASTROPHES, urbanLevel, updatePopulationUI, landStory, editorState, applyState, updateCellView, naturalNext, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, landSides, towersFiring, crittersAround,
   setPickSide(fn) { pickSide = fn || ((n) => Math.floor(Math.random() * n)); },
   SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
   endCatastrophes() { catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; rebuildSettles(); requestRender(); },
-  farmTick, pickFaces, besideRich, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP_MAX, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, healCell, removeSettleAt, get vault() { return vault; }, get pollution() { return pollution; }, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
+  wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP_MAX, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, healCell, removeSettleAt, get vault() { return vault; }, get pollution() { return pollution; }, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
   setRichness(i, j, v) { const k = richIndex(i, j); richness[k] = v; rebuildSettles(); requestRender(); }, setRichRoll(fn) { rollRichness = fn || (() => RICHNESS_RANGE[0] + Math.floor(Math.random() * (RICHNESS_RANGE[1] - RICHNESS_RANGE[0] + 1))); }, growSettles, d20Reach, lastRolls, setD20(fn) { rollD20 = fn || (() => 1 + Math.floor(Math.random() * 20)); }, d20() { return rollD20(); }, saveWorking() { save(false); }, rebuildTowns, SETTLE_STAGE_SECONDS, get growing() { return growing.size; },
   faceSel, wire, get hoverFaces() { return hoverFaces; }, get tool() { return tool; }, get destroyTarget() { return destroyTarget; }, selFaceMesh, hoverFaceMesh, hoverOutline, getPivot,
   // screen position of a face's centroid (for tests)
