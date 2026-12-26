@@ -110,8 +110,8 @@
   #population { display: flex; align-items: center; gap: 6px; color: var(--ink); cursor: default; }
   #population[hidden] { display: none; }
   #population svg { width: 16px; height: 16px; color: var(--muted); }
-  #population.warn, #population.warn svg { color: #e03131; } #population.warn { animation: popWarn 0.55s ease-in-out infinite alternate; } @keyframes popWarn { to { transform: scale(1.18); } }
-  @media (prefers-reduced-motion: reduce) { #population.warn { animation: none; } }
+  #population.warn, #population.warn svg, #vault.warn { color: #e03131; } #population.warn, #vault.warn { animation: popWarn 0.55s ease-in-out infinite alternate; } @keyframes popWarn { to { transform: scale(1.18); } }
+  @media (prefers-reduced-motion: reduce) { #population.warn, #vault.warn { animation: none; } }
   #popValue { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
   /* The vault (0.27): richness points collected from the land, beside the population */
   #vault { display: flex; align-items: center; gap: 6px; color: var(--ink); cursor: default; }
@@ -151,7 +151,14 @@
   #cvNextCost { font-weight: 700; margin-left: 1px; }
   #cvNext .rich-icon { width: 14px; height: 14px; } /* it is a cost, in richness (0.74) */
   #cvNextCost.short { color: #e03131; }
-  #cvStars { display: flex; gap: 2px; padding-right: 7px; }
+  #cvStars { display: flex; gap: 2px; margin-top: 4px; } /* under its name (0.94) */
+  /* the military and the vault (0.94): a tap gives a point; red, and what is missing, while it cannot do its work */
+  .cv-pill.give { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px #cbd5de; touch-action: manipulation; }
+  .cv-pill.give svg { width: 17px; height: 17px; }
+  .cv-pill.rich.needs { box-shadow: 0 0 0 2px #e03131; }
+  #cvNeed { display: flex; align-items: center; gap: 3px; font-size: 12px; color: #e03131; padding-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #cvNeed[hidden] { display: none; }
+  #cvNeed .rich-icon { width: 14px; height: 14px; }
   #cvStars[hidden] { display: none; }
   #cvStars svg { display: block; width: 17px; height: 17px; fill: #ccd3da; }
   #cvStars svg.on { fill: #f2ab00; }
@@ -170,6 +177,41 @@
   .cv-pill.heal { background: #4caf50; color: #fff; }
   .cv-pill.military { background: #6b7440; color: #fff; }
   .cv-pill.short { opacity: 0.45; }
+  /* The market (0.97): a Financial District's board, in the clock's own two columns, so that its ticks fall under the clock's */
+  #cvRisk { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  #cvRisk[hidden], #cvSectors[hidden], #cvChart[hidden] { display: none; }
+  #cvRiskN { color: var(--ink); }
+  #cvSectors { grid-column: 1 / -1; grid-row: 3; display: flex; flex-direction: column; }
+  #cvSectors button { height: 44px; display: flex; align-items: center; padding: 0 0 0 4px; border: 0; border-radius: 8px; background: none; color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  #cvSectors button svg { width: 24px; height: 24px; display: block; }
+  #cvSectors button:hover, #cvSectors button:active { background: #e9eef3; }
+  #cvSectors button.wait svg { opacity: 0.45; } #cvSectors button.risky { color: #e03131; } #cvSectors button.closed { color: #c3ccd5; }
+  #cvSectors button.closed, #cvSectors button.risky, #cvSectors button.wait { cursor: default; }
+  #cvChart { grid-column: 2; grid-row: 3; position: relative; height: 176px; pointer-events: none; box-shadow: inset 0 0 0 1px #cfe0ec; border-radius: 6px; }
+  #cvChart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #cvChart path { fill: none; vector-effect: non-scaling-stroke; stroke: #7b8794; stroke-width: 2; stroke-linecap: round; }
+  #cvChart .grid path { stroke: #e2ebf2; stroke-width: 1; } #cvChart .ticks path { stroke: #bfd2e0; stroke-width: 1; }
+  #cvChart path.up { stroke: #1c9ad6; } #cvChart path.down { stroke: #d63636; }
+  #cvDots i { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #7b8794; }
+  #cvDots i.up { background: #1c9ad6; } #cvDots i.down { background: #d63636; }
+  #cvDots b { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 700; font-size: 12.5px; line-height: 1; color: var(--ink); background: rgba(255, 255, 255, 0.9); border-radius: 4px; padding: 1px 3px; }
+  #cvDots .bet { position: absolute; width: 25%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; border: 1.5px solid #35b6ea; background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  #cvDots .bet svg { position: relative; width: 14px; height: 14px; color: var(--muted); } #cvDots .bet span { position: relative; }
+  #cvDots .bet em { position: absolute; left: 0; top: 0; bottom: 0; background: #bfe6f7; transform-origin: left center; animation: betFill 0.5s linear both; } @keyframes betFill { from { transform: scaleX(0); } }
+  #cvDots .bet u { position: absolute; top: -7px; bottom: -7px; width: 0; }
+  #cvDots .bet u::before, #cvDots .bet u::after { content: ''; position: absolute; left: -5px; border: 5px solid transparent; }
+  #cvDots .bet u::before { top: 0; border-top: 7px solid var(--ink); border-bottom: 0; } #cvDots .bet u::after { bottom: 0; border-bottom: 7px solid var(--ink); border-top: 0; }
+  #cvDots .bet.dead { border-color: #e03131; color: #e03131; }
+  #cvDots .bet.won { border-color: #3cb043; background: #f1fbe9; color: #23831a; animation: betWon 0.4s ease-out; } #cvDots .bet.won em { background: #c9efb9; }
+  #cvDots .bet.lost { border-color: #e03131; background: #fff1f1; color: #d02020; animation: betLost 0.16s ease-in-out 3 alternate; } #cvDots .bet.lost em { background: #f7c4c4; }
+  #cvDots .bet.won em, #cvDots .bet.lost em { animation: none; }
+  @keyframes betWon { 40% { transform: scale(1.18); } } @keyframes betLost { to { background: #f08a8a; } }
+  @media (prefers-reduced-motion: reduce) { #cvDots .bet, #cvDots .bet em { animation: none !important; } }
+  #cellView.market #cvClocks { min-width: 40px; }
+  @media (max-height: 460px) { #cellView.market .cv-head { margin-bottom: 4px; } #cvSectors button { height: 34px; } #cvChart { height: 136px; } #cellView.market .cv-foot { display: none; } } /* a phone on its side: the four rows fit */
+  #cellView.market ~ #histCard #cvHist { max-height: max(90px, min(240px, calc(100vh - 560px))); }
+  .cv-foot { display: flex; align-items: flex-end; }
+  #cvCoord { margin: 6px 0 0 auto; padding-left: 8px; font-size: 11.5px; line-height: 14px; color: var(--muted); opacity: 0.75; white-space: nowrap; font-variant-numeric: tabular-nums; } /* the cell, as the activity log writes it (0.88) */
   #cvActs { display: flex; gap: 8px; margin-top: 10px; }
   #cvActs[hidden] { display: none; }
   .cv-rich-line { display: flex; align-items: center; gap: 5px; }
@@ -221,7 +263,7 @@
   .menu .menu-title:disabled, .menu .menu-title:disabled:hover { opacity: 0.4; cursor: default; background: transparent; }
   .menu-title:disabled .menu-value { color: var(--muted); }
   /* bottom right, from the bottom up: title and version, the action buttons, the save name */
-  #brand { bottom: 9px; right: 16px; font-size: 12px; color: #9aaebf; pointer-events: none; }
+  #brand { bottom: 9px; right: 16px; font-size: 12px; color: #6f8799; pointer-events: none; }
   #docName {
     bottom: 76px; right: 16px; font-size: 12px; color: var(--muted); text-align: right; pointer-events: none;
     white-space: nowrap; max-width: 420px; overflow: hidden; text-overflow: ellipsis;
@@ -230,7 +272,8 @@
   #docName.dirty::after { content: ' · unsaved'; color: var(--accent); }
 
   /* MODE / CAMERA menus */
-  .menus { display: flex; gap: 18px; align-items: flex-start; position: relative; z-index: 3; }
+  .menus { display: flex; gap: 18px; align-items: flex-start; position: relative; z-index: 3; width: max-content; }
+  .menus::before { content: ''; position: absolute; inset: -5px -7px; z-index: -1; border-radius: 10px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); } /* over the blue sky its orange words were lost (0.98) */
   .menu { position: relative; }
   .menu-title {
     display: flex; align-items: center; gap: 7px; margin: 0; padding: 3px 7px; border: 0; border-radius: 7px;
@@ -412,6 +455,8 @@
   /* one strip a row (0.74): as separate pills they looked like buttons */
   .urban-row { display: flex; align-self: flex-start; padding: 5px 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.9); color: var(--ink); box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); }
   .urban-row.mil { background: #6b7440; color: #fff; }
+  .urban-row.land { background: #7b5d40; color: #fff; } /* the badlands, in the colour of their ground (0.95), beside the military */
+  .urban-line { display: flex; gap: 6px; }
   .urban-spot { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 52px; padding: 0 5px; font-size: 13px; line-height: 1.35; white-space: nowrap; }
   .urban-spot b { font-weight: 700; font-variant-numeric: tabular-nums; }
   .urban-spot.none { opacity: 0.45; }
@@ -693,7 +738,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v0.87</div>
+<div class="ui" id="brand">City Builder v1.00</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -825,18 +870,21 @@
 <div class="ui" id="cellSide" hidden>
 <section class="card" id="cellView" hidden aria-label="Cell View">
   <div class="cv-head">
-    <h2 id="cvAge"></h2>
+    <div class="cv-name"><h2 id="cvAge"></h2><div id="cvStars" role="img" hidden></div></div>
     <div class="cv-rich-wrap">
-      <div class="cv-rich-line"><span id="cvPoor" hidden>Poor</span><button class="cv-pill heal" id="cvHeal" hidden></button><button class="cv-pill rich" id="cvRichBtn" aria-label="Collect this cell's richness into the vault"><span class="rich-icon"></span><span id="cvRich"></span></button></div>
+      <div class="cv-rich-line"><span id="cvPoor" hidden>Poor</span><button class="cv-pill heal" id="cvHeal" hidden></button><button class="cv-pill give" id="cvGive" aria-label="Give it 1 richness point from the vault" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2" width="12.4" height="10.8" rx="1.8"/><circle cx="8" cy="7.4" r="2.5"/><path d="M8 4.9v1.4M8 8.500v1.400M5.500 7.400h1.400M9.100 7.400h1.400M4 12.800v1.400M12 12.800v1.400"/></svg></button><button class="cv-pill rich" id="cvRichBtn" aria-label="Collect this cell's richness into the vault"><span class="rich-icon"></span><span id="cvRich"></span></button></div>
       <div id="cvNext" role="img" hidden>Next <span id="cvNextCost"></span><span class="rich-icon"></span></div>
-      <div id="cvStars" role="img" hidden></div>
+      <div id="cvNeed" hidden></div>
     </div>
   </div>
   <div class="cv-row">
     <div id="cvClocks" role="img" aria-label="Clock"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.300"/><path d="M8 4.500V8l2.400 1.500"/></svg><b id="cvClocksN"></b></div>
     <div id="cvClock" role="progressbar" aria-label="Clock" aria-valuemin="0" aria-valuemax="100"><div id="cvClockFill"></div></div>
+    <div id="cvRisk" hidden><b id="cvRiskN"></b></div>
+    <div id="cvSectors" hidden></div>
+    <div id="cvChart" hidden></div>
   </div>
-  <div id="cvActs" hidden><button class="cv-pill" id="cvAct" hidden></button><button class="cv-pill military" id="cvMil" hidden></button></div>
+  <div class="cv-foot"><div id="cvActs" hidden><button class="cv-pill" id="cvAct" hidden></button><button class="cv-pill military" id="cvMil" hidden></button></div><span class="builder-only" id="cvCoord"></span></div>
 </section>
 <section class="card folded" id="histCard" aria-label="History">
   <div class="card-head"><h2>History</h2><button class="fold" aria-expanded="false" aria-label="Unfold History">▲</button></div>
@@ -975,8 +1023,14 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 viewport.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#d6e6f0');
-scene.fog = new THREE.Fog('#d6e6f0', 140, 300); // FOG below: Isometric shifts it
+// The sky (0.98): blue above, pale below, painted behind the picture, so it is the same from every side.
+const SKY = ['#62b4ee', '#9bd2f6', '#dff2fd'];
+const skyCanvas = Object.assign(document.createElement('canvas'), { width: 4, height: 512 }), skyInk = skyCanvas.getContext('2d'), skyFade = skyInk.createLinearGradient(0, 0, 0, 512);
+SKY.forEach((c, k) => skyFade.addColorStop([0, 0.5, 1][k], c));
+skyInk.fillStyle = skyFade; skyInk.fillRect(0, 0, 4, 512);
+scene.background = new THREE.CanvasTexture(skyCanvas);
+scene.background.colorSpace = THREE.SRGBColorSpace;
+scene.fog = new THREE.Fog(SKY[1], 140, 300); // FOG below: Isometric shifts it
 
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1000); // the navigation rig, and the Perspective view
 // Isometric view: an orthographic camera that copies the rig's orientation. Its frustum is sized so the view centre
@@ -1267,16 +1321,17 @@ const SETTLE_STAGE_SECONDS = 12;  // time in Cell mode between stages (the clock
 const SETTLE_TICKS = 4;           // the clock is divided in 4 ticks; on each one a settle does its thing (towns: the d4)
 // The town's d4, a 4 ladder:  1 | 2-3 | 4.  Residential and up read it in these bands; a Farm (town) reads each face (farmTick).
 const D4_THRESHOLDS = [2, 4];
-// Tall buildings and skyscrapers roll the same d4 on each tick, on their own cell: [richness, people] per band (1 | 2-3 | 4).
-// The people are extra, kept on the settle (`extraPop`) until it loses an age or is removed.
-const D4_TALL = { 3: [[-2, -100], [1, 0], [2, 100]], 4: [[-2, -100], [2, 200], [-2, 300]] };
+// A Commercial Hub rolls the same d4 on each tick, on its own cell: its richness per band (1 | 2-3 | 4). It moved a few people too until
+// 0.97: noise beside the thousands of an age. A Financial District rolls none since 0.97: it invests (the market).
+// `extraPop`: the people a Yelloot took from a settle (below 0), until it loses an age or is removed.
+const D4_HUB = [-2, 1, 2];
 const d4Reach = (roll) => 1 + D4_THRESHOLDS.filter((t) => roll >= t).length;
 let rollD4 = () => 1 + Math.floor(Math.random() * 4);
 let pickSide = (n) => Math.floor(Math.random() * n); // which side cell a city's demand falls on
 const lastD4 = []; // for tests
 const SETTLE_MAX_STAGE = 4;   // skyscrapers: the last age reached by the d20 ladder
 const CORP_STAGE = 5;         // the corporate tower: a 20 on skyscrapers, if the cell's richness is CORP_RICHNESS or more
-const CORP_RICHNESS = 100;    // needed, and drained, to build it (3 until 0.45); the new tower also empties the vault
+const CORP_RICHNESS = 320;    // needed, and drained, to build it (3 until 0.45, 100 until 0.97); the new tower also empties the vault
 const CORP_RADIUS = 3;        // its pollution reaches the settles whose cell centres are within this many cells
 // The Apex (0.27): the peak of civilization, bought from skyscrapers only (a skyscraper that evolves by itself still
 // becomes a corporate tower). It heals instead of polluting: its blessing reaches APEX_RADIUS cells.
@@ -1288,22 +1343,23 @@ const APEX_RADIUS = 3;
 //   first, then from the vault. Heal a badland: HEAL_BADLAND_PRICE. Heal a poor settle: the price of the step into its
 //   age (an empty settle: the first step's); a corporate tower cannot be healed.
 const EVOLVE_PRICE = [5, 30, 50, 160, 150]; // a Hub → a Financial District: 160 (0.82; 75 before)
-const HEAL_BADLAND_PRICE = 100;
+const HEAL_BADLAND_PRICE = 20; // 100 until 0.91: nobody healed. Above the 8 a land can have, so healing to collect again never pays
 // What an age costs a settle that evolves by itself (0.44): needed, and drained, from its own richness. From a Farm on:
 // half of EVOLVE_PRICE, rounded up (Farm → Residential 15 since 0.76; 5 before). A Commercial Hub earns fast among Residentials:
 // 80 since 0.81 (38 before). The military does not evolve this way since 0.87: it earns stars (earnStar).
 const NATURAL_PRICE = [1, ...[1, 2, 3].map((st) => Math.ceil(EVOLVE_PRICE[st] / 2))];
 const naturalPrice = (st) => NATURAL_PRICE[st];
 // Ages closed for now (0.86, docs/DESIGN.md): nothing becomes one, by itself, bought, converted or blessed; those in older games stay
-// and work as always. `agesOpen` is only for the tests, which keep their rules alive.
+// and work as always. The Corporate Nexus is open again since 0.97, by itself only. `agesOpen` is only for the tests, which keep their rules alive.
 let agesOpen = false;
-const ageOpen = (st, mil = false) => agesOpen || st <= (mil ? 1 : SETTLE_MAX_STAGE);
-const evolvePrice = (st, mil = false) => !ageOpen(st + 1, mil) ? null : mil ? (st < SETTLE_MAX_STAGE ? MIL_PRICE[st + 1] : null) : st <= SETTLE_MAX_STAGE ? EVOLVE_PRICE[st] : null;
-const healPrice = (st, mil = false) => mil ? MIL_PRICE[st] : st === CORP_STAGE ? null : st === APEX_STAGE ? EVOLVE_PRICE[SETTLE_MAX_STAGE] : EVOLVE_PRICE[Math.max(0, st - 1)];
+const ageOpen = (st, mil = false) => agesOpen || st <= (mil ? 1 : CORP_STAGE);
+const evolvePrice = (st, mil = false) => !ageOpen(mil ? st + 1 : nextStage(st), mil) ? null : mil ? (st < SETTLE_MAX_STAGE ? MIL_PRICE[st + 1] : null) : st <= SETTLE_MAX_STAGE ? EVOLVE_PRICE[st] : null;
+const healPrice = (st, mil = false) => mil || st === CORP_STAGE ? null : st === APEX_STAGE ? EVOLVE_PRICE[SETTLE_MAX_STAGE] : EVOLVE_PRICE[Math.max(0, st - 1)];
 const nextStage = (st) => st === SETTLE_MAX_STAGE ? APEX_STAGE : st + 1;
 // Military settles (0.29, docs/DESIGN.md "Military"): a settle with `mil: true`. It keeps its stage (0-4) and its clock,
 // under military names, looks and rules: 0 Watch Tower · 1 Garrison · 2 Fortress · 3 Hexagon · 4 Silo (the top).
-//   Becoming an age costs MIL_PRICE[age], by converting its civilian counterpart or by Evolve; healing a poor one, too.
+//   Becoming an age costs MIL_PRICE[age], by converting its civilian counterpart or by Evolve. A poor one is not healed (0.94): the
+//   player gives it points from the vault, one a tap (giveRichness).
 //   No military settle takes from its neighbours (0.87); they only receive: from them and from a Hexagon.
 //   Stars (0.87, earnStar): a critter beaten is a star, up to MIL_STARS; each adds a roll of richness, and the last one evolves
 //   the settle for free. Their d20 only brings disasters. Losing an age loses the stars.
@@ -1335,13 +1391,13 @@ const cloneEntities = (list) => (list || []).map((e) => ({ type: e.type, cell: [
 //   (a key of RICH_WHY, disaster with its `kind`, d4 causes with their `roll`); a settle
 //   founded on poor land has `poor` on its found entry. A settle that is swallowed or destroyed is gone, and its history
 //   with it.
-const HIST_EVENTS = ['took', 'bad', 'found', 'up', 'down', 'poll', 'critter', 'arrive', 'removed', 'poor', 'rich', 'invest', 'bless', 'convert', 'star'];
+const HIST_EVENTS = ['took', 'bad', 'found', 'up', 'down', 'poll', 'critter', 'arrive', 'removed', 'poor', 'rich', 'invest', 'bless', 'convert', 'star', 'supply', 'market'];
 // What changed a settle's land, as the story reads it (docs/DESIGN.md, "What the mechanics mean"); the mechanic behind
 // each shows on hover. The d4 rolls keep their face in `roll`.
 const RICH_WHY = {
   expansion: ['expansion', 'Evolving drains richness: 1 to a Farm, 15 to a Residential, 25 to a Commercial Hub, 80 to a Financial District.'],
   disaster: ['', 'A d20 roll of 1 drains 1 richness'],
-  takeover: ['corporate takeover', 'Becoming a corporate tower drains 100 richness, and empties the vault'],
+  takeover: ['corporate takeover', 'Becoming a Corporate Nexus drains 320 richness, and empties the vault'],
   overwork: ['overworked land', 'Before v0.28: a Farm\'s d4 rolled 1, −1 richness on its own cell'],
   trade: ["a nearby farm's harvest", 'A nearby Farm\'s d4 rolled 4: it gives 1 richness to each side settle that is not empty'],
   season: ['a bad season', 'A Farm\'s d4 rolled 1: −1 richness'],
@@ -1354,15 +1410,18 @@ const RICH_WHY = {
   needs: ['lived off its own', 'A Residential\'s d4 rolled 1 with nothing to take around it: −1 richness of its own'],
   wages: ['wages brought home', 'A Residential\'s d4 rolled 4, with a Farm or a Commercial Hub beside it that is not poor: +1 richness'],
   market: ['residential market', 'Before v0.50: a Residential\'s d4 rolled 4, +1 richness to each side cell and to its own'],
-  neglect: ['neglect', 'Tall buildings or skyscrapers d4 rolled 1: −2 richness, −100 people'],
-  investment: ['investment', 'Skyscrapers d4 rolled 2–3: +2 richness, +200 people'],
-  boom: ['boom', 'Tall buildings d4 rolled 4: +1 richness, or +2 while it is poor, with a Farm, a Residential or a Financial District beside it that is not poor; +100 people'],
-  crowding: ['overcrowding', 'Skyscrapers d4 rolled 4: −2 richness, +300 people'],
+  neglect: ['neglect', 'A Commercial Hub\'s d4 rolled 1: −2 richness'],
+  investment: ['investment', 'Before v0.97: a Financial District\'s d4 rolled 2 or 3, +2 richness'],
+  boom: ['boom', 'A Commercial Hub\'s d4 rolled 4: +1 richness, or +2 while it is poor, with a Farm, a Residential or a Financial District beside it that is not poor'],
+  crowding: ['overcrowding', 'Before v0.97: a Financial District\'s d4 rolled 4, −2 richness'],
+  won: ['an investment that paid', 'What an investment wins first takes the district out of poverty; the rest goes to the vault'],
+  lost: ['a failed investment', 'What an investment loses comes from the vault, and from the district when the vault is empty'],
   ruins: ['ruins returned to the land', 'A critter strike gives +1 richness'],
   gift: ["a critter's sacrifice", 'A critter with nothing left to hunt explodes: +3 richness to the cell below'],
   collect: ['collected into the vault', 'The player collected all of this cell\'s richness into the vault'],
   invest: ['invested in its evolution', 'The player bought its evolution: the price came first from its own richness'],
   heal: ['healed from the vault', 'The player healed it with points from the vault: its richness was rolled again'],
+  vault: ['from the vault', 'The player gave it points from the vault, one by one'],
   arm: ['spent on arming it', 'The player converted it into a military settle: the price came first from its own richness'],
   levy: ['taken by the military', 'Before v0.87: a military settle beside it took richness for itself'],
   requisition: ['taken from its neighbours', 'Before v0.87: it took richness from the settles beside it'],
@@ -1376,6 +1435,7 @@ const RICH_WHY = {
   collapse: ['a corporation collapsed', 'The Corporate Nexus beside it was destroyed: its richness fell to 0'],
   fed: ['a poor Farm fed on it', 'A poor Farm beside it rolled a 4 on its d4: it took 1 richness from this land'],
   grave: ['a poor Farm died here', 'A poor Farm\'s d4 rolled 1: it died, and left its land worn out'],
+  tornado: ['a tornado passed', 'The planet\'s d20 rolled 3 or 4: a tornado takes all the richness of the land it falls on'],
   missile: ['a missile struck here', 'A missile leaves only badlands around the place it hits'],
   rest: ['the land rested', 'The cell\'s richness re-rolled after a settle was removed there (saves from before 0.24)'],
 };
@@ -1389,7 +1449,7 @@ const settleStage = (e) => Math.min(APEX_STAGE, e.stage || 0);
 // Evolution is decided by a d20. Its faces are split into 5 bands (steps) by the thresholds below (a threshold is the
 // lowest face that enters a band):  1-4 | 5-9 | 10-14 | 15-19 | 20.  The reach of a roll is the step it lands in
 // (a 5 reaches step 2). Each age lives in a band: step 1 empty settle, 2 town, 3 city, 4 tall buildings, 5 skyscrapers
-// (step = stage + 1). On each clock change a settle rolls: a 1 always drops it one age (an empty settle stays empty);
+// (step = stage + 1). On each clock change a settle rolls: a 1 may bring a disaster that drops it one age (settleDisaster);
 // otherwise it evolves one age (never more) if its neighbour rule passes and the roll reaches the band of its next age.
 const D20_THRESHOLDS = [5, 10, 15, 20];
 const d20Reach = (roll) => 1 + D20_THRESHOLDS.filter((t) => roll >= t).length;
@@ -1573,17 +1633,29 @@ function townPlan(seed, stage) {
 // Where a settle grows from: its elements that changed at the last stage rise over GROW_SECONDS.
 const growing = new Map(); // cellKey → performance.now() at the stage change
 
-// ---------- catastrophes: a d20 roll of 1, made visible ----------
+// ---------- catastrophes, made visible ----------
+// Since 0.92 (Ricardo) fire and vandalism are the settle's own (its d20 of 1, settleDisaster); tornados and earthquakes are the
+// planet's, which does not care who lives where (planetTick).
 // The logic drops the settle an age at once, but for CATASTROPHE_SECONDS the settle still shows its old age while one
-// of four catastrophes plays on it; then the degraded town appears. An empty settle (nothing to burn or break) always
-// gets the earthquake.
+// of four catastrophes plays on it; then the degraded town appears. An empty settle has nothing to burn or break: only the
+// planet destroys it.
 //   earthquake: the block and everything on it shakes up and down, with dust at its foot.
 //   fire:       2-3 elements burn: rising, flickering box particles (yellow → orange → red) and grey box smoke.
 //   vandalism:  everything darkens, about half the elements break (lower, roofless, snapped) with box debris around.
 //   tornado:    a spinning funnel of boxes crosses the cell, debris orbiting its foot.
 const CATASTROPHE_SECONDS = 2.2;
 const CATASTROPHES = { earthquake: 'Earthquake', fire: 'Fire', vandalism: 'Vandalism', tornado: 'Tornado' };
-let pickCatastrophe = () => Object.keys(CATASTROPHES)[Math.floor(Math.random() * 4)];
+// A settle's 1 on its d20: a coin (d4) says what may happen. 1-2, vandals: only where most of the 3 x 3 around it is poor or nearly
+// (0 to VANDAL_RICH points), otherwise nothing (null); 3-4, fire (1.00; until then it also needed a 4 on another d4).
+const VANDAL_RICH = 2;
+let disasterDie = () => 1 + Math.floor(Math.random() * 4);
+function neglected(i, j) {
+  let worn = 0, all = 0;
+  for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) if (a >= 0 && b >= 0 && a < N && b < N) { all++; if (richAt(a, b) <= VANDAL_RICH) worn++; }
+  return worn > all / 2;
+}
+const settleDisaster = (e) => disasterDie() <= 2 ? (neglected(...e.cell) ? 'vandalism' : null) : 'fire';
+let pickCatastrophe = settleDisaster;
 const catastrophes = new Map(); // cellKey → { kind, t0, from: the age shown while it plays }
 const fx = vcMesh();            // fire, smoke, tornado and dust boxes
 fx.castShadow = false;
@@ -1609,6 +1681,7 @@ function wornCells(e, now = performance.now()) {
 const wornKey = () => entities.map((e) => e.type === 'settle' ? Math.max(0, Math.min(WORN + 1, shownRich(e))) : '').join();
 let wornShown = '';
 const shownStage = (e, now = performance.now()) => { const c = catastropheOf(e, now); return c ? c.from : settleStage(e); };
+const planetFx = []; // { kind: 'tornado' | 'earthquake', cell, t0 }: the planet's, over cells with no settle
 const catProgress = (c, now) => Math.min(1, Math.max(0, (now - c.t0) / ((c.t1 || c.t0 + CATASTROPHE_SECONDS * 1000) - c.t0)));
 function quakeOffset(e, now) {
   const c = catastropheOf(e, now);
@@ -2183,6 +2256,10 @@ function rebuildTowns(now = performance.now()) {
     drawTown(S, { ...g, stage: g.ghostFrom, ghostDim: 0.3 + 0.6 * k }, now, F);
   }
   for (const p of pollutions) if (now - p.t0 < POLLUTION_SECONDS * 1000) drawPollution(F, p, now);
+  for (const p of planetFx) if (now - p.t0 < CATASTROPHE_SECONDS * 1000 && p.cell[0] < N && p.cell[1] < N) {
+    const [i, j] = p.cell, y = heightAt(coord(i) + SIZE / N / 2, coord(j) + SIZE / N / 2);
+    if (p.kind === 'tornado') drawTornado(F, i, j, water.on ? Math.max(y, water.height) : y, p, now); else drawDust(F, i, j, y, p, now);
+  }
   setSoup(towns, S);
   setSoup(fx, F);
   fx.castShadow = false;
@@ -2316,10 +2393,11 @@ function growTick() {
     tickBudget(dt);                       // the budget refills in both build modes
   }
   updateBudgetUI();
-  if (tool === 'cell' && !paused && now - logMinute > 60000) { logMinute = now; logEvent('a minute of play', null, `Hubs gave the vault ${hubPaid}`); hubPaid = 0; }
-  if (tool === 'cell' && !paused) { rolledNow = new Set(); growSettles(dt, now); checkCritterTriggers(now); }
+  if (tool === 'cell' && !paused && now - logMinute > 60000) { logMinute = now; logEvent('a minute of play', null, `Hubs gave the vault ${hubPaid}${marketNet.n ? `, ${marketNet.n} investments ${marketNet.sum < 0 ? '−' : '+'}${Math.abs(marketNet.sum)}` : ''}`); hubPaid = 0; marketNet = { n: 0, sum: 0 }; }
+  if (tool === 'cell' && !paused) { rolledNow = new Set(); growSettles(dt, now); marketTick(dt); planetTick(dt, now); checkCritterTriggers(now, dt); }
   if (wornKey() !== wornShown) { rebuildTowns(now); requestRender(); } // closer to being poor, or further: only the towns are drawn again // settles grow only in Cell mode
   refreshLand(); // badlands and land props follow the richness
+  updateUrbanUI(); // and their counter
   updateCellView();
 }
 // ---------- the corporate tower's pollution ----------
@@ -2391,7 +2469,7 @@ function bless(tower, now) {
   if (tool === 'cell') cellMsg(raised ? `The Apex lifted ${raised} settle${raised > 1 ? 's' : ''}` : 'The Apex shared its calm', '', first || [ti, tj]);
   return true;
 }
-const quakeGhosts = []; // { g, t0 }: empty settles swallowed by an earthquake
+const quakeGhosts = []; // { g, t0 }: empty settles gone with an earthquake, a tornado or a critter
 const ghostsNow = (now) => [
   ...pollutions.filter((p) => now - p.t0 < POLLUTION_SECONDS * 1000).flatMap((p) => p.ghosts.map((g) => ({ g, k: (now - p.t0) / (POLLUTION_SECONDS * 1000) }))),
   ...quakeGhosts.filter((q) => now - q.t0 < CATASTROPHE_SECONDS * 1000).map((q) => ({ g: q.g, k: (now - q.t0) / (CATASTROPHE_SECONDS * 1000) })),
@@ -2417,7 +2495,7 @@ function growSettles(dt, now = performance.now()) {
       if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) { e.age -= SETTLE_STAGE_SECONDS; e.clocks = (e.clocks || 0) + 1; rolledNow.add(e); }
       continue;
     }
-    if (!e.mil && ticks > 0 && [1, 2, 3, 4].includes(settleStage(e))) towns.push([e, ticks, settleStage(e)]); // d4 rollers (towns, cities, tall buildings, skyscrapers) as they were at the start of this tick
+    if (!e.mil && ticks > 0 && [1, 2, 3].includes(settleStage(e))) towns.push([e, ticks, settleStage(e)]); // d4 rollers (Farms, Residentials, Hubs) as they were at the start of this tick
     if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) due.push(e);
   }
   // Every settle whose clock ran out rolls a d20 and is judged on the stages as they were before this tick, so the
@@ -2433,15 +2511,15 @@ function growSettles(dt, now = performance.now()) {
       addRichness(e.cell[0], e.cell[1], -CORP_RICHNESS, { why: 'takeover' }); showLoss(e.cell, now);
       return CORP_STAGE;
     }
-    if (roll === 1 && naturalDisasters) { // a catastrophe: takes all the richness of its cell (0.79; 1 before) and an age; the old age shows while it plays
-      const kind = st === 0 ? 'earthquake' : pickCatastrophe();
+    const kind = roll === 1 && st > 0 && naturalDisasters ? pickCatastrophe(e) : null; // its own disasters: fire or vandals, if they come (0.92)
+    if (kind) { // it takes all the richness of its cell (0.79; 1 before) and an age; the old age shows while it plays
       const all = Math.max(0, richAt(e.cell[0], e.cell[1])), rich = richAt(e.cell[0], e.cell[1]);
       if (all) addRichness(e.cell[0], e.cell[1], -all, { why: 'disaster', kind });
-      if (st > 0) showLoss(e.cell, now); // an empty one is swallowed whole
+      showLoss(e.cell, now);
       catastrophes.set(cellKey(e), { kind, t0: now, from: st, rich });
       struck.push({ kind, from: st, cell: [e.cell[0], e.cell[1]] });
       cause.set(e, kind);
-      return st === 0 ? -1 : st - 1; // -1: an empty settle is swallowed by the earthquake
+      return st - 1;
     }
     if (!e.mil && st < SETTLE_MAX_STAGE && d20Reach(roll) >= st + 2) { // the band of its next age
       const price = naturalPrice(st), own = richAt(e.cell[0], e.cell[1]), near = canGrow(e, byCell);
@@ -2480,13 +2558,12 @@ function growSettles(dt, now = performance.now()) {
       }
       continue;
     }
-    if (st !== 1) { // tall buildings / skyscrapers: their own cell's richness and their extra people
-      let [dr, dp] = D4_TALL[st][reach - 1];
-      if (st === 3 && dr > 0 && !besideRich(i, j, SUPPLIES_HUB)) dr = 0; // a Hub with nobody to trade with earns nothing (its people still come)
-      if (st === 3 && reach === 2) { if (dr && !isPoor(i, j)) payVault([i, j], dr, now); dr = 0; } // its 2-3 goes to the vault, not to itself (0.80)
-      if (st === 3 && reach === 3 && dr && !isPoor(i, j)) { payVault([i, j], 1, now); dr = 1; } // its 4: one for itself, one for the vault; a poor one keeps both, to get out of poverty (0.81)
-      if (dr < 0 || (dr > 0 && (st === 3 || !isPoor(i, j)))) { addRichness(i, j, dr, { why: reach === 1 ? 'neglect' : reach === 2 ? 'investment' : st === 3 ? 'boom' : 'crowding', roll }); if (dr > 0) showGain([i, j], now); else if (dr < 0) showLoss([i, j], now); } // a poor cell produces no richness (its people still come and go), but for a Hub's 4
-      if (dp) { e.extraPop = (e.extraPop || 0) + dp; if (!e.extraPop) delete e.extraPop; }
+    if (st !== 1) { // a Commercial Hub: its own cell's richness
+      let dr = D4_HUB[reach - 1];
+      if (dr > 0 && !besideRich(i, j, SUPPLIES_HUB)) dr = 0; // with nobody to trade with it earns nothing
+      if (reach === 2) { if (dr && !isPoor(i, j)) payVault([i, j], dr, now); dr = 0; } // its 2-3 goes to the vault, not to itself (0.80)
+      if (reach === 3 && dr && !isPoor(i, j)) { payVault([i, j], 1, now); dr = 1; } // its 4: one for itself, one for the vault; a poor one keeps both, to get out of poverty (0.81)
+      if (dr) { addRichness(i, j, dr, { why: reach === 1 ? 'neglect' : 'boom', roll }); if (dr > 0) showGain([i, j], now); else showLoss([i, j], now); }
       continue;
     }
     const d = due.indexOf(e); // -1: its clock did not end on this tick, so it stays a Farm
@@ -2498,17 +2575,8 @@ function growSettles(dt, now = performance.now()) {
   for (const e of due) rolledNow.add(e); // the Cell View shows these settles' Clock full on this tick
   const towers = due.filter((e) => settleStage(e) === CORP_STAGE); // towers as they were before this tick pollute
   const apexes = due.filter((e) => settleStage(e) === APEX_STAGE); // and Apex towers bless
-  const swallowed = due.filter((e, k) => next[k] === -1);
-  for (const e of swallowed) raiseDust(e, now, CATASTROPHE_SECONDS * 0.6, 'a d20 of 1'); // as it sinks
-  for (const e of swallowed) { // removed like Destroy mode (its cell's richness is rolled again); it shakes and sinks as a ghost
-    const ruin = isRuin(e); // before its cell is rolled again
-    entities = entities.filter((o) => o !== e);
-    rerollCell(e.cell[0], e.cell[1]);
-    quakeGhosts.push({ g: { ...cloneEntities([e])[0], ghostFrom: 0, ruin }, t0: now });
-    changed = true;
-  }
   due.forEach((e, k) => {
-    if (next[k] === -1 || next[k] === settleStage(e)) return;
+    if (next[k] === settleStage(e)) return;
     logSettle(e, next[k] > settleStage(e) ? 'up' : 'down', { ...(cause.has(e) ? { kind: cause.get(e) } : {}), to: next[k] });
     if (next[k] === CORP_STAGE && settleStage(e) !== CORP_STAGE) { e.tower = rollTower(); corporateHeist(e, now); } // a new corporate tower: one of the five models
     if (next[k] > settleStage(e)) { growing.set(cellKey(e), now); delete e.declined; } // only growth rises; growing again lifts the decline
@@ -2524,7 +2592,7 @@ function growSettles(dt, now = performance.now()) {
   militaryTimers(dt, now); // recruiting, and the Silos' count (0.30)
   if (struck.length) {
     const last = struck[struck.length - 1];
-    if (tool === 'cell') cellMsg(`${CATASTROPHES[last.kind]}! ${last.from > 0 ? 'A settle lost an age' : 'An empty settle was swallowed'}`, 'err', hasEntity(...last.cell) ? last.cell : null);
+    if (tool === 'cell') cellMsg(`${CATASTROPHES[last.kind]}! A settle lost an age`, 'err', last.cell);
     if (!changed) { rebuildSettles(); requestRender(); }
     startGrowAnim();
   }
@@ -2532,6 +2600,64 @@ function growSettles(dt, now = performance.now()) {
   if (changed) { rebuildSettles(); requestRender(); startGrowAnim(); save(false); growSaveAt = now; }
   else if (now - growSaveAt > 5000 && entities.length) { save(false); growSaveAt = now; } // keep the clocks in the working copy
   return changed;
+}
+// ---------- the planet (0.92, Ricardo) ----------
+// It has its own clock and its own d20, one for the whole map: 1-2 an earthquake · 3-4 a tornado · 5-20 nothing (0.99; 1 and 2-6 before). Each falls on a cell
+// at random, built or not.
+//   tornado: that cell. Bare land is stripped: a badland.
+//   earthquake: a d4 for its size around that cell: 1 the cell · 2 and its 4 sides · 3 the 3 x 3 · 4 every cell within 2.
+//     Bare land is rolled again, a badland too: the ground brings new richness up.
+// A settle struck by either loses all its richness and an age; an empty one is gone and its land rolled again. Towers stand.
+let planetAge = 0;
+let planetRand = Math.random;
+let rollPlanet = () => 1 + Math.floor(planetRand() * 20);
+let rollQuake = () => 1 + Math.floor(planetRand() * 4);
+const QUAKE_REACH = { 1: (a, b) => a + b === 0, 2: (a, b) => a + b <= 1, 3: (a, b) => Math.max(a, b) <= 1, 4: (a, b) => Math.hypot(a, b) <= 2 };
+function planetTick(dt, now = performance.now()) {
+  planetAge += dt;
+  if (planetAge < SETTLE_STAGE_SECONDS - 1e-9) return null;
+  planetAge -= SETTLE_STAGE_SECONDS;
+  if (!naturalDisasters) return null;
+  const roll = rollPlanet();
+  if (roll > 4) return null;
+  const cell = [Math.floor(planetRand() * N), Math.floor(planetRand() * N)];
+  return roll <= 2 ? planetStrikes('earthquake', cell, rollQuake(), now) : planetStrikes('tornado', cell, 1, now);
+}
+function planetStrikes(kind, [ci, cj], size = 1, now = performance.now()) {
+  const cells = [], hit = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (QUAKE_REACH[size](Math.abs(i - ci), Math.abs(j - cj))) cells.push([i, j]);
+  const on = cells.map(([i, j]) => settleOn(i, j)); // as they were before it
+  logEvent(kind === 'tornado' ? 'TORNADO' : 'EARTHQUAKE', [ci, cj], `${kind === 'tornado' ? '' : `d4: ${size}, `}settles in its way: ${on.filter(Boolean).length} of ${cells.length} cells`);
+  cells.forEach(([i, j], k) => {
+    const e = on[k];
+    if (e) { if (settleStage(e) < CORP_STAGE) { hit.push(e); planetHits(e, kind, now); } return; }
+    planetFx.push({ kind, cell: [i, j], t0: now });
+    if (kind === 'tornado') { if (!isPoor(i, j)) addRichness(i, j, -richAt(i, j), { why: 'tornado' }); }
+    else { if (isPoor(i, j)) critterFx.push({ kind: 'heal', cell: [i, j], t0: now }); rerollCell(i, j); }
+  });
+  flushRich();
+  if (hit.length && tool === 'cell') {
+    const gone = hit.filter((e) => !entities.includes(e)).length, one = hit.length === 1;
+    cellMsg(`${CATASTROPHES[kind]}! ${!one ? `${hit.length} settles were hit` : gone ? 'An empty settle is gone' : 'A settle lost an age'}`, 'err', one && !gone ? hit[0].cell : null);
+  } else if (kind === 'earthquake' && tool === 'cell') cellMsg('Earthquake!', '', null); // far from the town it went unseen (0.99)
+  rebuildSettles(); requestRender(); startGrowAnim(); save(false);
+  return { kind, cell: [ci, cj], cells, hit };
+}
+function planetHits(e, kind, now, ev = 'down') { // also Yelloot's flames (0.93); ev: how the History tells it
+  const [i, j] = e.cell, st = settleStage(e), key = cellKey(e), rich = richAt(i, j), prev = catastropheOf(e, now);
+  catastrophes.set(key, { kind, t0: now, from: prev ? prev.from : st, rich: prev && prev.rich !== undefined ? prev.rich : rich });
+  if (st === 0) { // removed like in Destroy mode: it sinks as a ghost
+    raiseDust(e, now, CATASTROPHE_SECONDS * 0.6, kind === 'tornado' ? 'a tornado' : 'an earthquake');
+    const ruin = isRuin(e); // before its cell is rolled again
+    if (kind === 'tornado') planetFx.push({ kind, cell: [i, j], t0: now });
+    entities = entities.filter((o) => o !== e);
+    rerollCell(i, j);
+    quakeGhosts.push({ g: { ...cloneEntities([e])[0], ghostFrom: 0, ruin }, t0: now });
+    return;
+  }
+  if (rich > 0) { addRichness(i, j, -rich, { why: 'disaster', kind }); showLoss(e.cell, now); }
+  e.stage = st - 1; e.declined = true; delete e.extraPop; delete e.stars;
+  logSettle(e, ev, { kind, to: e.stage });
 }
 // ---------- a Farm lives off its own land (0.48) ----------
 // Its d4, the lowest face punishes and the highest rewards. With richness: 1 a bad season (-1) · 2 it tends its land (+1) ·
@@ -2592,7 +2718,7 @@ function recruit(e, now) { // a platoon costs 1 (0.87)
   if (settleStage(e) === 1) { addRichness(...e.cell, -1, { why: 'recruit' }); showLoss(e.cell, now); }
 }
 // Each tick a Watch Tower that is not abandoned attacks each critter in its 3 × 3: 1 richness and a d4. 1 misses · 2 fires, nothing ·
-// 3 the critter is angry for a tick · 4 it is beaten: a star. It says one thing a tick, that of its best roll. True: the map changed.
+// 3 the critter is angry for a tick · 4 it is beaten: a star (Yelloot in the air is only scared away, 0.99). It says one thing a tick, that of its best roll. True: the map changed.
 const TOWER_SAYS = { 1: ['Oh no!', 'Agh!', 'Reload!'], 2: ['Shoot!', 'Aaah!'], 3: ['Have this!', 'Take that!'], 4: ['Yei!', 'Well done!'] };
 function towerAttack(e, now) {
   const [i, j] = e.cell;
@@ -2604,7 +2730,8 @@ function towerAttack(e, now) {
     lastD4.push({ cell: [i, j], roll, stage: 0, mil: true });
     if (roll > best) { best = roll; if (roll > 1) towerShots.set(cellKey(e), { e, c, at: critterPose(c, now), t0: now }); }
     if (roll === 3) angerCritter(c, now);
-    if (roll === 4) { critterBlow(c, now, 'A Watch Tower beat a critter: the land heals'); earnStar(e, now); beaten = true; }
+    if (roll === 4 && yellowUp(c)) yellowScare(c, now);
+    else if (roll === 4) { critterBlow(c, now, 'A Watch Tower beat a critter: the land heals'); earnStar(e, now); beaten = true; }
   }
   if (best) sayAt([i, j], TOWER_SAYS[best][Math.floor(Math.random() * TOWER_SAYS[best].length)], now);
   return beaten;
@@ -2618,13 +2745,10 @@ function hexagonGives(e, now) {
 // A Watch Tower that is not abandoned guards its 3 × 3: no critter lands there, and it attacks those in it.
 const isWatching = (e) => e.type === 'settle' && !!e.mil && settleStage(e) === 0 && !isPoor(...e.cell);
 const guarded = (i, j) => entities.some((e) => isWatching(e) && Math.abs(e.cell[0] - i) <= 1 && Math.abs(e.cell[1] - j) <= 1);
-const crittersAround = (e) => critters.filter((c) => c.state !== 'fall' && c.state !== 'die' && c.state !== 'rage' && !CRITTER_BURROW.includes(c.state) && Math.abs(c.cell[0] - e.cell[0]) <= 1 && Math.abs(c.cell[1] - e.cell[1]) <= 1);
-// Converting: an empty settle to a Financial District, never poor, never forced, with 2+ sides of living land, not attacked.
-function landSides(e) {
-  return [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([di, dj]) => { const i = e.cell[0] + di, j = e.cell[1] + dj; return i >= 0 && j >= 0 && i < N && j < N && !hasEntity(i, j) && !isPoor(i, j) && !cellUnderWater(i, j); }).length;
-}
-const canConvert = (e) => !e.mil && settleStage(e) <= SETTLE_MAX_STAGE && ageOpen(settleStage(e), true) && !isPoor(...e.cell)
-  && !(e.hist || []).some((x) => x.ev === 'poor' || x.ev === 'invest' || (x.ev === 'found' && x.poor)) && landSides(e) >= 2 && !attackedBy(e);
+const crittersAround = (e) => critters.filter((c) => !['come', 'leave'].includes(c.state) && c.state !== 'fall' && c.state !== 'die' && c.state !== 'rage' && !CRITTER_BURROW.includes(c.state) && Math.abs(c.cell[0] - e.cell[0]) <= 1 && Math.abs(c.cell[1] - e.cell[1]) <= 1);
+// Converting: an empty settle to a Financial District that is not poor now and not attacked: both show on the card. Since 0.89
+// neither its past (poor once, evolved with Evolve) nor the land beside it counts: the card could not show why the pill was missing.
+const canConvert = (e) => !e.mil && settleStage(e) <= SETTLE_MAX_STAGE && ageOpen(settleStage(e), true) && !isPoor(...e.cell) && !attackedBy(e);
 function startGrowAnim() {
   if (growAnim) return;
   growAnim = true;
@@ -2643,10 +2767,11 @@ function startGrowAnim() {
       if (now - pollutions[q].t0 >= POLLUTION_SECONDS * 1000) { pollutions.splice(q, 1); blocks = true; }
       else if (pollutions[q].ghosts.length) blocks = true;
     }
+    for (let q = planetFx.length - 1; q >= 0; q--) if (now - planetFx[q].t0 >= CATASTROPHE_SECONDS * 1000) planetFx.splice(q, 1);
     if (blocks) rebuildSettleBlocks(now);
     rebuildTowns(now);
     requestRender();
-    if (growing.size || catastrophes.size || pollutions.length || quakeGhosts.length) requestAnimationFrame(frame); else growAnim = false;
+    if (growing.size || catastrophes.size || pollutions.length || quakeGhosts.length || planetFx.length) requestAnimationFrame(frame); else growAnim = false;
   };
   requestAnimationFrame(frame);
 }
@@ -2731,7 +2856,8 @@ function selectSettle(key) {
   requestRender();
 }
 let cvHistKey = '';
-const HIST_TONE = { up: 'good', down: 'bad', poll: 'bad', critter: 'bad', removed: 'good', poor: 'poor', rich: 'good', invest: 'good', bless: 'good', star: 'good', bad: 'poor' };
+const HIST_TONE = { up: 'good', down: 'bad', poll: 'bad', critter: 'bad', removed: 'good', poor: 'poor', rich: 'good', invest: 'good', bless: 'good', star: 'good', supply: 'good', bad: 'poor' };
+const histTone = (x) => x.ev === 'market' ? (x.n > 0 ? 'good' : x.n < 0 ? 'bad' : '') : HIST_TONE[x.ev] || '';
 const richWhy = (x) => x.why === 'disaster' ? (CATASTROPHES[x.kind] || 'disaster') : (RICH_WHY[x.why] || [''])[0];
 const withWhy = (head, x) => richWhy(x) ? `${head} · ${richWhy(x)}` : head;
 const histText = (x) => x.ev === 'found' ? (x.poor ? 'Founded · poor land' : 'Founded')
@@ -2741,6 +2867,8 @@ const histText = (x) => x.ev === 'found' ? (x.poor ? 'Founded · poor land' : 'F
   : x.ev === 'rich' ? withWhy(`Rich again · +${Math.abs(x.d || 0)}`, x)
   : x.ev === 'up' ? `↑ ${ageLabel(x.to, x.mil)}`
   : x.ev === 'star' ? `★ Star ${x.n} of ${MIL_STARS}`
+  : x.ev === 'supply' ? `+${x.n} · from the vault`
+  : x.ev === 'market' ? `Investments · ${x.n > 0 ? '+' : x.n < 0 ? '−' : ''}${Math.abs(x.n)}`
   : x.ev === 'invest' ? `↑ ${ageLabel(x.to, x.mil)} · invested`
   : x.ev === 'bless' ? (x.n ? `Apex blessing ↑ ${AGE_LABELS[x.to]}` : 'Apex blessing · no change')
   : x.ev === 'down' ? `${CATASTROPHES[x.kind] || 'Disaster'} ↓ ${ageLabel(x.to, x.mil)}`
@@ -2800,6 +2928,24 @@ function cvStars(e) {
   box.innerHTML = Array.from({ length: MIL_STARS }, (_, k) => `<svg viewBox="0 0 16 16"${k < n ? ' class="on"' : ''} aria-hidden="true"><path d="M8 1l2.100 4.500 4.900.6-3.600 3.400.9 4.900L8 12l-4.300 2.400.9-4.900L1 6.100l4.900-.6z"/></svg>`).join('');
   box.setAttribute('aria-label', `Stars: ${n} of ${MIL_STARS}`);
 }
+// What a military settle lacks to do its work (0.94): ammunition for a Watch Tower, a platoon or a helicopter for a facility with none out.
+const UNIT_NAMES = { soldiers: 'platoon', heli: 'helicopter' };
+function milLacks(e) { // { n, what } or null
+  if (!e || !e.mil || settleStage(e) > 2) return null;
+  const st = settleStage(e), r = richAt(...e.cell), kind = st === 2 ? 'heli' : 'soldiers';
+  if (st > 0 && units.some((u) => u.kind === kind && dist(u.home, e.cell) === 0)) return null;
+  const n = (st ? UNIT_NEEDS[kind] : 1) - r;
+  return n > 0 ? { n, what: st ? `deploy ${UNIT_NAMES[kind]}` : 'fire' } : null;
+}
+function cvGive(e) {
+  const mil = !!e && !!e.mil, x = milLacks(e), box = $('cvNeed'), key = x ? `${x.n}|${x.what}` : '';
+  $('cvGive').hidden = !mil; $('cvGive').classList.toggle('short', vault < 1);
+  $('cvRichBtn').classList.toggle('needs', !!x);
+  box.hidden = !x;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.innerHTML = x ? `needs <b>${x.n}</b><span class="rich-icon"></span> to ${x.what}` : '';
+}
 // The clock is a bar in four parts, one a tick (0.74; plain in 0.68): it says when, never what. The map shows what the rolls do and the History keeps it; the slot
 // machine of 0.61 to 0.67 read as rolls that add up (docs/DESIGN.md).
 function cvClocks(n) { // null: no settle here, no number
@@ -2813,7 +2959,7 @@ function showHist(list) { // the newest first; what the bare land lost has no ti
     const li = document.createElement('li'), what = document.createElement('span'), when = document.createElement('span');
     what.className = 'what'; what.textContent = histText(x);
     when.className = 'when'; when.textContent = x.c == null ? '' : `${x.c}:${x.t}`;
-    li.className = x.ev === 'poll' && !x.n ? '' : HIST_TONE[x.ev] || ''; // smog that harmed nothing reads plain
+    li.className = x.ev === 'poll' && !x.n ? '' : histTone(x); // smog that harmed nothing reads plain
     if (RICH_WHY[x.why]) li.title = RICH_WHY[x.why][1]; // the mechanic behind the story
     li.append(what, when);
     return li;
@@ -2825,11 +2971,14 @@ function updateCellView() {
   if (!cell && selSettle) { selSettle = null; placeSelSettle(); requestRender(); } // another mode, or the cell left the grid (density)
   box.hidden = $('cellSide').hidden = !cell;
   if (!cell) { cvShown = { key: '', frac: 0 }; cvHistKey = ''; return; }
+  $('cvCoord').textContent = `${cell[0]}, ${cell[1]}`;
   const e = selectedSettle();
   cvMilitary(e);
   cvNext(e);
   cvStars(e);
-  cvClocks(e ? e.clocks || 0 : null);
+  cvGive(e);
+  cvBoard(e);
+  cvClocks(isDistrict(e) ? market.clock : e ? e.clocks || 0 : null); // a district shows the market's clock
   const actsRow = () => { $('cvActs').hidden = $('cvAct').hidden && $('cvMil').hidden; };
   if (!e) { // bare land: its richness, Age "Land" (or "Water"), an empty Clock, an empty History; a badland's tells how it became one (0.76)
     const r = richAt(cell[0], cell[1]);
@@ -2852,14 +3001,14 @@ function updateCellView() {
   $('cvAge').textContent = ageLabel(st, e.mil) + (e.mil && st === 0 && r <= 0 ? ' · abandoned' : '') + (atk ? ' · under attack' : '');
   $('cvAge').classList.toggle('attack', atk);
   $('cvClockFill').classList.toggle('attack', atk);
-  const frac = rolledNow.has(e) ? 1 : Math.min(1, (e.age || 0) / SETTLE_STAGE_SECONDS);
-  const key = `${cellKey(e)},${e.seed}`;
+  const frac = isDistrict(e) ? Math.min(1, market.t / SETTLE_STAGE_SECONDS) : rolledNow.has(e) ? 1 : Math.min(1, (e.age || 0) / SETTLE_STAGE_SECONDS);
+  const key = `${cellKey(e)},${e.seed}${isDistrict(e) ? ',market' : ''}`;
   const fill = $('cvClockFill');
   if (key !== cvShown.key || frac < cvShown.frac - 1e-6) { // another settle, or the clock restarted after a roll: jump, don't slide back
     fill.classList.add('snap'); fill.style.transform = `scaleX(${frac})`; void fill.offsetWidth; fill.classList.remove('snap');
   } else fill.style.transform = `scaleX(${frac})`;
   cvShown = { key, frac };
-  const hk = `${key}|${(e.hist || []).length}`;
+  const hk = `${key}|${(e.hist || []).length}|${e.hist?.at(-1)?.n ?? ''}`; // n: points given one by one join in a line
   if (hk !== cvHistKey) { // rebuilt only when another settle is shown or an event was added
     cvHistKey = hk;
     showHist(e.hist || []);
@@ -2867,6 +3016,199 @@ function updateCellView() {
   $('cvClock').setAttribute('aria-valuenow', String(Math.floor(frac * 100 + 1e-9)));
 }
 
+// ---------- The market (0.97, docs/DESIGN.md) ----------
+// With a Financial District on the map there is one market for all of them, on its own clock of four ticks. Each sector is a share of the
+// settles; the rarer it is, the more it is worth: the most common 1, each rarer one a point more, up to 4; the same share, the same worth. A
+// sector with no settle is closed. Its worth is read as each tick starts and holds for that tick.
+// Each district may invest once a tick (1.00): a tap places the investment on that tick, with its worth frozen, and takes INVEST_FEE from
+// the vault. When the clock ends they are played, oldest first and each district its own, with the risk of that moment: a d4 that reaches
+// 5 - (worth - risk) wins the worth (betMark); under it loses as much, from the vault first and then from the district, into debt.
+// What a poor district wins takes it out of poverty first. Undo does not take an investment back. A district that is lost takes its own with it.
+// The risk: a point from CRITTER_BADLANDS badlands and another each time they double; the same with CRITTER_POP people.
+const INVEST_FEE = 1;
+const SECTORS = [ // [key, name, its settles, icon], in the order of the board
+  ['opportunities', 'Opportunities', (e) => !e.mil && settleStage(e) === 0, '<path d="M1.500 12.200c1.400-1.500 2.900-1.500 4.200-.4h2.600c1.300 0 1.300 1.700 0 1.700H6.400M8.900 12.700l3.700-2.300c1.300-.7 2.300.7 1.200 1.700l-3.500 2.700H4.200l-1.400-.8"/><path d="M4.500 8.700V4.300M3 5.800l1.500-1.500L6 5.800M8 8.700V1.800M6.500 3.300 8 1.800l1.500 1.500M11.500 8.700V4.300M10 5.800l1.500-1.500L13 5.800"/>'],
+  ['livelihoods', 'Livelihoods', (e) => !e.mil && settleStage(e) === 2, '<path d="M1.800 8 8 2.500 14.200 8"/><path d="M3.700 6.600v7h8.600v-7"/><path d="M6.700 13.400V9.800h2.600v3.600"/>'],
+  ['commerce', 'Commerce', (e) => !e.mil && [1, 3].includes(settleStage(e)), '<path d="M2.200 6.500 3.400 2.800h9.200l1.200 3.700z"/><path d="M3.200 6.800v6.700h9.600V6.800"/><path d="M8.600 13.300V9.600h2.200v3.700M5.200 9.800h1.300"/>'],
+  ['military', 'Military', (e) => !!e.mil, '<path fill="currentColor" stroke="none" d="M1 4h13.200v3.200H9.600L9 9H6.400l-1 4.600H1.800L3.400 7.200H1z"/>'],
+];
+let rollMarket = () => 1 + Math.floor(Math.random() * 4);
+const newMarket = () => ({ clock: 0, t: 0, points: [], dir: {}, bets: [], show: null }); // bets: those of this clock, { cell, key, tick, worth }; show: the clock that ended, while its bets are played, { t, points, bets }; t: seconds of its clock; points: the worths, one a tick; dir: 1 up, -1 down, each sector's last move
+let market = newMarket(), marketNet = { n: 0, sum: 0 }; // since the last minute of the log
+const isDistrict = (e) => !!e && e.type === 'settle' && !e.mil && settleStage(e) === SETTLE_MAX_STAGE;
+function sectorWorths() {
+  const n = SECTORS.map(([, , is]) => entities.filter((e) => e.type === 'settle' && is(e)).length);
+  const total = n.reduce((a, b) => a + b, 0), shares = n.map((v) => v / total); // shares of the same total: their order is that of the counts
+  const ranks = [...new Set(shares.filter((v) => v > 0))].sort((a, b) => b - a);
+  return Object.fromEntries(SECTORS.map(([key], k) => [key, n[k] ? 1 + ranks.indexOf(shares[k]) : 0]));
+}
+const riskFrom = (n, floor) => n < floor ? 0 : 1 + Math.floor(Math.log2(n / floor) + 1e-9);
+const marketRisk = () => riskFrom(badlandCount(), CRITTER_BADLANDS) + riskFrom(population(), CRITTER_POP);
+function marketPoint() { // a tick starts
+  const now = sectorWorths(), was = market.points.at(-1) || market.last;
+  if (was) for (const [key] of SECTORS) if (now[key] && was[key] && now[key] !== was[key]) market.dir[key] = Math.sign(now[key] - was[key]);
+  market.points.push(now);
+}
+const BET_SECONDS = 0.75, BET_FILL = 0.5; // each one's turn, and the part of it in which its bar fills; the last one stays a turn longer
+const betMark = (worth, risk) => 5 - (worth - risk); // how far the d4 must get; over 4: no roll can
+const betLive = (b) => isDistrict(settleOn(...b.cell));
+const showOf = (cell) => market.show ? market.show.bets.filter((b) => b.cell[0] === cell[0] && b.cell[1] === cell[1]) : []; // its bets that are being played
+const showing = (cell) => { const l = showOf(cell); return l.length > 0 && market.show.t < (l.length + 1) * BET_SECONDS - 1e-9; };
+const betHere = (cell) => market.bets.find((b) => b.cell[0] === cell[0] && b.cell[1] === cell[1] && b.tick === market.points.length - 1); // that of this tick
+function dropBets() { // a district that is lost takes them with it
+  if (!market.bets.length && !market.show) return;
+  const gone = (b) => !b.done && !betLive(b);
+  for (const b of [...market.bets, ...(market.show ? market.show.bets : [])].filter(gone)) logEvent('investment lost with its district', b.cell);
+  market.bets = market.bets.filter((b) => !gone(b));
+  if (market.show && !(market.show.bets = market.show.bets.filter((b) => !gone(b))).length) market.show = null;
+}
+function startShow(points) {
+  if (market.show) playBets(1e9); // never two clocks at once
+  if (!market.bets.length) return;
+  const n = new Map();
+  market.show = { t: 0, points, bets: market.bets.map((b) => { const k = `${b.cell}`, q = n.get(k) || 0; n.set(k, q + 1); return { ...b, turn: q }; }) };
+  market.bets = [];
+}
+function playBets(dt) {
+  if (!market.show) return;
+  market.show.t += dt;
+  const t = market.show.t + 1e-9, list = [...market.show.bets].sort((a, b) => a.turn - b.turn);
+  for (const b of list) {
+    if (!b.roll && t >= b.turn * BET_SECONDS) { b.roll = rollMarket(); b.risk = marketRisk(); b.mark = betMark(b.worth, b.risk); }
+    if (b.roll && !b.done && t >= b.turn * BET_SECONDS + BET_FILL) payBet(b);
+  }
+  if (t >= (Math.max(...list.map((b) => b.turn)) + 2) * BET_SECONDS) market.show = null;
+}
+function marketTick(dt) {
+  dropBets();
+  if (!entities.some(isDistrict)) return; // it waits for a district
+  const TICK = SETTLE_STAGE_SECONDS / SETTLE_TICKS;
+  if (!market.points.length) marketPoint();
+  playBets(dt);
+  market.t += dt;
+  while (market.t >= market.points.length * TICK - 1e-9) {
+    if (market.points.length === SETTLE_TICKS) { market.t = Math.max(0, market.t - SETTLE_STAGE_SECONDS); market.clock++; market.last = market.points.at(-1); startShow(market.points); market.points = []; playBets(0); }
+    marketPoint();
+  }
+}
+function investIn(e, key) {
+  const no = (why) => { cellMsg(why, 'err', e.cell); return null; };
+  if (!isDistrict(e)) return null;
+  if (!market.points.length) marketPoint();
+  const cell = [...e.cell], name = SECTORS.find((q) => q[0] === key)[1], worth = market.points.at(-1)[key], risk = marketRisk();
+  if (attackedBy(e)) return no('A critter is attacking it: it cannot invest now');
+  if (showing(cell)) return no('Its last investments are coming in');
+  if (betHere(cell)) return no('It has invested already: wait for the next tick');
+  if (!worth) return no(`${name}: closed, you have no settle of this kind`);
+  if (betMark(worth, risk) > 4) return no(`${name}: too much risk, no roll can win`);
+  if (vault < INVEST_FEE) return no('The vault is empty: investing takes 1 richness point');
+  const bet = { cell, key, tick: market.points.length - 1, worth };
+  vault -= INVEST_FEE;
+  forGood(-INVEST_FEE);
+  market.bets.push(bet);
+  logEvent('investment placed', cell, `${name} ${worth}, tick ${bet.tick + 1}, risk ${risk}`);
+  updatePopulationUI(); updateCellView();
+  if (!document.hidden) flyFromVault(INVEST_FEE, cell, 0, '', betFrame(bet)); // its point goes into the frame
+  save(); requestRender();
+  return bet;
+}
+const betFrame = (b) => tool === 'cell' && selSettle === `${b.cell}` && !$('cellView').hidden ? $('cvDots').querySelector(`[data-bet="${b.tick}"]`) : null; // on the open card, or null
+const blinkRed = (el) => el.animate([{ boxShadow: '0 0 0 0 rgba(224, 49, 49, 0)' }, { boxShadow: '0 0 0 4px rgba(224, 49, 49, 0.9)' }, { boxShadow: '0 0 0 0 rgba(224, 49, 49, 0)' }], { duration: 320, iterations: 2 });
+function payBet(b) {
+  const cell = b.cell, e = settleOn(...cell), worth = b.worth, won = b.won = b.roll >= b.mark, rich = richAt(...cell), had = vault;
+  b.done = true;
+  let own = 0; // what the district gets or pays itself: its debts first
+  if (won) { own = rich <= 0 ? Math.min(worth, 1 - rich) : 0; vault += worth - own; }
+  else { const paid = Math.min(vault, worth); vault -= paid; own = paid - worth; }
+  forGood(vault - had, cell, own);
+  if (own) { addRichness(...cell, own, { why: won ? 'won' : 'lost' }); flushRich(); }
+  const net = (won ? worth : -worth) - INVEST_FEE, x = (e.hist || []).at(-1);
+  marketNet.n++; marketNet.sum += net;
+  if (x && x.ev === 'market' && x.c === (e.clocks || 0)) e.hist[e.hist.length - 1] = { ...x, n: x.n + net }; // one line a clock
+  else (e.hist || (e.hist = [])).push({ ...clockNow(e), ev: 'market', n: net });
+  logEvent('investment', cell, `${SECTORS.find((q) => q[0] === b.key)[1]} ${worth}, risk ${b.risk}, d4: ${b.roll}, needed ${b.mark > 4 ? 'more than 4' : b.mark} → ${won ? 'won' : 'lost'} ${worth}, richness ${rich} → ${richAt(...cell)}`);
+  if ((rich <= 0) !== isPoor(...cell)) rebuildSettles(); // brown, or no longer
+  updatePopulationUI(); updateCellView(); save(false); requestRender();
+  if (document.hidden) return;
+  const frame = betFrame(b), d = vault - had;
+  if (won) {
+    if (d > 0) flyToVault(d, frame ? frame.getBoundingClientRect() : spotOf(cell));
+    if (own) showGain(cell);
+  } else if (!frame) showLoss(cell);
+  else {
+    const q = frame.getBoundingClientRect(), el = $('richChain').appendChild(document.createElement('b')), at = (y, k) => `translate(${(q.left + q.width / 2).toFixed(1)}px, ${(q.top - y).toFixed(1)}px) scale(${k})`;
+    el.className = 'out'; el.animate([{ transform: at(-6, 0.7), opacity: 1 }, { transform: at(34, 1), opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => el.remove();
+  }
+  if (d < 0) blinkRed($('vault'));
+  if (own < 0) blinkRed($('cvRichBtn'));
+}
+const spotOf = (cell) => { const [left, top] = cellOnScreen(cell, 0.6 * SIZE / N); return { left, top, width: 0, height: 0 }; };
+const betState = (b) => ({ cell: [...b.cell], key: b.key, tick: b.tick, worth: b.worth });
+const marketState = () => ({ clock: market.clock, t: +market.t.toFixed(3), points: market.points.map((p) => ({ ...p })), dir: { ...market.dir }, bets: market.bets.map(betState), ...(market.show?.bets.some((b) => !b.done) ? { due: { points: market.show.points.map((p) => ({ ...p })), bets: market.show.bets.filter((b) => !b.done).map(betState) } } : {}) });
+function loadMarket(m) {
+  market = newMarket();
+  if (!m || !Number.isInteger(m.clock) || m.clock < 0 || !(m.t >= 0 && m.t < SETTLE_STAGE_SECONDS) || !Array.isArray(m.points)) return;
+  const TICK = SETTLE_STAGE_SECONDS / SETTLE_TICKS, ok = (p) => p && SECTORS.every(([key]) => Number.isInteger(p[key]) && p[key] >= 0 && p[key] <= SECTORS.length);
+  if (!m.points.every(ok) || m.points.length !== Math.floor((m.t + 1e-9) / TICK) + 1) return;
+  market.clock = m.clock; market.t = m.t;
+  market.points = m.points.map((p) => Object.fromEntries(SECTORS.map(([key]) => [key, p[key]])));
+  for (const [key] of SECTORS) if (m.dir && [1, -1].includes(m.dir[key])) market.dir[key] = m.dir[key];
+  const bets = (list, ticks) => (Array.isArray(list) ? list : []).filter((b) => b && Array.isArray(b.cell) && betLive(b) && SECTORS.some(([key]) => key === b.key) && Number.isInteger(b.worth) && b.worth >= 1 && b.worth <= 4
+    && Number.isInteger(b.tick) && b.tick >= 0 && b.tick < ticks)
+    .filter((b, k, all) => all.findIndex((o) => `${o.cell}` === `${b.cell}` && o.tick === b.tick) === k).map(betState); // one a tick
+  if (m.due && Array.isArray(m.due.points) && m.due.points.length === SETTLE_TICKS && m.due.points.every(ok)) { market.bets = bets(m.due.bets, SETTLE_TICKS); startShow(m.due.points); }
+  market.bets = bets(m.bets, market.points.length);
+}
+// The board, under the clock of a Financial District's Cell View: a row a sector, all of it a button; its worth as a line over the four
+// ticks, blue after a rise and red after a fall. A red icon: no roll can win. An investment frames its tick; the frame is its d4: a
+// quarter for each point, and two arrows where the bar must get.
+const BET_CLOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.5V8l2.4 1.5"/></svg>';
+let boardCell = ''; // the cell and the clock on the board
+const BOARD_ROW = 44, BOARD_STEP = 9, BOARD_LOW = 36; // px: a row, between two worths, a worth of 1 under its row's top
+function buildBoard() {
+  $('cvSectors').innerHTML = SECTORS.map(([key, , , icon]) => `<button data-sector="${key}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg></button>`).join('');
+  const h = BOARD_ROW * SECTORS.length, lines = SECTORS.flatMap((_, q) => [0, 1, 2, 3].map((v) => `<path d="M0 ${q * BOARD_ROW + BOARD_LOW - v * BOARD_STEP}H100"/>`)).join('');
+  $('cvChart').innerHTML = `<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><g class="grid">${lines}</g><g class="ticks"><path d="M25 0V${h}M50 0V${h}M75 0V${h}"/></g><g id="cvLines"></g></svg><div id="cvDots"></div>`;
+  $('cvSectors').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'), e = selectedSettle();
+    if (b && e) investIn(e, b.dataset.sector);
+  });
+}
+let boardKey = '';
+function cvBoard(e) {
+  const on = isDistrict(e);
+  $('cellView').classList.toggle('market', on);
+  $('cvRisk').hidden = $('cvSectors').hidden = $('cvChart').hidden = !on;
+  if (!on) { boardKey = boardCell = ''; return; }
+  if (!market.points.length) marketPoint();
+  const play = showing(e.cell), points = play ? market.show.points : market.points, bets = play ? showOf(e.cell) : market.bets.filter((b) => `${b.cell}` === `${e.cell}`);
+  const risk = marketRisk(), wait = play || !!betHere(e.cell) || !!attackedBy(e) || vault < INVEST_FEE, key = JSON.stringify([`${e.cell}`, market.clock, play, points, market.dir, risk, bets, wait]);
+  if (key === boardKey) return;
+  boardKey = key;
+  const last = points.length - 1, y = (q, v) => q * BOARD_ROW + BOARD_LOW - (v - 1) * BOARD_STEP, pct = (v) => (100 * v / (BOARD_ROW * SECTORS.length)).toFixed(2);
+  let lines = '', dots = '', frames = '';
+  SECTORS.forEach(([id, name], q) => {
+    const worth = points[last][id], b = $('cvSectors').children[q], mark = betMark(worth, risk);
+    b.className = [!worth ? 'closed' : mark > 4 ? 'risky' : '', wait ? 'wait' : ''].join(' ').trim();
+    b.setAttribute('aria-label', !worth ? `${name}: closed` : `Invest in ${name}: worth ${worth}, ${mark > 4 ? 'no roll can win' : mark < 2 ? 'it always wins' : `a d4 of ${mark} or more wins`}`);
+    const tone = market.dir[id] === 1 ? 'up' : market.dir[id] === -1 ? 'down' : '', pts = points.map((p, n) => p[id] ? [n * 25, y(q, p[id])] : null);
+    for (let n = 1; n <= last; n++) if (pts[n] && pts[n - 1]) lines += `<path class="${tone}" d="M${pts[n - 1].join(' ')}L${pts[n].join(' ')}"/>`;
+    if (worth) dots += `<i class="${tone}" style="left:${pts[last][0]}%;top:${pct(pts[last][1])}%">${bets.some((o) => o.key === id && o.tick === last) ? '' : `<b>${worth}</b>`}</i>`;
+  });
+  for (const b of bets) { // the arrows follow the risk until it is played
+    const q = SECTORS.findIndex(([id]) => id === b.key), mark = b.roll ? b.mark : betMark(b.worth, risk), gone = play ? market.show.t - b.turn * BET_SECONDS : 0;
+    const state = b.done ? (b.won ? 'won' : 'lost') : mark > 4 ? 'dead' : '';
+    frames += `<div class="bet ${state}" data-bet="${b.tick}" data-mark="${mark}" style="left:${b.tick * 25}%;top:${pct(q * BOARD_ROW + 9)}%;height:${pct(26)}%">${b.roll ? `<em style="width:${b.roll * 25}%;animation-delay:${-Math.max(0, gone).toFixed(2)}s"></em>` : ''}${mark > 4 ? '' : `<u style="left:${mark * 25}%"></u>`}<span>${b.done ? (b.won ? '+' : '−') : ''}${b.worth}</span>${b.done ? '' : BET_CLOCK}</div>`;
+  }
+  const was = new Map([...$('cvDots').querySelectorAll('.bet')].map((el) => [el.dataset.bet, el.dataset.mark])), same = boardCell === `${e.cell},${play ? market.clock - 1 : market.clock}`;
+  $('cvLines').innerHTML = lines; $('cvDots').innerHTML = dots + frames;
+  if (same) for (const el of $('cvDots').querySelectorAll('.bet')) { // the risk changed: the arrows slide to their new place
+    const from = +was.get(el.dataset.bet), to = +el.dataset.mark, u = el.querySelector('u');
+    if (u && from && from !== to) u.animate([{ left: `${Math.min(4, from) * 25}%` }, { left: `${to * 25}%` }], { duration: 400, easing: 'ease-out' });
+  }
+  boardCell = `${e.cell},${play ? market.clock - 1 : market.clock}`;
+  $('cvRiskN').textContent = `Risk ${risk}`;
+}
 // ---------- Budget (Cell and Destroy modes) ----------
 // An active-time bar of BUDGET_MAX faces at the top centre. It refills one face per clock tick (the settle clock's
 // speed: SETTLE_STAGE_SECONDS / SETTLE_TICKS) while in a build mode. Building a settle or destroying one spends a face.
@@ -2925,6 +3267,7 @@ const URBAN = {
     [4, 'Silos', '<path d="M8 1.200c1.700 1.500 2.300 3.300 2.300 5.200v4.600H5.700V6.400c0-1.900.6-3.700 2.300-5.200z"/><path d="M5.700 8.300 3.500 10.500V13l2.200-1.700M10.300 8.300l2.200 2.200V13l-2.200-1.700M8 12.800v1.900"/>'], // a missile
   ],
 };
+const BADLAND_ICON = '<path d="M1.500 13.800h13M8 13.800V6.200M8 9.800 4.600 6.600M8 8 11.600 4.600M8 6.200 6.800 2.600M4.600 6.600V4.200M11.600 4.600l1.900.3"/>'; // a dead tree
 let urbanKey = '';
 function updateUrbanUI() {
   const box = $('urban');
@@ -2932,11 +3275,12 @@ function updateUrbanUI() {
   if (box.hidden) return;
   const n = { civ: Array(7).fill(0), mil: Array(7).fill(0) };
   for (const e of entities) if (e.type === 'settle') n[e.mil ? 'mil' : 'civ'][settleStage(e)]++;
-  const key = JSON.stringify(n);
+  const bad = badlandCount(), key = JSON.stringify([n, bad]);
   if (key === urbanKey) return;
   urbanKey = key;
   const spot = (name, icon, v) => `<span class="urban-spot${v ? '' : ' none'}" role="img" aria-label="${name}: ${v}" title="${name}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><b>${v.toLocaleString('en-US')}</b></span>`;
-  box.innerHTML = Object.keys(URBAN).map((row) => `<div class="urban-row ${row}">${URBAN[row].filter(([st]) => n[row][st] || ageOpen(st, row === 'mil')).map(([st, name, icon]) => spot(name, icon, n[row][st])).join('')}</div>`).join('');
+  const strip = (row) => `<div class="urban-row ${row}">${URBAN[row].filter(([st]) => n[row][st] || ageOpen(st, row === 'mil')).map(([st, name, icon]) => spot(name, icon, n[row][st])).join('')}</div>`;
+  box.innerHTML = `${strip('civ')}<div class="urban-line">${strip('mil')}<div class="urban-row land">${spot('Badlands', BADLAND_ICON, bad)}</div></div>`;
 }
 // Collected richness flies to the vault (0.35; cubes since 0.47, they were numbers): a stream of richness cubes, one a
 // point up to CHAIN_MAX, and the vault's total climbs as each lands. Only for show: `vault` already holds the points.
@@ -2978,10 +3322,10 @@ function cellOnScreen(cell, up) { // where a point over a cell is seen, in page 
   return [r.left + ((bubbleP.x + 1) / 2) * r.width, r.top + ((1 - bubbleP.y) / 2) * r.height];
 }
 // The other way (0.45): a new Corporate Nexus empties the vault, and its points fly out to the tower as red cubes.
-function flyFromVault(points, cell, up = 5, cls = 'out') { // up: how high over the ground they go; cls: '' green, 'out' red
+function flyFromVault(points, cell, up = 5, cls = 'out', to = null) { // up: how high over the ground they go; cls: '' green, 'out' red; to: an element of the page instead of a cell
   const from = $('vault').querySelector('.rich-icon').getBoundingClientRect();
   if (!(points > 0) || !from.width) return;
-  const [x1, y1] = cellOnScreen(cell, up);
+  const q1 = to && to.getBoundingClientRect(), [x1, y1] = q1 ? [q1.left + q1.width / 2, q1.top + q1.height / 2] : cellOnScreen(cell, up);
   const x0 = from.left + from.width / 2, y0 = from.top + from.height / 2;
   const n = Math.min(CHAIN_MAX, points), mx = (x0 + x1) / 2, my = Math.min(y0, y1) + Math.abs(y1 - y0) * 0.12;
   const steps = Array.from({ length: 13 }, (_, q) => { const k = q / 12, a = (1 - k) ** 2, b = 2 * k * (1 - k), c = k * k;
@@ -3009,6 +3353,27 @@ function emptyVault() {
     for (const s of list) if (Number.isInteger(s.vault)) s.vault = 0;
   }
   syncUndoButtons();
+  updatePopulationUI();
+  return lost;
+}
+// What Undo cannot take back: the vault changed for good, and a cell's richness with it (an investment, 0.97).
+function forGood(dv, cell = null, dr = 0) {
+  cutChain();
+  for (const list of [undoStack, redoStack]) {
+    for (let k = list.length - 1; k >= 0; k--) if (list[k].exact) list.splice(k, 1);
+    for (const s of list) {
+      if (Number.isInteger(s.vault)) s.vault = Math.max(0, s.vault + dv);
+      if (cell && dr && s.richness && s.N === N) s.richness[richIndex(...cell)] += dr;
+    }
+  }
+  syncUndoButtons();
+}
+// Part of the vault is lost (Yelloot, 0.93): Undo cannot bring it back either.
+function robVault(n) {
+  const lost = Math.min(vault, n);
+  if (!(lost > 0)) return 0;
+  vault -= lost;
+  forGood(-lost);
   updatePopulationUI();
   return lost;
 }
@@ -3157,7 +3522,7 @@ const decoGrow = new Map(); // 'i,j' → time its new props started growing
 function refreshLand(force = false) {
   if (!triVerts || richness.length !== N * N) return;
   const taken = new Set(entities.map((e) => `${e.cell[0]},${e.cell[1]}`)), bad = new Set(), codes = new Map();
-  const crit = new Set(critters.filter((c) => c.state !== 'fall').map((c) => `${c.cell[0]},${c.cell[1]}`)); // a critter's cell shows no props (its hole shows)
+  const crit = new Set(critters.filter((c) => c.state !== 'fall' && !c.yellow).map((c) => `${c.cell[0]},${c.cell[1]}`)); // a critter's cell shows no props (its hole shows)
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const key = `${i},${j}`;
     if (taken.has(key)) continue;
@@ -3305,11 +3670,14 @@ function recolorTerrain() {
 // waits 1-4 clocks, picks a random side cell (up / down / left / right), turns to it and walks there in about a clock.
 // While a critter stands on a settle, that settle's clock is under attack: on each of its ticks a fire or an
 // earthquake degrades it one age (an empty settle is swallowed) and its cell gains +1 richness. The d20 and the town
-// d4 do not roll meanwhile. Critters fall when a trigger turns true: population over CRITTER_POP, CRITTER_TOWERS
-// corporate towers, CRITTER_BADLANDS badlands (0.54: damaged land, not poverty; a poor settle comes and goes). In Destroy mode a click removes one, only with a full budget (10, the band
+// d4 do not roll meanwhile. Critters fall when a trigger turns true (badlands: while it is true, below): CRITTER_TOWERS
+// corporate towers, CRITTER_BADLANDS badlands (0.54: damaged land, not poverty; a poor settle comes and goes). Too many people bring Yelloot (0.93, below). In Destroy mode a click removes one, only with a full budget (10, the band
 // that allows actors), spending a face: it roars a last time, vanishes, and a blue splash leaves a splat that dissolves.
-const CRITTER_POP_MAX = 2; // the population brings a critter only while there are fewer than this (0.44); the other triggers do not count
-const CRITTER_POP = 300000, CRITTER_TOWERS = 2, CRITTER_BADLANDS = 10;
+const CRITTER_POP = 150000, CRITTER_TOWERS = 2, CRITTER_BADLANDS = 10;
+// Badlands keep calling while there are CRITTER_BADLANDS or more (0.90): up to `max` of the critters they called alive at once, and
+// `rest` seconds of play after one falls or the last one is gone. So a count that goes 10, 9, 10 calls nobody, and one that stays
+// above 10 is always answered. Two at once since 0.93.2, a clock apart (one before). A critter remembers what called it (`why`), also in a save.
+const CRITTER_CALL = { max: 2, rest: SETTLE_STAGE_SECONDS };
 const CRITTER_WARN = 1; // before a triggered critter falls, what brought it lights up in red, until it lands (0.45)
 const CRITTER_FALL = 1.2, CRITTER_LAND = 1.8, CRITTER_DIE = 0.7, SPLASH_SECONDS = 0.8, SPLAT_SECONDS = 2.6, BOOM_SECONDS = 0.7;
 const CRITTER_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]]; // right, left, down, up (i, j)
@@ -3336,6 +3704,7 @@ let critters = [];   // { cell, from, facing, state: 'fall' | 'land' | 'stand' |
 let flows = [];      // richness on the move, only for show: { kind: 'tri' | 'pull' | 'arc' | 'cube', from, to, drain, t0 }
 let critterFx = [];  // { kind: 'boom' | 'splash' | 'splat' | 'heal', cell, t0 }
 let critterFlags = null; // the triggers' last state ({ pop, corp, poor }); null = take the current state without a spawn
+let callRest = 0; // seconds of play until the badlands can call again (CRITTER_CALL)
 let critterTarget = null; // Destroy mode: the critter under the pointer (drawn red)
 let critterRand = Math.random;
 let critterSpawns = true; // false = triggers never send critters: the tests, and the console's crittermood --off (0.73)
@@ -3349,11 +3718,12 @@ dustMesh.renderOrder = 20; // over the highlight of the selected cell
 Object.assign(dustMesh.material, { transparent: true, depthWrite: false, roughness: 1 });
 const critterAt = (i, j) => critters.find((c) => c.state !== 'die' && c.cell[0] === i && c.cell[1] === j) || null;
 // The pointer's critter (Destroy mode): one above ground; an underground one is not seen.
-const critterHit = (i, j) => { const c = critterAt(i, j); return c && !CRITTER_BURROW.includes(c.state) ? c : null; };
+const critterHit = (i, j) => critters.find((c) => c.cell[0] === i && c.cell[1] === j && c.state !== 'die' && !CRITTER_BURROW.includes(c.state) && !yellowUp(c)) || null; // nor Yelloot while it flies
 // A cell another critter has claimed: stands (or will come up) there, or attacks it from beside.
-const critterClaimed = (i, j, me) => critters.some((c) => c !== me && c.state !== 'die' && ((c.cell[0] === i && c.cell[1] === j) || (c.victim && c.victim[0] === i && c.victim[1] === j)));
+const critterClaimed = (i, j, me) => critters.some((c) => c !== me && !c.yellow && c.state !== 'die' && ((c.cell[0] === i && c.cell[1] === j) || (c.victim && c.victim[0] === i && c.victim[1] === j)));
 const settleOn = (i, j) => entities.find((o) => o.type === 'settle' && o.cell[0] === i && o.cell[1] === j) || null;
-const bareBadland = (i, j) => !hasEntity(i, j) && isPoor(i, j);
+const bareBadland = (i, j) => isPoor(i, j) && !hasEntity(i, j);
+const badlandCount = () => { let n = 0; for (let k = 0; k < N * N; k++) if (bareBadland(k % N, Math.floor(k / N))) n++; return n; };
 // What a critter hunts: a settle, or a badland (it heals it).
 const critterPrey = (i, j) => i >= 0 && j >= 0 && i < N && j < N && (!!settleOn(i, j) || bareBadland(i, j));
 const clockSeconds = () => SETTLE_STAGE_SECONDS;
@@ -3367,26 +3737,46 @@ function critterTriggers() {
   return {
     pop: population() > CRITTER_POP,
     corp: entities.filter((e) => e.type === 'settle' && settleStage(e) === CORP_STAGE).length >= CRITTER_TOWERS,
-    land: (() => { let n = 0; for (let k = 0; k < N * N; k++) if (bareBadland(k % N, Math.floor(k / N))) n++; return n; })() >= CRITTER_BADLANDS,
+    land: badlandCount() >= CRITTER_BADLANDS,
   };
 }
-// One critter falls each time a trigger turns true (a trigger that stays true does not send more).
+// Towers: one critter falls each time the trigger turns true (while it stays true it sends no more). Badlands: CRITTER_CALL.
+function badlandsCall(on, dt) {
+  if (!critterFlags) { callRest = on ? CRITTER_CALL.rest : 0; return false; } // a map just opened: its badlands wait a clock
+  if (critters.filter((c) => c.why === 'land' && c.state !== 'die').length >= CRITTER_CALL.max) { callRest = CRITTER_CALL.rest; return false; }
+  callRest = Math.max(0, callRest - dt);
+  if (!on || callRest > 1e-6) return false;
+  callRest = CRITTER_CALL.rest;
+  return true;
+}
+// More people than CRITTER_POP bring Yelloot (0.93), up to YELLOW.max at once: the next comes a d4 of clocks after the last one came,
+// or after one is gone, while they are still too many.
+let popRest = 0; // seconds of play until the next can come; -1: one was just called, or there is no room: the d4 rolls when there is
+function peopleCall(on, dt) {
+  const wait = () => rollYellow('rest') * SETTLE_STAGE_SECONDS;
+  if (!critterFlags) { popRest = on ? wait() : 0; return false; } // a map just opened waits too
+  if (critters.filter((c) => c.yellow && c.state !== 'die').length >= YELLOW.max) { popRest = -1; return false; }
+  popRest = popRest < 0 ? wait() : Math.max(0, popRest - dt);
+  if (!on || popRest > 1e-6) return false;
+  popRest = -1;
+  return true;
+}
 const LOG_WHY = { pop: 'people', corp: 'corporations', land: 'badlands' }, LOG_NUM = { pop: 'people', corp: 'corp', land: 'bad' };
 let logBefore = null; // the log: the numbers at the last check
-function checkCritterTriggers(now = performance.now()) {
+function checkCritterTriggers(now = performance.now(), dt = 0) { // dt: seconds of play since the last check
   if (richness.length !== N * N || !critterSpawns) return [];
   const f = critterTriggers(), fired = [], q = CITY ? null : logNumbers();
-  if (critterFlags) for (const k of ['pop', 'corp', 'land']) if (f[k] && !critterFlags[k]) fired.push(k);
+  if (peopleCall(f.pop, dt)) fired.push('pop');
+  if (critterFlags && f.corp && !critterFlags.corp) fired.push('corp');
+  if (badlandsCall(f.land, dt)) fired.push('land');
   for (const k of ['pop', 'corp', 'land']) if (q && f[k] !== !!critterFlags?.[k]) logEvent(`trigger ${LOG_WHY[k]} ${f[k] ? 'ON' : 'off'}${critterFlags ? '' : ' already (map just opened: no critter)'}`, null, critterFlags && logBefore ? `${nf(logBefore[LOG_NUM[k]])} → ${nf(q[LOG_NUM[k]])}` : '');
   logBefore = q;
   critterFlags = f;
-  return fired.filter((k) => {
-    if (k === 'pop' && critters.filter((c) => c.state !== 'die').length >= CRITTER_POP_MAX) { logEvent('no critter for people', null, `there are ${CRITTER_POP_MAX} or more`); return false; }
-    spawnCritter(null, now, k);
-    return true;
-  });
+  for (const k of fired) spawnCritter(null, now, k);
+  return fired;
 }
 function spawnCritter(cell = null, now = performance.now(), why = '') {
+  if (why === 'pop') return spawnYellow(cell, now, why);
   if (!cell) {
     const free = [];
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (critterPrey(i, j) && !critterClaimed(i, j, null) && !guarded(i, j)) free.push([i, j]); // none lands around a Watch Tower (0.29)
@@ -3480,6 +3870,7 @@ function critterSearch(c) {
 }
 // Nothing left to hunt: it explodes, giving itself to the land: the cell below heals (re-rolled) and gains CRITTER_GIFT.
 function critterBlow(c, now, text = 'A critter gave itself to heal the land') {
+  if (c.yellow) { yellowBeaten(c, now, text); return; }
   const [i, j] = c.cell, e = settleOn(i, j);
   if (e) addRichness(i, j, CRITTER_GIFT, { why: 'gift' });
   else if (i < N && j < N) { rerollCell(i, j); richness[richIndex(i, j)] += CRITTER_GIFT; }
@@ -3495,6 +3886,7 @@ function critterTick(dt, now = performance.now()) {
     c.t += dt;
     if (c.state === 'die') continue;
     if (tool !== 'cell' || paused) { c.t -= dt; continue; } // frozen outside Cell mode and while paused
+    if (c.yellow) { changed = yellowTick(c, dt, now) || changed; continue; }
     c.talk -= dt;
     if (c.talk <= 0 && c.state !== 'rage') { c.bubble = { text: ROARS[Math.floor(critterRand() * ROARS.length)], until: now + 1400 }; c.talk = 5 + critterRand() * 6; }
     if (c.blue && RAGE_FROM.includes(c.state)) { // a step or a tunnel is finished first
@@ -3509,6 +3901,7 @@ function critterTick(dt, now = performance.now()) {
     if (c.state === 'fall' && c.t >= CRITTER_FALL) {
       c.state = 'land'; c.t = 0; c.bubble = { text: 'ROAR!', until: now + 1600 };
       critterFx.push({ kind: 'boom', cell: [...c.cell], t0: now });
+      shakeAt = now;
       const e = settleOn(...c.cell);
       if (e) { logSettle(e, 'arrive'); changed = critterStrike(e, now) || changed; }
       else changed = critterHeal(c, now) || changed;
@@ -3563,7 +3956,7 @@ function critterTick(dt, now = performance.now()) {
   critters = critters.filter((c) => !(c.state === 'die' && c.t >= CRITTER_DIE));
   critterFx = critterFx.filter((f) => now - f.t0 < (FX_LIFE[f.kind] || SPLAT_SECONDS) * 1000);
   if (changed) { rebuildSettles(); startGrowAnim(); save(false); }
-  else if (landReady) { const cs = critters.map((c) => `${c.cell}:${c.state === 'fall'}`).join(';'); if (cs !== critterCellSig) { critterCellSig = cs; refreshLand(); } } // props leave / come back
+  else if (landReady) { const cs = critters.filter((c) => !c.yellow).map((c) => `${c.cell}:${c.state === 'fall'}`).join(';'); if (cs !== critterCellSig) { critterCellSig = cs; refreshLand(); } } // props leave / come back
   return changed;
 }
 let critterCellSig = '';
@@ -3586,6 +3979,7 @@ function killCritterAt(i, j, now = performance.now()) {
 }
 // Where a critter stands now (walking: between its two cells) and how it is posed.
 function critterPose(c, now) {
+  if (c.yellow) return yellowPose(c, now);
   const cell = SIZE / N, ctr = (i, j) => [coord(i) + cell / 2, coord(j) + cell / 2];
   let [x, z] = ctr(...c.cell), y = critterGround(...c.cell), walkPh = 0;
   if (c.state === 'walk' && c.from) {
@@ -3608,9 +4002,11 @@ function critterPose(c, now) {
   const arms = roar || (c.state === 'rage' && c.t >= RAGE.up); // up from its look at the vault to the end
   return { x, y: y - sink * 1.15 * cell, z, look, arms, walkPh, roar, drop, hole, ground: y, sink };
 }
+let shakeAt = -1e9; // when the last one landed
 const rageCalm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const rageBlink = (t) => { const f = rageCalm.matches ? 0 : 5; return ((1.2 * t + (f * t * t) / (2 * RAGE.molt)) % 1) >= 0.5; }; // from about 1 blink a second to 6
 function drawCritter(S, c, now) {
+  if (c.yellow) { drawYellow(S, c, now); return; }
   const p = critterPose(c, now), cell = SIZE / N, u = cell; // one cell wide and tall
   if (c.state === 'fall' && c.t < 0) return; // only its warning yet (drawWarnings)
   if (c.state === 'fall') { // a fire ball falling straight down
@@ -3676,6 +4072,221 @@ function drawCritter(S, c, now) {
     B(p.arms ? 0.12 * u : 0.36 * u, sd * 0.32 * u, yA + breathe, p.arms ? 0.1 * u : 0.3 * u, 0.08 * u, p.arms ? 0.24 * u : 0.07 * u, M.skin);
   }
 }
+// ---------- Yelloot (0.93) ----------
+// It answers the people (peopleCall), flies over the tallest settle and heals nothing: it takes. A d4 each tick:
+//   1 it roars · 2 it flies to another settle, populous ones first · 3 flames: a fire like any other, all the richness and an age ·
+//   4 it lands, opens its wings and roars at the sky for 2 ticks: half of the settle's people, and 10-40 from the vault (a d4).
+// 3 and 4 are hits: after a d4 of them (rolled as it comes) it leaves. In the air only helicopters beat it, and a Watch Tower scares it
+// to another settle; on the ground soldiers and towers beat it too. Angry or burnt it does nothing, but it always takes off after its
+// 2 ticks, and waits in the air until that is over (0.99: it used to stay, and the soldiers kept rolling). Whoever beats it, it
+// drops 10-40 richness (a d4) into the vault, and the land stays as it is.
+const YELLOW = { tick: SETTLE_STAGE_SECONDS / SETTLE_TICKS, come: 4.5, leave: 2.6, flame: 0.8, down: 0.9, bite: 1.2, eaten: 4.6, points: 10, max: 2 }; // max: at once, a d4 of clocks apart (0.96; one before)
+YELLOW.perch = 2 * YELLOW.tick + 0.2; // + 0.2: it covers the soldiers' second roll
+const YEL = { skin: C('#ffd91a'), belly: C('#fff0a0'), dark: C('#e0a010'), wing: C('#ffcf2e'), beak: C('#e8701a'), crest: C('#b5371f'), mouth: C('#7d1a2a'), eye: C('#ffffff'), pupil: C('#141414'), hit: C('#e03131') };
+const YELLOW_CRIES = ['SKREEE!', 'KRAAA!', 'ROAR!'];
+let rollYellow = () => 1 + Math.floor(critterRand() * 4); // its d4s: 'act', 'hits', 'vault', 'loot', 'rest' (the tests set them)
+const yellowUp = (c) => !!c && !!c.yellow && c.state !== 'perch' && c.state !== 'die';
+const yellowEats = (c) => !!c.yellow && c.state === 'perch' && c.t >= YELLOW.bite && c.t < YELLOW.eaten; // the counters blink
+const yellowPrey = (e) => !!e && e.type === 'settle' && settleStage(e) >= 1 && settleStage(e) < CORP_STAGE; // people to eat, something to burn
+const yellowCells = (not = null) => { // where one can go; not over another Yelloot, unless there is nothing else
+  const list = entities.filter((e) => yellowPrey(e) && !(not && e.cell[0] === not[0] && e.cell[1] === not[1])).map((e) => [...e.cell]);
+  const free = list.filter((q) => !critters.some((c) => c.yellow && c.state !== 'leave' && c.cell[0] === q[0] && c.cell[1] === q[1]));
+  return free.length ? free : list;
+};
+const newYellow = (cell, seed) => ({ yellow: true, cell: [...cell], from: null, facing: 0, state: 'come', t: 0, why: '', victim: null, doom: false, seed, talk: 99, bubble: null, hits: 0, max: 1, life: 0, head: hash01(seed * 0.7) * Math.PI * 2 });
+function spawnYellow(cell = null, now = performance.now(), why = '') {
+  if (!cell) {
+    const list = yellowCells();
+    if (!list.length) { logEvent('Yelloot found nobody'); return null; }
+    cell = pickWeighted(list, (q) => critterWeight(...q));
+  }
+  const c = { ...newYellow(cell, Math.floor(critterRand() * 1e6)), t: LOG_WHY[why] ? -CRITTER_WARN : 0, why, max: rollYellow('hits') };
+  critters.push(c);
+  logEvent('YELLOOT comes', c.cell, `because: ${LOG_WHY[why] || 'asked'}, it leaves after ${c.max} hits`);
+  heroChance(c);
+  startCritterLoop();
+  return c;
+}
+const yellowCry = (c, now, s = 1.5) => { c.bubble = { text: YELLOW_CRIES[Math.floor(critterRand() * YELLOW_CRIES.length)], until: now + s * 1000 }; };
+function yellowTick(c, dt, now) { // true: the map changed
+  c.life += dt;
+  if (c.angry > 0) c.angry = Math.max(0, c.angry - dt);
+  if (c.burnt > 0) c.burnt = Math.max(0, c.burnt - dt);
+  if (critterHeld(c) && !['come', 'leave', 'perch'].includes(c.state)) { c.t -= dt; return false; }
+  const at = (x) => c.t >= x && c.t - dt < x;
+  if (c.state === 'come') { if (c.t >= YELLOW.come) { c.state = 'hover'; c.t -= YELLOW.come; yellowCry(c, now); } return false; }
+  if (c.state === 'leave') { if (c.t >= YELLOW.leave) critters = critters.filter((o) => o !== c); return false; }
+  let changed = false;
+  if (c.state === 'flame' && at(YELLOW.flame)) changed = yellowBurns(c, now);
+  if (c.state === 'perch' && at(YELLOW.bite) && !critterHeld(c)) changed = yellowBites(c, now);
+  if (c.t < (c.state === 'perch' ? YELLOW.perch : YELLOW.tick) - 1e-9) return changed;
+  c.t = 0; c.from = null;
+  if (critterHeld(c)) { c.state = 'hover'; return changed; } // off the ground, angry or in flames
+  const here = yellowPrey(settleOn(...c.cell)), others = yellowCells(c.cell);
+  if (c.hits >= c.max || (!here && !others.length)) {
+    c.state = 'leave'; yellowCry(c, now);
+    logEvent('Yelloot leaves', c.cell, `${c.hits} of ${c.max} hits`);
+    return changed;
+  }
+  let roll = rollYellow('act');
+  logEvent('Yelloot', c.cell, `d4: ${roll}`);
+  if (roll > 2 && !here) roll = 2; // nobody left below it
+  if (roll === 2 && others.length) { c.from = [...c.cell]; c.cell = pickWeighted(others, (q) => critterWeight(...q)); c.state = 'glide'; }
+  else if (roll === 3) {
+    c.state = 'flame';
+    const p = yellowPose(c, now), u = SIZE / N, y = critterGround(...c.cell);
+    critterFx.push({ kind: 'flames', cell: [...c.cell], follow: c, b: [p.x, y + 0.3 * u, p.z], t0: now + 150 });
+  } else if (roll === 4) { c.state = 'perch'; c.roof = yellowRoof(c.cell); }
+  else { c.state = 'hover'; yellowCry(c, now); }
+  return changed;
+}
+// A Watch Tower's 4 while it is in the air (0.99): it drops what it was doing and flies to another settle, from where it is now.
+function yellowScare(c, now) {
+  const others = yellowCells(c.cell);
+  if (!others.length) { angerCritter(c, now); return; } // nowhere to go
+  const p = yellowPose(c, now), u = SIZE / N;
+  logEvent('Yelloot scared', c.cell, 'by a Watch Tower');
+  critterFx = critterFx.filter((f) => f.follow !== c); // its flames go out
+  c.from = [(p.x - coord(0)) / u - 0.5, (p.z - coord(0)) / u - 0.5];
+  c.cell = pickWeighted(others, (q) => critterWeight(...q));
+  c.state = 'glide'; c.t = 0; c.angry = 0;
+  yellowCry(c, now);
+  if (tool === 'cell') cellMsg('A Watch Tower scared a critter away', '', null);
+}
+function yellowBurns(c, now) {
+  const e = settleOn(...c.cell);
+  if (!yellowPrey(e)) return false;
+  planetHits(e, 'fire', now, 'critter');
+  flushRich();
+  c.hits++;
+  if (tool === 'cell') cellMsg('Fire! A settle lost an age', 'err', e.cell);
+  return true;
+}
+function yellowBites(c, now) {
+  const e = settleOn(...c.cell);
+  c.bubble = { text: 'ROAR!', until: now + (YELLOW.eaten - YELLOW.bite) * 1000 };
+  if (!yellowPrey(e)) return false;
+  const people = Math.floor(settlePop(e) / 2), lost = robVault(YELLOW.points * rollYellow('vault'));
+  e.extraPop = (e.extraPop || 0) - people;
+  if (!e.extraPop) delete e.extraPop;
+  c.hits++;
+  logSettle(e, 'arrive');
+  logEvent('Yelloot eats', c.cell, `${nf(people)} people, ${lost} from the vault`);
+  flyFromVault(lost, c.cell, yellowPose(c, now).y - critterGround(...c.cell) + 0.6 * SIZE / N);
+  updatePopulationUI();
+  return true;
+}
+function yellowBeaten(c, now, text) {
+  const n = YELLOW.points * rollYellow('loot'), up = yellowPose(c, now).y - critterGround(...c.cell);
+  critterFx.push({ kind: 'boom', cell: [...c.cell], lift: up, t0: now });
+  critters = critters.filter((o) => o !== c);
+  vault += n;
+  logEvent('Yelloot beaten', c.cell, `${n} for the vault`);
+  if (!document.hidden) { const [left, top] = cellOnScreen(c.cell, up); flyToVault(n, { left, top, width: 0, height: 0 }); }
+  updatePopulationUI();
+  if (tool === 'cell' && text) cellMsg(text.replace(/: the land heals$/, `: +${n} for the vault`), '', null);
+}
+// How high: over the tallest roof of the map, and never close to the ground.
+function yellowSky(i, j) {
+  const g = towns.geometry, u = SIZE / N;
+  if (!g.boundingBox && g.getAttribute('position')) g.computeBoundingBox();
+  return Math.max(critterGround(i, j) + 1.6 * u, g.boundingBox && towns.visible ? g.boundingBox.max.y + 0.4 * u : -Infinity);
+}
+function yellowRoof([i, j]) { // where it sits: the middle of the highest roof of a cell, as it is drawn
+  const u = SIZE / N, x = coord(i) + u / 2, z = coord(j) + u / 2, P = towns.geometry.getAttribute('position');
+  let top = critterGround(i, j), on = [];
+  for (let k = 0; P && k < P.count; k++) {
+    const a = P.getX(k), y = P.getY(k), b = P.getZ(k);
+    if (Math.abs(a - x) > 0.5 * u || Math.abs(b - z) > 0.5 * u || y < top - 0.02) continue;
+    if (y > top + 0.02) { top = y; on = []; }
+    on.push([a, b]);
+  }
+  const mid = (n, d) => on.length ? (Math.min(...on.map((q) => q[n])) + Math.max(...on.map((q) => q[n]))) / 2 : d;
+  return { x: mid(0, x), y: top, z: mid(1, z) };
+}
+// Where it is comes from its state and time, so it stops when the game stops; only its height and its turns follow smoothly.
+function yellowPose(c, now) {
+  const u = SIZE / N, ctr = (q) => [coord(q[0]) + u / 2, coord(q[1]) + u / 2], sm = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+  let [x, z] = ctr(c.cell), up = 0, sit = 0, want = c.head, far = 0;
+  const ground = critterGround(...c.cell), dt = Math.min(0.1, Math.max(0, (now - (c.seenAt || now)) / 1000)); c.seenAt = now;
+  const turn = c.head, ahead = (a) => { x += Math.cos(turn) * a; z += Math.sin(turn) * a; };
+  if (c.state === 'come') { // from 16 cells away it slows down evenly, into the first turn of its eight, at the same speed: it never stops (0.98)
+    const T = YELLOW.come, w = Math.PI * 2 / YELLOW.tick, v = 0.42 * w, side = 0.4 * w, left = T - Math.min(T, Math.max(0, c.t)), q = left / T;
+    const bend = 1.5, b = Math.max(0, 1 - left / bend), off = side * bend * b * b * (b - 1) * u; // its last seconds curve towards the eight
+    ahead(-(v * T * q + (16 - v * T) * q * q) * u);
+    x -= Math.sin(turn) * off; z += Math.cos(turn) * off;
+    want = turn + Math.atan2(side * b * (3 * b - 2), v + 2 * (16 - v * T) * q / T);
+    far = q * q; up = far * 5 * u;
+  }
+  else if (c.state === 'leave') { far = (c.t / YELLOW.leave) ** 2; ahead(far * 18 * u); up = far * 6 * u; }
+  else if (c.state === 'glide' && c.from) {
+    const [x0, z0] = ctr(c.from), k = sm(c.t / (YELLOW.tick * 0.85));
+    want = c.head = Math.atan2(z - z0, x - x0);
+    x = x0 + (x - x0) * k; z = z0 + (z - z0) * k;
+  } else if (c.state === 'hover') { // an eight in the air, back at the middle after each tick
+    const a = (c.t / YELLOW.tick) * Math.PI * 2, f = 0.42 * u * Math.sin(a), g = 0.2 * u * Math.sin(2 * a), df = 0.42 * Math.cos(a), dg = 0.4 * Math.cos(2 * a);
+    x += Math.cos(turn) * f - Math.sin(turn) * g; z += Math.sin(turn) * f + Math.cos(turn) * g;
+    want = turn + Math.atan2(dg, df);
+  } else if (c.state === 'perch') {
+    sit = sm(c.t / YELLOW.down) * (1 - sm((c.t - YELLOW.perch + 0.7) / 0.7));
+    want = Math.atan2(camera.position.z - z, camera.position.x - x); // it shows itself
+  } else if (c.state === 'die') sit = c.sat || 0;
+  if (c.state === 'perch') c.sat = sit;
+  if (sit && c.roof) { x += (c.roof.x - x) * sit; z += (c.roof.z - z) * sit; }
+  c.beat = (c.beat ?? c.life * 6.5) + (c.life - (c.beatAt ?? c.life)) * (c.state === 'glide' || c.state === 'leave' ? 9 : 6.5 + 2.5 * far); c.beatAt = c.life; // its wings: faster on the way, never a jump
+  const sky = yellowSky(...c.cell);
+  if (c.alt === undefined) { c.alt = sky; c.yaw = want; }
+  c.alt += Math.max(-5 * dt, Math.min(7 * dt, sky - c.alt));
+  c.yaw += Math.max(-3.5 * dt, Math.min(3.5 * dt, Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw))));
+  const air = c.alt + up + Math.sin(c.life * 2.2) * 0.05 * u, y = air + ((c.roof ? c.roof.y : ground) + 0.1 * YELLOW_SIZE * u - air) * sit;
+  const cry = c.angry > 0 || c.state === 'die' || (c.state === 'perch' && c.t >= YELLOW.bite - 0.2 && c.t < YELLOW.eaten) || (c.bubble && now < c.bubble.until);
+  return { x, y, z, yaw: c.yaw, sit, far, roar: cry, look: c.state === 'flame' ? -sm(c.t / 0.25) * (1 - sm((c.t - 1.6) / 0.4)) : cry && sit ? sit : 0, ground, drop: 0, hole: 0, sink: 0, walkPh: 0, arms: false };
+}
+const YELLOW_SIZE = 1 / 3.06; // of a cell: with its wings open it is one cell wide (0.93.1; almost three before)
+// A pterodactyl: a body and a head that tilt, a long beak, a crest and two wings in two pieces each. a: ahead, b: right, h: up.
+function drawYellow(S, c, now) {
+  if (c.state === 'come' && c.t < 0) return; // only its warning yet
+  const p = yellowPose(c, now), s = YELLOW_SIZE * SIZE / N, fx = Math.cos(p.yaw), fz = Math.sin(p.yaw), hit = critterTarget === c, col = (k) => hit ? YEL.hit : k;
+  const W = (a, b, h) => [p.x + (fx * a - fz * b) * s, p.y + h * s, p.z + (fz * a + fx * b) * s];
+  const tilt = (w, o, q) => { const k = Math.cos(w), n = Math.sin(w); return ([a, b, h]) => q([o[0] + (a - o[0]) * k - (h - o[1]) * n, b, o[1] + (a - o[0]) * n + (h - o[1]) * k]); };
+  const base = (v) => W(...v), body = tilt(p.sit * 0.95, [-0.1, 0.05], base); // it sits up on the ground
+  const rise = p.look >= 0 ? p.look * 0.45 - p.sit * (1 - p.look) * 0.85 : p.look * 1.05, head = tilt(rise, [0.42, 0.16], body); // to the sky while it roars; down with its flames
+  const B = (T, a, b, h, la, lb, lh, k) => { // a box in a tilted part
+    const P = (i, j, n) => T([a + i * la / 2, b + j * lb / 2, h + n * lh / 2]), F = (q, d) => S.quad(...q, turnCol.copy(col(k)).offsetHSL(0, 0, d));
+    F([P(-1, -1, 1), P(-1, 1, 1), P(1, 1, 1), P(1, -1, 1)], 0); F([P(-1, -1, -1), P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1)], -0.12);
+    F([P(-1, 1, -1), P(1, 1, -1), P(1, 1, 1), P(-1, 1, 1)], -0.05); F([P(1, -1, -1), P(-1, -1, -1), P(-1, -1, 1), P(1, -1, 1)], -0.05);
+    F([P(1, 1, -1), P(1, -1, -1), P(1, -1, 1), P(1, 1, 1)], -0.08); F([P(-1, -1, -1), P(-1, 1, -1), P(-1, 1, 1), P(-1, -1, 1)], -0.08);
+  };
+  const open = p.roar || p.look < -0.3 ? 0.34 + 0.1 * Math.sin(now / 55) : 0.05;
+  B(body, 0, 0, 0.05, 0.66, 0.3, 0.27, YEL.skin); B(body, 0.03, 0, -0.1, 0.52, 0.24, 0.06, YEL.belly);
+  B(body, -0.42, 0, 0.06, 0.22, 0.14, 0.12, YEL.dark); B(body, 0.36, 0, 0.13, 0.2, 0.17, 0.18, YEL.skin); // tail, neck
+  B(head, 0.52, 0, 0.21, 0.28, 0.23, 0.21, YEL.skin);
+  B(head, 0.79, 0, 0.215, 0.32, 0.13, 0.08, YEL.beak); B(head, 1.02, 0, 0.205, 0.2, 0.07, 0.05, YEL.beak);
+  const jaw = tilt(-open, [0.62, 0.15], head);
+  B(jaw, 0.77, 0, 0.135, 0.3, 0.11, 0.05, YEL.beak); B(jaw, 0.97, 0, 0.135, 0.16, 0.06, 0.04, YEL.beak);
+  if (open > 0.2) B(jaw, 0.74, 0, 0.172, 0.24, 0.08, 0.02, YEL.mouth);
+  const crest = tilt(-0.45, [0.45, 0.28], head);
+  B(crest, 0.26, 0, 0.31, 0.42, 0.06, 0.12, YEL.crest); B(crest, 0.01, 0, 0.33, 0.2, 0.045, 0.07, YEL.crest);
+  for (const sd of [-1, 1]) {
+    B(head, 0.56, sd * 0.115, 0.25, 0.09, 0.03, 0.09, YEL.eye); B(head, 0.58, sd * 0.13, 0.25, 0.045, 0.02, 0.05, YEL.pupil);
+    // legs: trailing in the air, under it on the ground
+    const hip = body([-0.22, sd * 0.1, -0.06]), foot = W(-0.62 + 0.52 * p.sit, sd * (0.1 + 0.05 * p.sit), -0.04 - 0.06 * p.sit);
+    beamTo(S, hip, foot, 0.07 * s, col(YEL.dark));
+    if (p.sit > 0.5) for (const q of [-0.07, 0, 0.07]) beamTo(S, foot, W(0.12, sd * 0.15 + q, -0.09), 0.035 * s, col(YEL.beak));
+    // wings: slow and wide in the air, faster when it travels; open and high on the ground
+    const beat = c.beat, air = 0.12 + 0.5 * Math.sin(beat), flap = air + (0.5 + 0.06 * Math.sin(now / 160) - air) * p.sit, tip = flap * 0.5 + (Math.sin(beat - 0.9) * 0.35 + 0.05) * (1 - p.sit) + 0.35 * p.sit;
+    const V = (a, r, h) => [a, sd * r, h], root = V(0.2, 0.13, 0.12), back = V(-0.3, 0.13, 0.08);
+    const elbow = V(0.3, 0.13 + 0.62 * Math.cos(flap), 0.12 + 0.62 * Math.sin(flap)), mid = V(-0.26, 0.13 + 0.55 * Math.cos(flap), 0.08 + 0.55 * Math.sin(flap));
+    const end = V(-0.12, elbow[1] * sd + 0.78 * Math.cos(tip), elbow[2] + 0.78 * Math.sin(tip));
+    const [r0, b0, e0, m0, t0] = [root, back, elbow, mid, end].map(body), skin = col(YEL.wing), dim = turnCol.copy(skin).offsetHSL(0, 0, -0.06).clone();
+    S.quad(r0, e0, m0, b0, skin); S.tri(e0, t0, m0, dim);
+    beamTo(S, r0, e0, 0.07 * s, col(YEL.dark)); beamTo(S, e0, t0, 0.05 * s, col(YEL.dark));
+  }
+  if (c.burnt > 0) for (let q = 0; q < 16; q++) {
+    const h = (n) => hash01(c.seed * 0.23 + q * 3.9 + n * 2.1), a = h(1) * Math.PI * 2, k = (now / 700 + h(2)) % 1, sz = (0.15 * (1 - k) + 0.02) * s;
+    S.box(p.x + Math.cos(a) * 0.3 * s, p.z + Math.sin(a) * 0.3 * s, sz, sz, p.y + k * s, sz, FX.flame[q % 3]);
+  }
+}
 // A destroyed settle leaves a cloud of dust for a moment (0.35), whatever destroyed it; the taller it was, the higher
 // the cloud. `wait`: seconds until it rises (a settle that sinks or fades first).
 const DUST_SECONDS = 1.7, DUST = ['#d9ccb2', '#e8dfcc', '#c6b799'].map(C);
@@ -3687,7 +4298,7 @@ function raiseDust(e, now = performance.now(), wait = 0, by = '') {
 // Land that turns into a badland gives a smaller, brown puff (0.39); none where a settle's cloud already rises.
 const SOIL_SECONDS = 1.2, SOIL = ['#9a7a58', '#b39472', '#7b5d40'].map(C);
 function raiseSoil(cells, now = performance.now()) {
-  const by = { demand: 'a Residential', fed: 'a poor Farm beside it', collect: 'the player', grave: 'a Farm that died poor there', missile: 'a missile' };
+  const by = { demand: 'a Residential', fed: 'a poor Farm beside it', collect: 'the player', grave: 'a Farm that died poor there', missile: 'a missile', tornado: 'a tornado' };
   for (const q of cells) logEvent('land turned badland', q, `because: ${by[landStory(...q).slice(-1)[0]?.why] || 'unknown'}`);
   for (const [i, j] of cells) if (!critterFx.some((f) => f.kind === 'dust' && f.cell[0] === i && f.cell[1] === j)) critterFx.push({ kind: 'soil', cell: [i, j], t0: now });
   startCritterLoop();
@@ -3743,9 +4354,10 @@ function drawCritterFx(S, f, now) {
       S.box(cx + Math.cos(a) * v * t, cz + Math.sin(a) * v * t, sz, sz, y0 + 0.3 * cell + up * t - 4.5 * t * t, sz, q % 2 ? SPLAT.light : SPLAT.mid);
     }
   } else if (f.kind === 'say') { // only a bubble (placeBubbles)
-  } else if (f.kind === 'breath') { // the critter spits fire at the hero
+  } else if (f.kind === 'breath' || f.kind === 'flames') { // the critter spits fire at the hero, or Yelloot at a settle (it follows its mouth)
+    if (f.follow) { if (!critters.includes(f.follow)) return; const p = yellowPose(f.follow, now), s = YELLOW_SIZE * cell, u = 0.63 * s; f.a = [p.x + Math.cos(p.yaw) * u, p.y - 0.26 * s, p.z + Math.sin(p.yaw) * u]; }
     for (let q = 0; q < 40; q++) {
-      const h = (n) => hash01(q * 4.9 + n * 2.1 + i), k = (t / 0.45 + h(1)) % 1, r = cell * 0.22 * k, a = h(2) * Math.PI * 2, sz = cell * (0.05 + 0.13 * k) * Math.min(1, (FX_LIFE.breath - t) / 0.2), at = (n) => f.a[n] + (f.b[n] - f.a[n]) * k * 1.1;
+      const h = (n) => hash01(q * 4.9 + n * 2.1 + i), k = (t / 0.45 + h(1)) % 1, r = cell * 0.22 * k, a = h(2) * Math.PI * 2, sz = cell * (0.05 + 0.13 * k) * Math.min(1, (FX_LIFE[f.kind] - t) / 0.2) * (f.follow ? 0.9 : 1), at = (n) => f.a[n] + (f.b[n] - f.a[n]) * k * 1.1;
       if (k * 0.45 < t && sz > 1e-3) S.box(at(0) + Math.cos(a) * r, at(2) + Math.cos(a * 1.7) * r, sz, sz, at(1) + Math.sin(a) * r, sz, FX.flame[q % 3]);
     }
   } else if (f.kind === 'shot') { // a grenade (in an arc) or a helicopter's missile (straight)
@@ -3777,11 +4389,13 @@ function drawCritterFx(S, f, now) {
   }
 }
 // What brought the critters now falling: 'pop' (the people counter turns red), 'corp' (the towers), 'land' (the badlands).
-const critterCauses = () => new Set(tool === 'cell' ? critters.filter((c) => c.state === 'fall' && c.why).map((c) => c.why) : []);
+const critterCauses = () => new Set(tool === 'cell' ? critters.filter((c) => (c.state === 'fall' || c.state === 'come') && c.why).map((c) => c.why) : []);
 const WARN_RED = C('#ff1f1f');
 function drawWarnings(D, alpha, now) {
   const why = critterCauses(), cell = SIZE / N, pulse = 0.36 + 0.16 * Math.sin(now / 90);
-  $('population').classList.toggle('warn', why.has('pop'));
+  const eaten = tool === 'cell' && critters.some(yellowEats);
+  $('population').classList.toggle('warn', why.has('pop') || eaten);
+  $('vault').classList.toggle('warn', eaten);
   const box = (i, j, w, h) => D.box(coord(i) + cell / 2, coord(j) + cell / 2, w * cell, w * cell, critterGround(i, j) + 0.02, h, WARN_RED);
   if (why.has('corp')) for (const e of entities) if (e.type === 'settle' && settleStage(e) === CORP_STAGE) box(...e.cell, 1.02, HELI_CLEAR[CORP_STAGE]);
   if (why.has('land')) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (bareBadland(i, j)) box(i, j, 0.98, 0.3 * cell);
@@ -4046,7 +4660,7 @@ const bubbleP = new THREE.Vector3();
 function placeBubbles(now) {
   const box = $('critterBubbles'), r = canvas.getBoundingClientRect();
   const live = critters.filter((c) => c.bubble && now < c.bubble.until && c.state !== 'fall' && c.state !== 'under' && cellTool())
-    .map((c) => { const p = critterPose(c, now); return { text: c.bubble.text, x: p.x, y: p.y + 1.05 * (SIZE / N), z: p.z }; }).concat(cellTool() ? sayBubbles() : []);
+    .map((c) => { const p = critterPose(c, now); return { text: c.bubble.text, x: p.x, y: p.y + (c.yellow ? 0.45 : 1.05) * (SIZE / N), z: p.z }; }).concat(cellTool() ? sayBubbles() : []);
   while (box.children.length < live.length) { const d = document.createElement('div'); d.className = 'critter-bubble'; box.appendChild(d); }
   [...box.children].forEach((d, n) => {
     const c = live[n];
@@ -4076,17 +4690,22 @@ function startCritterLoop() {
 }
 // Saved: where each critter stands (or walks to) and its facing; it hunts again from there (stand). Underground ones
 // are saved where they will come up.
-const actorsState = () => critters.filter((c) => c.state !== 'die').map((c) => ({ kind: 'critter', cell: [...c.cell], facing: c.facing, state: c.state === 'walk' ? 'walk' : 'stand', ...(c.state === 'walk' && c.from ? { from: [...c.from], t: +c.t.toFixed(2) } : {}), seed: c.seed, ...(c.healed?.length ? { healed: [...c.healed] } : {}), ...(c.steals ? { steals: c.steals } : {}), ...(c.blue ? { blue: true } : {}) })).concat(unitsState());
+const actorsState = () => critters.filter((c) => c.state !== 'die').map((c) => ({ kind: 'critter', cell: [...c.cell], facing: c.facing, state: c.state === 'walk' ? 'walk' : 'stand', ...(c.yellow ? { yellow: true, hits: c.hits, max: c.max } : {}), ...(c.state === 'walk' && c.from ? { from: [...c.from], t: +c.t.toFixed(2) } : {}), seed: c.seed, ...(c.why ? { why: c.why } : {}), ...(c.healed?.length ? { healed: [...c.healed] } : {}), ...(c.steals ? { steals: c.steals } : {}), ...(c.blue ? { blue: true } : {}) })).concat(unitsState());
 function loadActors(list, n) {
   critters = []; critterFx = []; flows = []; clearUnits(); critterFlags = null; critterTarget = null;
   loadUnits(list, n);
   for (const a of Array.isArray(list) ? list : []) {
     if (!a || a.kind !== 'critter' || !Array.isArray(a.cell)) continue;
     const [i, j] = a.cell;
-    if (!Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || i >= n || j >= n || critters.some((c) => c.cell[0] === i && c.cell[1] === j)) continue;
+    if (!Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || i >= n || j >= n || critters.some((c) => !!c.yellow === (a.yellow === true) && c.cell[0] === i && c.cell[1] === j)) continue;
+    if (a.yellow === true) { // it goes on from the air
+      const num = (v, lo, d) => Number.isInteger(v) && v >= lo && v <= 4 ? v : d;
+      critters.push({ ...newYellow([i, j], Number.isInteger(a.seed) ? a.seed : 1), state: 'hover', hits: num(a.hits, 0, 0), max: num(a.max, 1, 1), why: Object.hasOwn(LOG_WHY, a.why) ? a.why : '' });
+      continue;
+    }
     const walk = a.state === 'walk' && Array.isArray(a.from) && a.from.every(Number.isInteger);
     critters.push({ cell: [i, j], from: walk ? [...a.from] : null, facing: Number.isInteger(a.facing) ? a.facing & 3 : 0, state: walk ? 'walk' : 'stand', // old saves' idle = stand
-      t: walk && Number.isFinite(a.t) ? Math.min(CRITTER_STEP, Math.max(0, a.t)) : 0, victim: null, doom: false, seed: Number.isInteger(a.seed) ? a.seed : 1, talk: 3 + critterRand() * 5, bubble: null,
+      t: walk && Number.isFinite(a.t) ? Math.min(CRITTER_STEP, Math.max(0, a.t)) : 0, victim: null, doom: false, seed: Number.isInteger(a.seed) ? a.seed : 1, talk: 3 + critterRand() * 5, bubble: null, why: Object.hasOwn(LOG_WHY, a.why) ? a.why : '',
       healed: Array.isArray(a.healed) ? a.healed.filter((k) => typeof k === 'string') : [], steals: Number.isInteger(a.steals) && a.steals > 0 ? a.steals : 0, blue: a.blue === true });
   }
 }
@@ -4103,7 +4722,7 @@ const UNIT_TICK = SETTLE_STAGE_SECONDS / SETTLE_TICKS;
 const UNIT_RANGE = 3, UNIT_IDLE = 6, PLATOON = 6, UNIT_NEEDS = { soldiers: 1, heli: 40 }, HELI_SPEED = 1.3 / UNIT_TICK; // cells a second: 1.3 x a critter's cell a tick
 const HELI_HOVER = 1.15, HELI_REACH = 1.35, SENSE_RADIUS = 2, SILO_CLOCKS = 6;
 const MISSILE = { open: 1.2, up: 2.4, away: 2.4, fall: 1.1 }, MISSILE_SECONDS = MISSILE.open + MISSILE.up + MISSILE.away + MISSILE.fall, MISSILE_SKY = 60;
-const FX_LIFE = { molt: 0.9, gift: 0.7, breath: 0.9, dust: DUST_SECONDS, soil: SOIL_SECONDS, boom: BOOM_SECONDS, splash: SPLASH_SECONDS, heal: HEAL_SECONDS, shot: 0.6, say: 1.8, blood: 3.2, nuke: 2.6 };
+const FX_LIFE = { molt: 0.9, gift: 0.7, breath: 0.9, flames: 1.5, dust: DUST_SECONDS, soil: SOIL_SECONDS, boom: BOOM_SECONDS, splash: SPLASH_SECONDS, heal: HEAL_SECONDS, shot: 0.6, say: 1.8, blood: 3.2, nuke: 2.6 };
 const BLOOD = [C('#5e1014'), C('#3d0a0d')];
 let units = [];      // { kind: 'soldiers' | 'heli', cell, from, t, pos (heli, in cells), alt, home, state: 'wait' | 'chase' | 'standby' | 'home', target, idle, roll, yaw, seed, smoke, last }
 let missiles = [];   // { silo, cell, target, t }
@@ -4111,7 +4730,7 @@ const milTimers = new Map(); // 'i,j' of a Garrison, Fortress or Silo → { st, 
 const lastCombat = []; // for tests
 function clearUnits() { hero = null; units = []; missiles = []; milTimers.clear(); towerShots.clear(); }
 const critterHeld = (c) => !!c && (c.angry > 0 || c.burnt > 0);
-const critterSeen = (c) => !['fall', 'die', 'blow', 'rage'].includes(c.state) && !CRITTER_BURROW.includes(c.state);
+const critterSeen = (c) => !['fall', 'die', 'blow', 'rage', 'come', 'leave'].includes(c.state) && !CRITTER_BURROW.includes(c.state);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const isBeside = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
 const sayAt = (cell, text, now) => { critterFx.push({ kind: 'say', cell: [...cell], text, t0: now }); startCritterLoop(); };
@@ -4135,7 +4754,7 @@ function pathStep(from, goal, blocked) {
   }
   return null;
 }
-const unitBlocked = (u) => (q) => critters.some((c) => c.state !== 'die' && c.cell[0] === q[0] && c.cell[1] === q[1]) || units.some((o) => o !== u && o.kind === 'soldiers' && o.cell[0] === q[0] && o.cell[1] === q[1] && o.state !== 'wait');
+const unitBlocked = (u) => (q) => critters.some((c) => c.state !== 'die' && !c.yellow && c.cell[0] === q[0] && c.cell[1] === q[1]) || units.some((o) => o !== u && o.kind === 'soldiers' && o.cell[0] === q[0] && o.cell[1] === q[1] && o.state !== 'wait');
 const unitWay = (u, c) => u.kind === 'heli' ? [] : pathStep(u.cell, (q) => isBeside(q, c.cell), unitBlocked(u));
 const unitSpot = (u) => u.kind === 'heli' ? u.pos : u.cell;
 // The nearest critter in range that the unit can see and reach.
@@ -4154,14 +4773,13 @@ function militaryTimers(dt, now) {
     const key = cellKey(e);
     alive.add(key);
     let tm = milTimers.get(key);
-    if (!tm || tm.st !== st) milTimers.set(key, tm = { st, t: 0 });
+    if (!tm || tm.st !== st) milTimers.set(key, tm = { st, t: st === 4 ? 0 : SETTLE_STAGE_SECONDS }); // a new facility comes with its unit (0.99)
     if (st === 4) { siloCount(e, tm, dt, now); continue; }
     const kind = st === 2 ? 'heli' : 'soldiers', own = units.filter((u) => u.kind === kind && dist(u.home, e.cell) === 0);
-    if (own.some((u) => u.state === 'wait')) { tm.t = 0; continue; }
+    const limit = 1 + hexagons().filter((h) => dist(h.cell, e.cell) <= HEX_RADIUS + 1e-9).length;
+    if (own.length >= limit || own.some((u) => u.state === 'wait')) { tm.t = 0; continue; } // the clock starts when one is lost (0.99)
     tm.t = Math.min(SETTLE_STAGE_SECONDS, tm.t + dt);
     if (tm.t < SETTLE_STAGE_SECONDS - 1e-6 || richAt(...e.cell) < UNIT_NEEDS[kind]) continue;
-    const hex = hexagons(), cover = hex.filter((h) => dist(h.cell, e.cell) <= HEX_RADIUS + 1e-9).length;
-    if (own.length >= 1 + cover) continue;
     recruit(e, now);
     tm.t = 0;
     startCritterLoop();
@@ -4235,7 +4853,7 @@ function unitTick(dt, now = performance.now()) {
       const e = facilityOn(u.home, u.kind);
       for (; u.won > 0; u.won--) if (e && earnStar(e, now)) changed = true;
     }
-    if (!beside) { u.roll = 0; continue; }
+    if (!beside || outOfReach(u, u.target)) { u.roll = 0; continue; }
     u.roll += dt;
     if (u.roll >= UNIT_TICK - 1e-9) { u.roll -= UNIT_TICK; changed = combat(u, u.target, now) || changed; }
   }
@@ -4354,7 +4972,7 @@ const HERO = { suit: C('#d8232a'), gold: C('#ffcf24'), skin: C('#f0c39c'), ash: 
 const CHEERS = ['YEAH!', 'YEI!', 'THANKS!'];
 let hero = null;       // { state: 'fly' | 'pose' | 'finish' | 'rest' | 'fall' | 'leave', p: [x, y, z] (world, its feet), yaw, t, roll, target, ang, beam, dir }
 const lastHero = [];   // for tests: { d20 } or { d4, held }
-const critterLives = (c) => critters.includes(c) && c.state !== 'die' && c.state !== 'blow' && c.state !== 'rage';
+const critterLives = (c) => critters.includes(c) && c.state !== 'die' && c.state !== 'blow' && c.state !== 'rage' && c.state !== 'leave';
 function callHero(c = null) {
   if (hero) return false;
   hero = { state: 'fly', p: null, yaw: 0, t: 0, roll: 0, target: c, ang: null, beam: null, dir: null }; // it enters on its first tick
@@ -4569,7 +5187,8 @@ function unitPose(u, now) {
   }
   return { x, y, z };
 }
-const unitFights = (u) => u.state === 'chase' && !paused && tool === 'cell' && critters.includes(u.target) && !u.from && (u.kind === 'heli' ? dist(u.pos, u.target.cell) <= HELI_REACH : isBeside(u.cell, u.target.cell));
+const outOfReach = (u, c) => u.kind === 'soldiers' && yellowUp(c); // they follow it from below, and shoot when it lands
+const unitFights = (u) => u.state === 'chase' && !outOfReach(u, u.target) && !paused && tool === 'cell' && critters.includes(u.target) && !u.from && (u.kind === 'heli' ? dist(u.pos, u.target.cell) <= HELI_REACH : isBeside(u.cell, u.target.cell));
 function drawUnit(S, u, now) {
   const cell = SIZE / N, p = unitPose(u, now), fights = unitFights(u), tgt = fights ? critterPose(u.target, now) : null;
   const shots = (x, y, z, n, size, c) => { for (let k = 0; k < n; k++) { const q = (now / 330 + k / n + x) % 1; S.box(x + (tgt.x - x) * q, z + (tgt.z - z) * q, size, size, y + (tgt.y + 0.45 * cell - y) * q, size, c); } };
@@ -4747,7 +5366,7 @@ function healCell(i, j) {
   const e = entities.find((o) => o.type === 'settle' && o.cell[0] === i && o.cell[1] === j);
   if (richAt(i, j) > 0) return false;
   const price = e ? healPrice(settleStage(e), e.mil) : HEAL_BADLAND_PRICE;
-  if (price == null) { cellMsg(`A ${AGE_LABELS[CORP_STAGE]} cannot be healed`, 'err', [i, j]); return false; }
+  if (price == null) { cellMsg(e.mil ? 'The military is not healed: give it points from the vault' : `A ${AGE_LABELS[CORP_STAGE]} cannot be healed`, 'err', [i, j]); return false; }
   if (price > vault) { cellMsg(`Healing needs ${price} richness points from the vault: it holds ${vault}`, 'err', [i, j]); return false; }
   pushUndo(investSnap([i, j]));
   vault -= price;
@@ -4755,7 +5374,29 @@ function healCell(i, j) {
   richness[k] = rollRichness();
   if (e) richPending.push({ cell: [i, j], d: richness[k] - was, why: 'heal' });
   critterFx.push({ kind: 'heal', cell: [i, j], t0: performance.now() });
+  if (!document.hidden) flyFromVault(price, [i, j], e ? 3 : 0.3 * SIZE / N, '');
   afterInvest(e ? 'Healed: the settle is rich again' : 'Healed: the badland is land again', [i, j]);
+  return true;
+}
+// The military lives off the vault too (0.94, experimental): a tap gives a military settle 1 point. Taps in a row, in the same clock,
+// are one line of its History and one Undo.
+function giveRichness(e) {
+  if (!e || !e.mil) return false;
+  if (vault < 1) { cellMsg('The vault is empty', 'err', e.cell); return false; }
+  const [i, j] = e.cell, key = cellKey(e), top = undoStack[undoStack.length - 1], was = richAt(i, j);
+  const last = () => (e.hist || []).at(-1), mine = (x) => !!x && x.c === (e.clocks || 0) && (x.ev === 'supply' || (x.ev === 'rich' && x.why === 'vault'));
+  if (!(top && top.supply === key && mine(last()))) pushUndo({ ...investSnap(e.cell), supply: key });
+  vault -= 1;
+  addRichness(i, j, 1, { why: 'vault' });
+  flushRich(); // out of poverty: it writes its own line
+  if (!(was <= 0 && was + 1 > 0)) {
+    const x = last();
+    if (mine(x) && x.ev === 'supply') { e.hist[e.hist.length - 1] = { ...x, n: x.n + 1 }; logEvent('settle', e.cell, histText(e.hist.at(-1))); }
+    else logSettle(e, 'supply', { n: 1 });
+  }
+  if (!document.hidden) flyFromVault(1, e.cell, 3, '', $('cvRichBtn'));
+  if (was <= 0) rebuildSettles(); // no longer brown
+  updatePopulationUI(); updateCellView(); save(); requestRender();
   return true;
 }
 // Destroy mode, Rebirth: the terrain stays; every settle goes and every cell's richness is rolled again. One undoable edit.
@@ -4763,9 +5404,9 @@ function rebirth() {
   pushUndo({ ...snapshot(), pollution });
   entities = entities.filter((e) => e.type !== 'settle');
   rollAllRichness(); // also ends the re-roll timers
-  cutChain(); vault = 0; pollution = 0;
+  cutChain(); vault = 0; pollution = 0; market = newMarket();
   updatePopulationUI();
-  growing.clear(); catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0;
+  growing.clear(); catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0;
   critters = []; critterFx = []; flows = []; clearUnits(); critterFlags = null; critterTarget = null; rebuildCritters();
   destroyTarget = null;
   rebuildSettles();
@@ -5449,10 +6090,10 @@ function startFaceDrag(e) {
     idlePress = true;
     return;
   }
-  if (tool === 'cell' && addType === 'settle') { // exploring: 1st tap opens the Cell View, 2nd adds a settle (empty cell), next closes
+  if (tool === 'cell' && addType === 'settle') { // exploring: 1st tap opens the Cell View, 2nd adds a settle (empty cell) or heals a badland (0.94), next closes
     const c = p.list[0] >> 1, i = c % N, j = Math.floor(c / N), key = `${i},${j}`;
     if (key !== selSettle) selectSettle(key);
-    else if (!hasEntity(i, j) && !selTried) { selTried = true; addSettleAt(i, j); placeSelSettle(); updateCellView(); requestRender(); }
+    else if (!hasEntity(i, j) && !selTried) { selTried = true; if (!isPoor(i, j)) addSettleAt(i, j); else if (!healCell(i, j)) blinkCells([[i, j]]); placeSelSettle(); updateCellView(); requestRender(); }
     else selectSettle(null);
     hoverFaces = [];
     placeFaceOverlays();
@@ -5647,10 +6288,11 @@ canvas.addEventListener('pointermove', (e) => {
   updateHover(e);
 });
 
-// Cell mode cursor: pointer opens or closes the Cell View; on the selected empty cell the next tap builds
-// (copy, not-allowed without the budget, the plain arrow over water).
+// Cell mode cursor: pointer opens or closes the Cell View; on the selected empty cell the next tap builds, or heals a badland
+// (copy, not-allowed without the budget or the points, the plain arrow over water).
 function cellCursor(i, j, settled) {
   if (settled || addType !== 'settle' || `${i},${j}` !== selSettle || selTried) return 'pointer';
+  if (isPoor(i, j)) return vault >= HEAL_BADLAND_PRICE ? 'copy' : 'not-allowed';
   return cellUnderWater(i, j) ? 'default' : budgetAllows('build') ? 'copy' : 'not-allowed';
 }
 function updateHover(e) {
@@ -6225,6 +6867,7 @@ function applySnapshot(s) {
     const now = new Map(entities.map((e) => [cellKey(e), e]));
     entities = cloneEntities(s.entities).map((e) => { const c = now.get(cellKey(e)); return c && ![].concat(s.exact || []).includes(cellKey(e)) ? { ...e, stage: c.stage, age: c.age, seed: c.seed, mil: c.mil, stars: c.stars, declined: c.declined, ...(c.tower !== undefined ? { tower: c.tower } : {}), extraPop: c.extraPop, clocks: c.clocks, hist: c.hist } : e; }); // `exact`: an investment's settle comes back whole
   }
+  if (s.exact) units = units.filter((u) => ![].concat(s.exact).includes(`${u.home[0]},${u.home[1]}`) || facilityOn(u.home, u.kind)); // a facility undone takes its unit with it (0.99)
   if (s.richness) { richness = s.richness.slice(); richRecover = new Map(s.richRecover || []); landHist = new Map(s.landHist || []); } // Undo / Redo restore richness
   if (Number.isInteger(s.pollution)) pollution = s.pollution; // only Rebirth and Load carry it
   if (Number.isInteger(s.vault)) { cutChain(); vault = s.vault; updatePopulationUI(); }
@@ -6280,6 +6923,8 @@ $('cvRichBtn').addEventListener('click', () => {
   if (c && collectRichness(c[0], c[1])) flyToVault(vault - had, from);
 });
 $('cvHeal').addEventListener('click', () => { const c = selectedCell(); if (c && isPoor(c[0], c[1])) healCell(c[0], c[1]); });
+$('cvGive').addEventListener('click', () => giveRichness(selectedSettle()));
+buildBoard();
 $('cvAct').addEventListener('click', () => { const e = selectedSettle(); if (e) evolveSettle(e); });
 $('cvMil').addEventListener('click', () => { const e = selectedSettle(); if (e) convertSettle(e); });
 const densityInput = $('density');
@@ -6298,7 +6943,7 @@ densityInput.addEventListener('input', () => {
   entities = n === src.N ? cloneEntities(src.entities) : resampleEntities(src.entities, src.N, n);
   if (n !== src.N) { critters = []; critterFx = []; flows = []; clearUnits(); critterFlags = null; } // critters do not survive a density change
   if (n === src.N) { richness = src.richness.slice(); richRecover = new Map(src.richRecover); landHist = new Map(src.landHist); }
-  else { N = n; rollAllRichness(); catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; } // the cells changed size: every cell is rolled again
+  else { N = n; rollAllRichness(); catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0; } // the cells changed size: every cell is rolled again
   if (n !== src.N) {
     for (const g of groups) g.vertices = resampleSet(g.vertices.map(([i, j]) => j * (src.N + 1) + i), src.N, n).map((v) => [v % (n + 1), Math.floor(v / (n + 1))]);
   }
@@ -6498,6 +7143,7 @@ const DEV_CODES = {
     if (!critterSpawns) { critterSpawns = true; critterFlags = null; }
     return 'Critters: on';
   },
+  'crittermood --yellow': () => (spawnYellow() ? 'Yelloot comes' : 'It needs a settle, a Farm or higher'),
   'crittermood --off': () => { // those on the map leave too
     const n = critters.length;
     critterSpawns = false; critterFlags = null; critterTarget = null; critters = []; hero = null;
@@ -7161,6 +7807,7 @@ function editorState() {
     budget: +budget.toFixed(3),
     vault,
     pollution,
+    market: marketState(),
     actors: actorsState(),
   };
 }
@@ -7250,7 +7897,7 @@ function validDef(n, p) {
 function readHist(h) {
   const age = (v) => Number.isInteger(v) && v >= 0 && v <= APEX_STAGE;
   return (Array.isArray(h) ? h : []).filter((x) => x && HIST_EVENTS.includes(x.ev) && ((Number.isInteger(x.c) && x.c >= 0 && Number.isInteger(x.t) && x.t >= 0 && x.t < SETTLE_TICKS) || (x.c === undefined && ['took', 'bad'].includes(x.ev))))
-    .map((x) => ({ ...(x.c === undefined ? {} : { c: x.c, t: x.t }), ev: x.ev, ...(typeof x.kind === 'string' && (x.kind in CATASTROPHES) ? { kind: x.kind } : {}), ...(age(x.to) ? { to: x.to } : {}), ...(Number.isInteger(x.n) && x.n >= 0 && x.n <= 3 ? { n: x.n } : {}),
+    .map((x) => ({ ...(x.c === undefined ? {} : { c: x.c, t: x.t }), ev: x.ev, ...(typeof x.kind === 'string' && (x.kind in CATASTROPHES) ? { kind: x.kind } : {}), ...(age(x.to) ? { to: x.to } : {}), ...(Number.isInteger(x.n) && x.n >= (x.ev === 'market' ? -9999 : 0) && x.n <= (['supply', 'market'].includes(x.ev) ? 9999 : 3) ? { n: x.n } : {}),
       ...(Number.isInteger(x.d) && x.d && Math.abs(x.d) <= 9999 ? { d: x.d } : {}), ...(x.why in RICH_WHY ? { why: x.why } : {}),
       ...(Number.isInteger(x.roll) && x.roll >= 1 && x.roll <= 4 ? { roll: x.roll } : {}), ...(x.poor === true ? { poor: true } : {}), ...(x.mil === true && x.to <= SETTLE_MAX_STAGE ? { mil: true } : {}) }));
 }
@@ -7311,7 +7958,7 @@ function applyState(s) {
       seed: Number.isInteger(e.seed) ? e.seed : Math.floor(hash01(i * 91.7 + j * 13.1) * 1e6),
       ...(e.mil === true && Number.isInteger(e.stage) && e.stage >= 0 && e.stage <= SETTLE_MAX_STAGE ? { mil: true, ...(Number.isInteger(e.stars) && e.stars > 0 && e.stars <= MIL_STARS ? { stars: e.stars } : {}) } : {}),
       ...(e.declined === true ? { declined: true } : {}),
-      ...(Number.isInteger(e.extraPop) && e.extraPop ? { extraPop: e.extraPop } : {}),
+      ...(Number.isInteger(e.extraPop) && e.extraPop < 0 ? { extraPop: e.extraPop } : {}), // no extra people since 0.97; those of older saves leave
       ...(Number.isInteger(e.tower) && e.tower >= 0 && e.tower < CORP_MODELS.length ? { tower: e.tower } : {}),
       ...(Number.isInteger(e.clocks) && e.clocks > 0 ? { clocks: e.clocks } : {}),
       ...(() => { const h = readHist(e.hist); return h.length ? { hist: h } : {}; })(),
@@ -7319,6 +7966,7 @@ function applyState(s) {
   }
   growing.clear();
   catastrophes.clear();
+  planetFx.length = 0; planetAge = 0;
   pollutions.length = 0;
   quakeGhosts.length = 0;
   landQuiet = true;
@@ -7335,6 +7983,7 @@ function applyState(s) {
   cutChain();
   vault = Number.isInteger(s.vault) && s.vault > 0 ? s.vault : 0;
   pollution = Number.isInteger(s.pollution) && s.pollution > 0 ? s.pollution : 0;
+  loadMarket(s.market);
   loadActors(s.actors, s.N); // critters
   return true;
 }
@@ -7583,7 +8232,7 @@ function save(edit = true) {
   if (edit && !dirty) { dirty = true; updateDocName(); }
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({ N, H: Array.from(H, (h) => +h.toFixed(3)), water, strata, tags, properties, groups, entities,
-      richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), landHist: landStories(), budget: +budget.toFixed(3), vault, pollution, actors: actorsState(), name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
+      richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), landHist: landStories(), budget: +budget.toFixed(3), vault, pollution, market: marketState(), actors: actorsState(), name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
   } catch { /* storage full or blocked */ }
 }
 function load() {
@@ -7644,7 +8293,24 @@ let pending = false;
 function requestRender() {
   if (pending || paint) return; // while painting, paintFrame renders every frame
   pending = true;
-  requestAnimationFrame(() => { pending = false; renderer.render(scene, viewCam()); });
+  requestAnimationFrame((now) => { pending = false; renderShaken(now); });
+}
+// A critter that lands shakes the view (0.98): only the picture moves, never the camera, so taps and bubbles stay in place.
+const SHAKE_SECONDS = 0.7, SHAKE_SIZE = 0.013; // of the distance to the view's centre
+const shakeOffset = (now) => { // [right, up]
+  const k = (now - shakeAt) / (SHAKE_SECONDS * 1000);
+  if (!(k >= 0 && k < 1) || rageCalm.matches) return null; // not for those who asked for less motion
+  const a = SHAKE_SIZE * view.dist * (1 - k) ** 2, s = (now - shakeAt) / 1000;
+  return [a * 0.7 * Math.sin(s * 71), a * Math.cos(s * 83)];
+};
+function renderShaken(now) {
+  const cam = viewCam(), q = shakeOffset(now);
+  if (!q) { renderer.render(scene, cam); return; }
+  const at = cam.position.clone();
+  cam.translateX(q[0]); cam.translateY(q[1]);
+  renderer.render(scene, cam);
+  cam.position.copy(at); cam.updateMatrixWorld();
+  requestRender(); // until it is still again
 }
 
 function resize() {
@@ -7686,17 +8352,20 @@ window.terrainBuilder = {
   exportGlb, loadGlb,
   get entities() { return entities; }, settles, towns, blinkMesh, cellSlope, cellUnderWater, get undoDepth() { return undoStack.length; }, lockedVertices, get addType() { return addType; },
   townPlan, settleStage, canGrow, catastrophes, fx, CATASTROPHE_SECONDS, shownStage, quakeOffset,
-  setCatastrophe(fn) { pickCatastrophe = fn || (() => Object.keys(CATASTROPHES)[Math.floor(Math.random() * 4)]); }, pickCatastrophe() { return pickCatastrophe(); },
+  setCatastrophe(fn) { pickCatastrophe = fn || settleDisaster; }, settleDisaster, neglected, setDisasterDie(fn) { disasterDie = fn || (() => 1 + Math.floor(Math.random() * 4)); },
+  planetTick, planetStrikes, planetFx, get planetAge() { return planetAge; }, set planetAge(v) { planetAge = v; }, setPlanet(d20, d4, rand) { planetRand = rand || Math.random; rollPlanet = d20 || (() => 1 + Math.floor(planetRand() * 20)); rollQuake = d4 || (() => 1 + Math.floor(planetRand() * 4)); },
   EDITION, PUBLISH_ID, get view() { return view; }, setTool, rebuildAll, rebirth, updateCellView, histText, logSettle, readHist, flushRich, get paused() { return paused; }, setPaused, get selSettle() { return selSettle; }, get selTried() { return selTried; }, selectSettle, selSettleFill, selSettleLine, get rolledNow() { return rolledNow; },
-  settlePop, D4_TALL, CORP_MODELS, setTowerRoll(fn) { rollTower = fn || (() => Math.floor(Math.random() * CORP_MODELS.length)); }, population, POP_OF_STAGE, get critters() { return critters; }, get critterFx() { return critterFx; }, spawnCritter, critterTick, killCritterAt, critterAt, critterHit, critterStrike, critterSearch, critterClaimed, CRITTER_AIM, CRITTER_STEP, CRITTER_DIG, CRITTER_UNDER, CRITTER_RISE, CRITTER_BLOW, CRITTER_RADIUS, CRITTER_GIFT, RAGE, rageBlink, HEAL_SECONDS, checkCritterTriggers, critterTriggers,
-  get critterFlags() { return critterFlags; }, get cellMsgCell() { return cellMsgCell; }, cellMsg, pivotNow: () => getPivot(new THREE.Vector3()).toArray(), critterWeight, setCritterSpawns(on) { critterSpawns = on; critterFlags = null; }, setCritterAuto(on) { critterAuto = on; }, setCritterRand(fn) { critterRand = fn || Math.random; }, attackedBy, critterMesh, rebuildCritters, get district() { return district; }, corpDistrict, CRITTER_FALL, CRITTER_LAND, CRITTER_DIE, get critterTarget() { return critterTarget; }, startCritterLoop, get budget() { return budget; }, setBudget(v, lock = false) { budget = v; budgetLocked = lock; updateBudgetUI(); }, budgetBand, budgetAllows, BUDGET_BANDS, tickBudget,
+  shakeOffset, renderShaken, get shakeAt() { return shakeAt; },
+  get market() { return market; }, marketTick, playBets, betMark, showing, BET_SECONDS, sectorWorths, marketRisk, riskFrom, investIn, loadMarket, marketState, SECTORS, setMarket(fn) { rollMarket = fn || (() => 1 + Math.floor(Math.random() * 4)); },
+  settlePop, D4_HUB, CORP_MODELS, setTowerRoll(fn) { rollTower = fn || (() => Math.floor(Math.random() * CORP_MODELS.length)); }, population, POP_OF_STAGE, get critters() { return critters; }, get critterFx() { return critterFx; }, spawnCritter, critterTick, killCritterAt, critterAt, critterHit, critterStrike, critterSearch, critterClaimed, CRITTER_AIM, CRITTER_STEP, CRITTER_DIG, CRITTER_UNDER, CRITTER_RISE, CRITTER_BLOW, CRITTER_RADIUS, CRITTER_GIFT, RAGE, rageBlink, HEAL_SECONDS, checkCritterTriggers, critterTriggers,
+  get critterFlags() { return critterFlags; }, get callRest() { return callRest; }, CRITTER_CALL, get cellMsgCell() { return cellMsgCell; }, cellMsg, pivotNow: () => getPivot(new THREE.Vector3()).toArray(), critterWeight, setCritterSpawns(on) { critterSpawns = on; critterFlags = null; }, setCritterAuto(on) { critterAuto = on; }, setCritterRand(fn) { critterRand = fn || Math.random; }, attackedBy, critterMesh, rebuildCritters, get district() { return district; }, corpDistrict, CRITTER_FALL, CRITTER_LAND, CRITTER_DIE, get critterTarget() { return critterTarget; }, startCritterLoop, get budget() { return budget; }, setBudget(v, lock = false) { budget = v; budgetLocked = lock; updateBudgetUI(); }, budgetBand, budgetAllows, BUDGET_BANDS, tickBudget,
   get units() { return units; }, get missiles() { return missiles; }, milTimers, lastCombat, newUnit, unitTick, militaryTimers, critterSense, missileStrike, pathStep, startCritterLoop, UNIT_TICK, MISSILE_SECONDS, unitsState,
-  CATASTROPHES, urbanLevel, updatePopulationUI, landStory, editorState, applyState, updateCellView, naturalNext, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, landSides, towersFiring, crittersAround,
+  CATASTROPHES, urbanLevel, updatePopulationUI, landStory, editorState, applyState, updateCellView, naturalNext, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, towersFiring, crittersAround,
   setPickSide(fn) { pickSide = fn || ((n) => Math.floor(Math.random() * n)); },
   SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
-  endCatastrophes() { catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; rebuildSettles(); requestRender(); },
-  wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP_MAX, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, healCell, removeSettleAt, get vault() { return vault; }, get pollution() { return pollution; }, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
+  endCatastrophes() { catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0; rebuildSettles(); requestRender(); },
+  wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, removeSettleAt, get vault() { return vault; }, get pollution() { return pollution; }, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
   setRichness(i, j, v) { const k = richIndex(i, j); richness[k] = v; rebuildSettles(); requestRender(); }, setRichRoll(fn) { rollRichness = fn || (() => RICHNESS_RANGE[0] + Math.floor(Math.random() * (RICHNESS_RANGE[1] - RICHNESS_RANGE[0] + 1))); }, growSettles, d20Reach, lastRolls, setD20(fn) { rollD20 = fn || (() => 1 + Math.floor(Math.random() * 20)); }, d20() { return rollD20(); }, saveWorking() { save(false); }, rebuildTowns, SETTLE_STAGE_SECONDS, get growing() { return growing.size; },
   faceSel, wire, get hoverFaces() { return hoverFaces; }, get tool() { return tool; }, get destroyTarget() { return destroyTarget; }, selFaceMesh, hoverFaceMesh, hoverOutline, getPivot,
   // screen position of a face's centroid (for tests)
