@@ -689,7 +689,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v0.83</div>
+<div class="ui" id="brand">City Builder v0.85</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -1433,7 +1433,6 @@ const SETTLE_COLOR = new THREE.Color('#9d9b95');      // stone: bare base, city,
 const SETTLE_TOWN_COLOR = new THREE.Color('#6fa34c'); // green while it is a town (stage 1)
 const SETTLE_DESTROY_COLOR = new THREE.Color('#e03131'); // the settle under the pointer in Destroy mode
 const SETTLE_POOR_COLOR = new THREE.Color('#9a7a56');    // a poor cell (richness 0 or below): brown, towards beige
-const SETTLE_DECLINED_COLOR = new THREE.Color('#84847f'); // a declined settle (lost an age, not grown since): grey
 function vcMesh() {
   const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, side: THREE.DoubleSide }));
   m.castShadow = true;
@@ -1469,12 +1468,10 @@ function lockedVertices() {
 const hasEntity = (i, j) => entities.some((e) => e.cell[0] === i && e.cell[1] === j);
 
 // Triangle soup with vertex colours, for the settles and the towns.
-// Poverty and decline drain a settle's colours: every colour becomes a shade, dark to light by its brightness.
-// Poverty (a poor cell): browns, towards beige. Decline (lost an age, not grown since): greys. Poverty wins.
+// Poverty drains a settle's colours (decline has no colour of its own since 0.85): every colour becomes a shade, dark to light by its brightness.
+// Poverty (a poor cell): browns.
 const SHADES = {
   brown: [new THREE.Color('#6e5640'), new THREE.Color('#dcc8a6')],
-  gray: [new THREE.Color('#4e4f52'), new THREE.Color('#cfcfcb')],
-  beige: [new THREE.Color('#b8935a'), new THREE.Color('#f7e8c4')], // a worn sub-cell: close to being poor (0.83)
   corp: [new THREE.Color('#1f2023'), new THREE.Color('#5b5d62')], // a corporate district: dark greys
 };
 function shadeColor(c, shade, out) {
@@ -1483,10 +1480,10 @@ function shadeColor(c, shade, out) {
 }
 const povertyColor = (c, out) => shadeColor(c, 'brown', out);
 function soup() {
-  const pos = [], col = [], api = { dim: 0, shade: null, wornAt: null }; // wornAt(x, z): is this spot on a worn sub-cell (0.83); dim: darken (vandalism, smog); shade: 'brown' poverty, 'gray' decline
+  const pos = [], col = [], api = { dim: 0, shade: null, wornAt: null }; // wornAt(x, z): is this spot on a worn sub-cell (0.83); dim: darken (vandalism, smog); shade: 'brown' poverty
   const dimCol = new THREE.Color();
   const tri = (p, q, r, c) => {
-    const shade = api.wornAt && api.shade !== 'brown' && api.wornAt((p[0] + q[0] + r[0]) / 3, (p[2] + q[2] + r[2]) / 3) ? 'beige' : api.shade;
+    const shade = api.wornAt && api.shade !== 'brown' && api.wornAt((p[0] + q[0] + r[0]) / 3, (p[2] + q[2] + r[2]) / 3) ? 'brown' : api.shade;
     if (shade) c = shadeColor(c, shade, dimCol);
     if (api.dim) c = dimCol.copy(c).multiplyScalar(1 - api.dim);
     pos.push(...p, ...q, ...r);
@@ -1595,10 +1592,10 @@ function catastropheOf(e, now) {
 // A disaster takes everything at once (0.79), but the settle looks as rich as it was until the disaster has passed.
 const shownRich = (e, now = performance.now()) => { const c = catastropheOf(e, now); return c && c.rich !== undefined ? c.rich : richAt(...e.cell); };
 const shownPoor = (e, now = performance.now()) => shownRich(e, now) <= 0;
-// A settle close to being poor shows it (0.83, Ricardo): from WORN points down, one of its 9 sub-cells turns beige for each
+// A settle close to being poor shows it (0.83, Ricardo): from WORN points down, one of its 9 sub-cells turns the brown of poverty (0.84) for each
 // point lost: 1 at 9 points, all 9 at 1. At 0 it is poor, and brown. Always the same order in a settle, so one that comes
 // back is the last that went. A corporate district hides it, as it hides poverty.
-const WORN = 9, BEIGE = new THREE.Color('#e3c98f');
+const WORN = 9;
 function wornCells(e, now = performance.now()) {
   const r = shownRich(e, now), n = r > 0 && r <= WORN && !district.has(cellKey(e)) && destroyTarget !== cellKey(e) ? WORN + 1 - r : 0;
   return n ? [0, 1, 2, 3, 4, 5, 6, 7, 8].map((s) => [hash01((e.seed || 0) * 0.7548776 + s * 11.7), s]).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, s]) => s) : [];
@@ -1970,15 +1967,16 @@ function drawMilitary(S, i, j, y0, g, stage, poor, seed) {
   box(0.27, -0.31, 0.03, 0.03, 0.08, 1.5, MIL.steel); box(0.27, -0.31, 0.2, 0.025, 1.4, 0.2, MIL.dark); if (!poor) box(0.27, -0.31, 0.045, 0.045, 1.62, 0.07, MIL.red);
 }
 // A ruin (0.48): an empty settle that was something once (it lost an age and has not grown since), poor or not (0.51). Only a look,
-// read from its state: no rule asks for it. The broken walls stand where its Farm's houses stood, on dead ground: brown when
-// it is poor, grey when it is not. It stays a ruin until it grows again.
+// read from its state: no rule asks for it. The broken walls stand where its Farm's houses stood, on dead ground, brown when
+// it is poor. With richness again it is recovering (0.85): its colours come back, a tile a point (wornCells), and a lone
+// tractor clears it (drawSite). It stays a ruin until it grows again.
 const isRuin = (e) => e.type === 'settle' && !e.mil && settleStage(e) === 0 && !!e.declined;
 function drawRuin(S, e, i, j, y0) {
-  const sub = SIZE / N / 3, r = (s, n) => hash01(e.seed * 0.6180339 + s * 7.13 + n * 53.7);
+  const sub = SIZE / N / 3, r = (s, n) => hash01(e.seed * 0.6180339 + s * 7.13 + n * 53.7), worn = new Set(e.ghostDim === undefined ? wornCells(e) : []);
   if (e.ghostDim !== undefined) { S.dim = e.ghostDim; y0 -= ((e.ghostDim - 0.3) / 0.6) * 0.7; } // swallowed: it goes down with its block
   townPlan(e.seed, 1).forEach((p, s) => {
     const cx = coord(i) + (s % 3 + 0.5) * sub, cz = coord(j) + (Math.floor(s / 3) + 0.5) * sub, alongX = r(s, 1) < 0.5; // the same plots and turns as the Farm's
-    S.shade = district.has(`${i},${j}`) ? 'corp' : isPoor(i, j) || e.ghostDim !== undefined ? 'brown' : 'gray';
+    S.shade = district.has(`${i},${j}`) ? 'corp' : isPoor(i, j) || e.ghostDim !== undefined || worn.has(s) ? 'brown' : null;
     if (p.kind !== 'house') { // dead ground: a stump, or what is left of the rows
       S.box(cx, cz, sub * 0.9, sub * 0.9, y0, 0.02, TOWN.soil);
       if (p.kind === 'park') S.box(cx + (r(s, 5) - 0.5) * sub * 0.4, cz, sub * 0.08, sub * 0.08, y0 + 0.02, sub * (0.1 + 0.25 * r(s, 6)), TOWN.trunk);
@@ -2010,7 +2008,7 @@ function drawTown(S, e, now, F) {
   const worn = new Set(e.ghostDim === undefined ? wornCells(e, now) : []);
   for (const s of worn) { // the ground of a worn sub-cell, under what stands there
     const x0 = coord(i) + (s % 3) * sub, z0 = coord(j) + Math.floor(s / 3) * sub, y = y0 + 0.012;
-    S.quad([x0, y, z0], [x0, y, z0 + sub], [x0 + sub, y, z0 + sub], [x0 + sub, y, z0], BEIGE);
+    S.quad([x0, y, z0], [x0, y, z0 + sub], [x0 + sub, y, z0 + sub], [x0 + sub, y, z0], SETTLE_POOR_COLOR);
   }
   if (stage < 1 && !e.mil) { if (e.ghostDim !== undefined ? e.ruin : isRuin(e)) drawRuin(S, e, i, j, y0); return; }
   const plan = e.mil ? [] : townPlan(e.seed, stage), prev = townPlan(e.seed, stage - 1);
@@ -2022,15 +2020,13 @@ function drawTown(S, e, now, F) {
   if (stage === APEX_STAGE) { drawApexModel(S, i, j, y0, ease, e.seed || 0); return; }
   const broken = (s) => vandal >= 1 && r(s, 9) < 0.5; // then about half the elements break
   const tops = [];                                     // each element's top, for the fire
-  // poverty (a poor cell: brown shades) or decline (it lost an age and has not grown since: grey shades); both lose
-  // their greenery. While a catastrophe or smog still shows the old age, the old colours show too.
-  const declinedNow = !!e.declined && !cat && !e.ghostDim;
+  // poverty (a poor cell): brown shades, no greenery. While a catastrophe or smog still shows the old age, the old colours show too.
   const inCorp = district.has(`${i},${j}`); // corporate district: its own colours; poverty and decline do not show
-  const poor = !inCorp && (shownPoor(e, now) || declinedNow); // no greenery
+  const poor = !inCorp && shownPoor(e, now); // no greenery
   const inApex = !inCorp && apexDistrict.has(`${i},${j}`); // an Apex district (0.27): white and clear; poverty and decline still show
   const Z = inCorp && stage >= 2 ? CORP_LOOK[stage >= 4 ? 'sky' : stage >= 3 ? 'tall' : 'city']
     : inApex && !poor ? APEX_LOOK[stage >= 4 ? 'sky' : stage >= 3 ? 'tall' : 'city'] : null;
-  const baseShade = inCorp ? (stage <= 1 || e.mil ? 'corp' : null) : shownPoor(e, now) ? 'brown' : declinedNow ? 'gray' : null;
+  const baseShade = inCorp ? (stage <= 1 || e.mil ? 'corp' : null) : shownPoor(e, now) ? 'brown' : null;
   S.shade = baseShade;
   S.dim = e.ghostDim !== undefined ? e.ghostDim : cat && cat.kind === 'pollution' ? 0.45 * Math.min(1, catProgress(cat, now) * 3) : vandal * 0.5; // smog darkens too
   if (e.mil) {
@@ -2051,7 +2047,7 @@ function drawTown(S, e, now, F) {
     const br = broken(s);
     const cx = coord(i) + (s % 3 + 0.5) * sub, cz = coord(j) + (Math.floor(s / 3) + 0.5) * sub;
     const alongX = r(s, 1) < 0.5, pick = (list, n) => list[Math.floor(r(s, n) * list.length)];
-    S.shade = Z && inCorp && (p.kind === 'park' || p.kind === 'farm') ? 'corp' : worn.has(s) ? 'beige' : baseShade; // a corporate district's ground is dark
+    S.shade = Z && inCorp && (p.kind === 'park' || p.kind === 'farm') ? 'corp' : worn.has(s) ? 'brown' : baseShade; // a corporate district's ground is dark
     switch (p.kind) {
       case 'house': {
         const w = sub * (alongX ? 0.62 : 0.5), d = sub * (alongX ? 0.5 : 0.62), h = 0.32 * g * (br ? 0.55 : 1);
@@ -2194,18 +2190,17 @@ function rebuildSettles() {
   if (landReady) refreshLand(true);
   try { startSites(); if (critters.length || critterFx.length || critterMesh.visible) startCritterLoop(); } catch { /* critters not set up yet (start-up) */ }
 }
-// Which colour a settle's block takes: Destroy red > poverty brown > decline grey > town green > stone.
+// Which colour a settle's block takes: Destroy red > poverty brown > town green > stone.
 function settleBase(e, now = performance.now()) {
   const [i, j] = e.cell;
   if (destroyTarget === `${i},${j}`) return 'destroy';
-  if (district.has(`${i},${j}`)) return 'district'; // a corporate district hides poverty and decline
+  if (district.has(`${i},${j}`)) return 'district'; // a corporate district hides poverty
   if (shownPoor(e, now)) return 'poor';
-  if (e.declined && !catastropheOf(e, now)) return 'declined';
   if (e.mil) return 'military';
   if (apexDistrict.has(`${i},${j}`)) return 'apex';
   return shownStage(e, now) === 1 ? 'town' : 'stone';
 }
-const SETTLE_BASE_COLORS = { military: new THREE.Color('#949a69'), apex: new THREE.Color('#eef1ec'), district: new THREE.Color('#36373b'), destroy: SETTLE_DESTROY_COLOR, poor: SETTLE_POOR_COLOR, declined: SETTLE_DECLINED_COLOR, town: SETTLE_TOWN_COLOR, stone: SETTLE_COLOR };
+const SETTLE_BASE_COLORS = { military: new THREE.Color('#949a69'), apex: new THREE.Color('#eef1ec'), district: new THREE.Color('#36373b'), destroy: SETTLE_DESTROY_COLOR, poor: SETTLE_POOR_COLOR, town: SETTLE_TOWN_COLOR, stone: SETTLE_COLOR };
 function rebuildSettleBlocks(now = performance.now()) {
   const S = soup(), c = new THREE.Color();
   for (const e of entities) {
@@ -2227,7 +2222,7 @@ function rebuildSettleBlocks(now = performance.now()) {
   for (const { g, k } of ghostsNow(now)) { // a destroyed settle's block sinks into the ground under the cloud
     const [i, j] = g.cell;
     if (i >= N || j >= N) continue;
-    const ring = settleCorners(i, j), top = settleTop(i, j) - (SETTLE_STEP + 0.05) * k + quakeOffset(g, now), col = c.copy(g.declined ? SETTLE_DECLINED_COLOR : SETTLE_COLOR).multiplyScalar(1 - 0.6 * k);
+    const ring = settleCorners(i, j), top = settleTop(i, j) - (SETTLE_STEP + 0.05) * k + quakeOffset(g, now), col = c.copy(g.declined ? SETTLE_POOR_COLOR : SETTLE_COLOR).multiplyScalar(1 - 0.6 * k);
     const P = (v, y) => [coord(vI(v)), Math.max(y, H[v]), coord(vJ(v))];
     const [a, b, d, cc] = ring;
     S.tri(P(a, top), P(cc, top), P(d, top), col);
@@ -2511,7 +2506,7 @@ function growSettles(dt, now = performance.now()) {
     logSettle(e, next[k] > settleStage(e) ? 'up' : 'down', { ...(cause.has(e) ? { kind: cause.get(e) } : {}), to: next[k] });
     if (next[k] === CORP_STAGE && settleStage(e) !== CORP_STAGE) { e.tower = rollTower(); corporateHeist(e, now); } // a new corporate tower: one of the five models
     if (next[k] > settleStage(e)) { growing.set(cellKey(e), now); delete e.declined; } // only growth rises; growing again lifts the decline
-    else { e.declined = true; delete e.extraPop; } // it lost an age: grey until it grows again (shown after its catastrophe); its extra people leave
+    else { e.declined = true; delete e.extraPop; } // it lost an age, until it grows again (an empty one is a ruin); its extra people leave
     e.stage = next[k];
     changed = true;
   });
@@ -3800,6 +3795,8 @@ siteDust.renderOrder = 20;
 Object.assign(siteDust.material, { transparent: true, depthWrite: false, roughness: 1 });
 let siteTime = 0; // seconds the machines have worked: it stands still when they do
 const isSite = (e) => e.type === 'settle' && !e.mil && shownStage(e) === 0 && settleStage(e) === 0 && !isPoor(...e.cell) && !isRuin(e) && !attackedBy(e) && e.cell[0] < N && e.cell[1] < N;
+// A ruin with richness again: a lone tractor works on it (0.85, Ricardo), so the player sees that it is recovering.
+const isRecovering = (e) => isRuin(e) && shownStage(e) === 0 && !isPoor(...e.cell) && !attackedBy(e) && e.cell[0] < N && e.cell[1] < N;
 const frac = (v) => v - Math.floor(v);
 // A tractor on its line: to the end, half a turn, back, half a turn. → [along -1..1, yaw, moving]
 function shuttle(t, period) {
@@ -3810,7 +3807,7 @@ function shuttle(t, period) {
   return [-1, Math.PI * (1 + ease((k - 0.9) / 0.1)), false];
 }
 function drawSite(F, S, D, alpha, e, time) { // F: what stands still, only when it is asked for
-  const [i, j] = e.cell, u = SIZE / N, y0 = settleTop(i, j), seed = e.seed || 0, h = (n) => hash01(seed * 0.618 + n * 17.3), t = time + h(1) * 40;
+  const [i, j] = e.cell, u = SIZE / N, lone = isRecovering(e), y0 = settleTop(i, j) + (lone ? 0.022 : 0), seed = e.seed || 0, h = (n) => hash01(seed * 0.618 + n * 17.3), t = time + h(1) * 40;
   const turn = Math.floor(h(2) * 4) * Math.PI / 2, CX = coord(i) + u / 2, CZ = coord(j) + u / 2; // each site is turned its own way
   // Boxes in a turned frame, in cells: x forward, y up from its base, z to the side.
   const frame = (ox, oz, yaw, S0 = S) => { const ct = Math.cos(turn), st = Math.sin(turn), px = CX + (ox * ct - oz * st) * u, pz = CZ + (ox * st + oz * ct) * u, c = Math.cos(yaw + turn), s = Math.sin(yaw + turn);
@@ -3819,6 +3816,7 @@ function drawSite(F, S, D, alpha, e, time) { // F: what stands still, only when 
       for (const [a, b, q, r] of [[-1, 1, 1, 1], [1, -1, -1, -1], [1, 1, 1, -1], [-1, -1, -1, 1]]) S0.quad(P(a, 0, b), P(q, 0, r), P(q, 1, r), P(a, 1, b), col); }; };
   const puff = (ox, oz, y, size, a) => { if (a < 0.02) return; const ct = Math.cos(turn), st = Math.sin(turn); D.box(CX + (ox * ct - oz * st) * u, CZ + (ox * st + oz * ct) * u, size * u, size * u, y0 + y * u, size * u, SITE_DUST[Math.floor(size * 997) % 3]); while (alpha.length < D.pos.length / 3) alpha.push(a); };
   const G = F ? frame(0, 0, 0, F) : () => {};
+  if (!lone) {
   // the ground: worked dirt, tracks, a heap
   G(0, 0, 0, 0.92, 0.006, 0.92, SITE.dirt); G(0, 0.006, -0.33, 0.78, 0.004, 0.035, SITE.dirtDark); G(0, 0.006, -0.27, 0.78, 0.004, 0.035, SITE.dirtDark);
   G(-0.36, 0.006, 0.12, 0.03, 0.004, 0.56, SITE.dirtDark); G(-0.3, 0.006, 0.12, 0.03, 0.004, 0.56, SITE.dirtDark);
@@ -3846,23 +3844,24 @@ function drawSite(F, S, D, alpha, e, time) { // F: what stands still, only when 
   K(0, top + 0.066, 0, 0.014, 0.05, 0.014, SITE.yellow); K(jib, hook + 0.02, 0, 0.005, top + 0.05 - hook - 0.02, 0.005, SITE.dark); K(jib, hook, 0, 0.018, 0.02, 0.018, SITE.red);
   if (full) K(jib, hook - 0.03, 0, 0.02, 0.02, 0.14, SITE.beam);
   if (k < 0.16) for (let q = 0; q < 3; q++) { const a = k / 0.16; puff(px + (q - 1) * 0.05 * (1 + a), pz, 0.02 + 0.05 * a, 0.03 + 0.03 * a, 0.45 * (1 - a)); }
+  }
   // the tractors, and the dirt behind their wheels
   const wheel = (B, x, z, r) => { B(x, 0.004, z, r * 1.7, r * 2, 0.022, SITE.dark); B(x, 0.004 + r * 0.6, z, r * 0.7, r * 0.8, 0.026, SITE.hub); };
   const dirt = (where, period, phase) => { for (let q = 0; q < 7; q++) { const age = frac(t * 0.9 + q / 7), [x, z, yw, moving] = where(t - age * 0.9, period, phase); if (moving) puff(x - Math.cos(yw) * 0.09 + (h(q + 20) - 0.5) * 0.05, z - Math.sin(yw) * 0.09 + (h(q + 30) - 0.5) * 0.05, 0.01 + 0.09 * age, 0.028 + 0.05 * age, 0.5 * (1 - age)); } };
-  const loader = (tt) => { const [a, yw, mv] = shuttle(tt, 8); return [a * 0.28, -0.3, yw, mv]; };
+  const loader = (tt) => { const [a, yw, mv] = shuttle(tt, 8); return lone ? [a * 0.34, -1 / 6, yw, mv] : [a * 0.28, -0.3, yw, mv]; }; // on a ruin it goes between the walls
   const farmer = (tt) => { const [a, yw, mv] = shuttle(tt + 3, 9.5); return [-0.33, 0.13 + a * 0.2, yw + Math.PI / 2, mv]; };
   { const [x, z, yw] = loader(t), B = frame(x, z, yw), up = 0.03 + 0.045 * (0.5 + 0.5 * Math.sin(t * 0.785)); // yellow, with a bucket that lifts dirt
     B(-0.01, 0.035, 0, 0.13, 0.035, 0.07, SITE.yellow); B(-0.03, 0.07, 0, 0.055, 0.05, 0.06, SITE.glass); B(-0.03, 0.12, 0, 0.065, 0.01, 0.068, SITE.yellow);
     for (const s of [-1, 1]) { wheel(B, 0.035, s * 0.045, 0.022); wheel(B, -0.05, s * 0.045, 0.026); B(0.07, up, s * 0.028, 0.06, 0.012, 0.01, SITE.dark); }
     B(0.112, up - 0.015, 0, 0.034, 0.032, 0.1, SITE.yellow); B(0.112, up + 0.017, 0, 0.026, 0.012, 0.085, SITE.dirtDark); }
-  { const [x, z, yw] = farmer(t), B = frame(x, z, yw); // red, small wheels in front and big ones behind
+  if (!lone) { const [x, z, yw] = farmer(t), B = frame(x, z, yw); // red, small wheels in front and big ones behind
     B(0.03, 0.035, 0, 0.09, 0.035, 0.04, SITE.red); B(-0.03, 0.035, 0, 0.05, 0.04, 0.055, SITE.red); B(-0.03, 0.075, 0, 0.042, 0.04, 0.048, SITE.glass); B(-0.03, 0.115, 0, 0.052, 0.009, 0.058, SITE.red); B(0.05, 0.07, 0.012, 0.008, 0.035, 0.008, SITE.dark);
     for (const s of [-1, 1]) { wheel(B, 0.055, s * 0.03, 0.015); wheel(B, -0.035, s * 0.043, 0.03); } }
-  dirt(loader); dirt(farmer);
+  dirt(loader); if (!lone) dirt(farmer);
 }
 let siteKey = '';
 function rebuildSites(all = true) {
-  const sites = entities.filter(isSite), key = sites.map(cellKey).join(' '), F = all || key !== siteKey ? soup() : null, S = soup(), D = soup(), alpha = [];
+  const sites = entities.filter((e) => isSite(e) || isRecovering(e)), key = sites.map((e) => cellKey(e) + (isRuin(e) ? 'r' : '')).join(' '), F = all || key !== siteKey ? soup() : null, S = soup(), D = soup(), alpha = [];
   siteKey = key;
   if (!sites.length && !siteMesh.visible) return false;
   for (const e of sites) drawSite(F, S, D, alpha, e, siteTime);
@@ -7667,7 +7666,7 @@ window.terrainBuilder = {
   SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
   endCatastrophes() { catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; rebuildSettles(); requestRender(); },
-  wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP_MAX, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, healCell, removeSettleAt, get vault() { return vault; }, get pollution() { return pollution; }, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
+  wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP_MAX, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, healCell, removeSettleAt, get vault() { return vault; }, get pollution() { return pollution; }, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
   setRichness(i, j, v) { const k = richIndex(i, j); richness[k] = v; rebuildSettles(); requestRender(); }, setRichRoll(fn) { rollRichness = fn || (() => RICHNESS_RANGE[0] + Math.floor(Math.random() * (RICHNESS_RANGE[1] - RICHNESS_RANGE[0] + 1))); }, growSettles, d20Reach, lastRolls, setD20(fn) { rollD20 = fn || (() => 1 + Math.floor(Math.random() * 20)); }, d20() { return rollD20(); }, saveWorking() { save(false); }, rebuildTowns, SETTLE_STAGE_SECONDS, get growing() { return growing.size; },
   faceSel, wire, get hoverFaces() { return hoverFaces; }, get tool() { return tool; }, get destroyTarget() { return destroyTarget; }, selFaceMesh, hoverFaceMesh, hoverOutline, getPivot,
   // screen position of a face's centroid (for tests)
