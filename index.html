@@ -176,6 +176,7 @@
   .cv-pill.evolve { background: #2bb5ec; color: #fff; }
   .cv-pill.heal { background: #4caf50; color: #fff; }
   .cv-pill.military { background: #6b7440; color: #fff; }
+  .cv-pill.reservoir { background: #15807c; color: #fff; }
   .cv-pill.short { opacity: 0.45; }
   /* The market (0.97): a Financial District's board, in the clock's own two columns, so that its ticks fall under the clock's */
   #cvRisk { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
@@ -738,7 +739,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v1.00</div>
+<div class="ui" id="brand">City Builder v1.01</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -884,7 +885,7 @@
     <div id="cvSectors" hidden></div>
     <div id="cvChart" hidden></div>
   </div>
-  <div class="cv-foot"><div id="cvActs" hidden><button class="cv-pill" id="cvAct" hidden></button><button class="cv-pill military" id="cvMil" hidden></button></div><span class="builder-only" id="cvCoord"></span></div>
+  <div class="cv-foot"><div id="cvActs" hidden><button class="cv-pill" id="cvAct" hidden></button><button class="cv-pill military" id="cvMil" hidden></button><button class="cv-pill reservoir" id="cvRes" hidden></button></div><span class="builder-only" id="cvCoord"></span></div>
 </section>
 <section class="card folded" id="histCard" aria-label="History">
   <div class="card-head"><h2>History</h2><button class="fold" aria-expanded="false" aria-label="Unfold History">▲</button></div>
@@ -1342,19 +1343,19 @@ const APEX_RADIUS = 3;
 //   Evolve: the price of the step from stage st to the next (st 4 → the Apex), paid from the settle's own richness
 //   first, then from the vault. Heal a badland: HEAL_BADLAND_PRICE. Heal a poor settle: the price of the step into its
 //   age (an empty settle: the first step's); a corporate tower cannot be healed.
-const EVOLVE_PRICE = [5, 30, 50, 160, 150]; // a Hub → a Financial District: 160 (0.82; 75 before)
+const EVOLVE_PRICE = [5, 30, 50, 130, 150]; // a Hub → a Financial District: 130 (1.01; 160 since 0.82, 75 before)
 const HEAL_BADLAND_PRICE = 20; // 100 until 0.91: nobody healed. Above the 8 a land can have, so healing to collect again never pays
 // What an age costs a settle that evolves by itself (0.44): needed, and drained, from its own richness. From a Farm on:
 // half of EVOLVE_PRICE, rounded up (Farm → Residential 15 since 0.76; 5 before). A Commercial Hub earns fast among Residentials:
-// 80 since 0.81 (38 before). The military does not evolve this way since 0.87: it earns stars (earnStar).
+// 65 since 1.01 (80 since 0.81, 38 before). The military does not evolve this way since 0.87: it earns stars (earnStar).
 const NATURAL_PRICE = [1, ...[1, 2, 3].map((st) => Math.ceil(EVOLVE_PRICE[st] / 2))];
 const naturalPrice = (st) => NATURAL_PRICE[st];
 // Ages closed for now (0.86, docs/DESIGN.md): nothing becomes one, by itself, bought, converted or blessed; those in older games stay
 // and work as always. The Corporate Nexus is open again since 0.97, by itself only. `agesOpen` is only for the tests, which keep their rules alive.
 let agesOpen = false;
 const ageOpen = (st, mil = false) => agesOpen || st <= (mil ? 1 : CORP_STAGE);
-const evolvePrice = (st, mil = false) => !ageOpen(mil ? st + 1 : nextStage(st), mil) ? null : mil ? (st < SETTLE_MAX_STAGE ? MIL_PRICE[st + 1] : null) : st <= SETTLE_MAX_STAGE ? EVOLVE_PRICE[st] : null;
-const healPrice = (st, mil = false) => mil || st === CORP_STAGE ? null : st === APEX_STAGE ? EVOLVE_PRICE[SETTLE_MAX_STAGE] : EVOLVE_PRICE[Math.max(0, st - 1)];
+const evolvePrice = (st, mil = false, res = false) => res ? (st === 1 ? RES_PRICE[2] : null) : !ageOpen(mil ? st + 1 : nextStage(st), mil) ? null : mil ? (st < SETTLE_MAX_STAGE ? MIL_PRICE[st + 1] : null) : st <= SETTLE_MAX_STAGE ? EVOLVE_PRICE[st] : null;
+const healPrice = (st, mil = false, res = false) => mil || res || st === CORP_STAGE ? null : st === APEX_STAGE ? EVOLVE_PRICE[SETTLE_MAX_STAGE] : EVOLVE_PRICE[Math.max(0, st - 1)];
 const nextStage = (st) => st === SETTLE_MAX_STAGE ? APEX_STAGE : st + 1;
 // Military settles (0.29, docs/DESIGN.md "Military"): a settle with `mil: true`. It keeps its stage (0-4) and its clock,
 // under military names, looks and rules: 0 Watch Tower · 1 Garrison · 2 Fortress · 3 Hexagon · 4 Silo (the top).
@@ -1381,7 +1382,25 @@ const GROW_SECONDS = 0.6;         // new elements rise from the settle's top
 const ENTITY_TYPES = { settle: 'Settle', actor: 'Actor', item: 'Item' };
 let entities = [];
 let addType = 'settle';
-const cloneEntities = (list) => (list || []).map((e) => ({ type: e.type, cell: [e.cell[0], e.cell[1]], stage: e.stage || 0, age: e.age || 0, seed: e.seed || 0, ...(e.mil ? { mil: true } : {}), ...(e.mil && e.stars ? { stars: e.stars } : {}), ...(e.declined ? { declined: true } : {}), ...(Number.isInteger(e.tower) ? { tower: e.tower } : {}), ...(Number.isInteger(e.extraPop) && e.extraPop ? { extraPop: e.extraPop } : {}), ...(Number.isInteger(e.clocks) && e.clocks ? { clocks: e.clocks } : {}), ...(Array.isArray(e.hist) && e.hist.length ? { hist: e.hist.map((x) => ({ ...x })) } : {}) }));
+// ---------- Reservoirs (1.01, docs/DESIGN.md "The Reservoir") ----------
+// A settle with `res: true`: stage 1 a Provider, 2 a Protected. A Farm becomes a Provider when the player pays, a Provider a Protected the same
+// way, never by itself, and it never goes back to the town or to the military. Nobody lives there, nobody takes from it and no settle feeds
+// it: only the vault and its own 4s do. Its protégés are the bare land (and water) of its 4 sides: the land that Residentials wear out.
+// Once a clock it rolls a d4: 1 nothing · 2 a point of its own to one protégé · 3 to two (a Protected, to one more each) · 4 another d4, that it
+// gains. The poorest first; land with 8 needs nothing. Poor, it gives nothing. It holds RES_FULL at most.
+// Its d20 of 1 is that of any settle (settleDisaster): all its richness and an age, and below a Provider there is only worn-out land. A fire
+// spreads to its protégés (FIRE_SPREAD). For the planet it is land: a tornado leaves 1 or 2 points, an earthquake rolls it again.
+// Pinkors never hunt it: they stop a tick to look (gaze). But the soldier of a Protected shoots at them, as a Watch Tower does, and then they turn on it
+// until it is a Provider again (grudge).
+const RES_PRICE = [0, 50, 100]; // by the age it becomes
+const RES_FULL = 8;
+const RES_LABELS = ['', 'Reservoir: Provider', 'Reservoir: Protected'];
+const FIRE_SPREAD = [0, 2, 1, 1, 0]; // protégés that burn, by a d4
+let rollFill = () => RES_FULL - (Math.random() < 0.5 ? 1 : 0); // what it starts with, whatever it had
+const isReservoir = (e) => !!e && e.type === 'settle' && !!e.res;
+const isUrban = (e) => !!e && !e.mil && !e.res; // the town: neither the military nor a Reservoir
+const isPosted = (e) => isReservoir(e) && settleStage(e) === 2 && !isPoor(...e.cell); // its soldier is there
+const cloneEntities = (list) => (list || []).map((e) => ({ type: e.type, cell: [e.cell[0], e.cell[1]], stage: e.stage || 0, age: e.age || 0, seed: e.seed || 0, ...(e.mil ? { mil: true } : {}), ...(e.res ? { res: true } : {}), ...(e.mil && e.stars ? { stars: e.stars } : {}), ...(e.declined ? { declined: true } : {}), ...(Number.isInteger(e.tower) ? { tower: e.tower } : {}), ...(Number.isInteger(e.extraPop) && e.extraPop ? { extraPop: e.extraPop } : {}), ...(Number.isInteger(e.clocks) && e.clocks ? { clocks: e.clocks } : {}), ...(Array.isArray(e.hist) && e.hist.length ? { hist: e.hist.map((x) => ({ ...x })) } : {}) }));
 // A settle's history (Cell View, History): every change it suffers, oldest first in `hist` (shown newest on top), each
 // { c, t, ev, kind?, to?, n? } at the settle's own clock `c` (the clocks it has lived since it was placed: `clocks`,
 // which pauses with the clocks outside Cell mode) and the tick `t` (0-3) of that clock. Kept whole and saved with it.
@@ -1395,7 +1414,7 @@ const HIST_EVENTS = ['took', 'bad', 'found', 'up', 'down', 'poll', 'critter', 'a
 // What changed a settle's land, as the story reads it (docs/DESIGN.md, "What the mechanics mean"); the mechanic behind
 // each shows on hover. The d4 rolls keep their face in `roll`.
 const RICH_WHY = {
-  expansion: ['expansion', 'Evolving drains richness: 1 to a Farm, 15 to a Residential, 25 to a Commercial Hub, 80 to a Financial District.'],
+  expansion: ['expansion', 'Evolving drains richness: 1 to a Farm, 15 to a Residential, 25 to a Commercial Hub, 65 to a Financial District.'],
   disaster: ['', 'A d20 roll of 1 drains 1 richness'],
   takeover: ['corporate takeover', 'Becoming a Corporate Nexus drains 320 richness, and empties the vault'],
   overwork: ['overworked land', 'Before v0.28: a Farm\'s d4 rolled 1, −1 richness on its own cell'],
@@ -1435,13 +1454,18 @@ const RICH_WHY = {
   collapse: ['a corporation collapsed', 'The Corporate Nexus beside it was destroyed: its richness fell to 0'],
   fed: ['a poor Farm fed on it', 'A poor Farm beside it rolled a 4 on its d4: it took 1 richness from this land'],
   grave: ['a poor Farm died here', 'A poor Farm\'s d4 rolled 1: it died, and left its land worn out'],
-  tornado: ['a tornado passed', 'The planet\'s d20 rolled 3 or 4: a tornado takes all the richness of the land it falls on'],
+  spring: ["a Reservoir's water", 'A Reservoir beside it rolled a 2 or a 3 on its d4: +1 richness, the poorest land first'],
+  gave: ['given to the land beside it', 'A Reservoir gives 1 richness of its own to each land it helps'],
+  rain: ['it filled by itself', 'A Reservoir\'s d4 rolled 4: it gains another d4 of richness, up to 8'],
+  wildfire: ['a forest fire', 'A Reservoir burnt: a d4 says how many of the lands beside it burn too (1 two, 2 and 3 one, 4 none)'],
+  wreck: ['a Reservoir was wrecked here', 'Vandals destroyed the Reservoir, and left its land worn out'],
+  tornado: ['a tornado passed', 'The planet\'s d20 rolled 3 or 4: a tornado leaves 1 or 2 points of richness in the land it falls on (nothing until v1.00)'],
   missile: ['a missile struck here', 'A missile leaves only badlands around the place it hits'],
   rest: ['the land rested', 'The cell\'s richness re-rolled after a settle was removed there (saves from before 0.24)'],
 };
 const clockNow = (e) => ({ c: e.clocks || 0, t: Math.min(SETTLE_TICKS - 1, Math.floor(((e.age || 0) + 1e-9) / (SETTLE_STAGE_SECONDS / SETTLE_TICKS))) });
 function logSettle(e, ev, extra = {}) {
-  (e.hist || (e.hist = [])).push({ ...clockNow(e), ev, ...extra, ...(e.mil && extra.to !== undefined ? { mil: true } : {}) });
+  (e.hist || (e.hist = [])).push({ ...clockNow(e), ev, ...extra, ...(extra.to === undefined ? {} : e.res ? { res: true } : e.mil ? { mil: true } : {}) });
   logEvent('settle', e.cell, histText(e.hist[e.hist.length - 1]));
 }
 const cellKey = (e) => `${e.cell[0]},${e.cell[1]}`;
@@ -1471,7 +1495,7 @@ function settleNeighbours(e, byCell) {
 }
 function canGrow(e, byCell) {
   const st = settleStage(e);
-  if (e.mil || st >= SETTLE_MAX_STAGE) return false; // the military evolves by its stars (0.87)
+  if (e.mil || e.res || st >= SETTLE_MAX_STAGE) return false; // the military evolves by its stars (0.87), a Reservoir only when it is paid for
   if (st === 0) return true;
   if (st === 1) return settleNeighbours(e, byCell).some((o) => settleStage(o) >= 1);
   if (st === 2) return settleNeighbours(e, byCell).filter((o) => settleStage(o) >= 2).length >= 2;
@@ -1488,10 +1512,10 @@ function canGrow(e, byCell) {
 // `met`: it has the neighbours it needs, if any.
 function naturalNext(e) {
   const st = settleStage(e);
-  if (e.mil || st > SETTLE_MAX_STAGE || !ageOpen(st + 1)) return null; // the military shows its stars instead (0.87)
+  if (e.mil || e.res || st > SETTLE_MAX_STAGE || !ageOpen(st + 1)) return null; // the military shows its stars instead (0.87)
   const own = richAt(e.cell[0], e.cell[1]), top = st === SETTLE_MAX_STAGE; // the top age needs a 20 and no neighbours
   const price = top ? CORP_RICHNESS : naturalPrice(st);
-  const byCell = new Map(entities.filter((o) => o.type === 'settle').map((o) => [cellKey(o), { cell: o.cell, stage: settleStage(o), mil: !!o.mil }]));
+  const byCell = new Map(entities.filter((o) => o.type === 'settle' && !o.res).map((o) => [cellKey(o), { cell: o.cell, stage: settleStage(o), mil: !!o.mil }]));
   const met = top || canGrow(e, byCell), open = met && !attackedBy(e);
   return { price, odds: open ? 5 * (21 - D20_THRESHOLDS[Math.min(st, D20_THRESHOLDS.length - 1)]) : 0, enough: own >= price, met };
 }
@@ -1675,13 +1699,14 @@ const shownPoor = (e, now = performance.now()) => shownRich(e, now) <= 0;
 // back is the last that went. A corporate district hides it, as it hides poverty.
 const WORN = 9;
 function wornCells(e, now = performance.now()) {
-  const r = shownRich(e, now), n = r > 0 && r <= WORN && !district.has(cellKey(e)) && destroyTarget !== cellKey(e) ? WORN + 1 - r : 0;
+  const top = e.res ? RES_FULL - 1 : WORN; // a full Reservoir is all green (1.01)
+  const r = shownRich(e, now), n = r > 0 && r <= top && !district.has(cellKey(e)) && destroyTarget !== cellKey(e) ? top + 1 - r : 0;
   return n ? [0, 1, 2, 3, 4, 5, 6, 7, 8].map((s) => [hash01((e.seed || 0) * 0.7548776 + s * 11.7), s]).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, s]) => s) : [];
 }
 const wornKey = () => entities.map((e) => e.type === 'settle' ? Math.max(0, Math.min(WORN + 1, shownRich(e))) : '').join();
 let wornShown = '';
 const shownStage = (e, now = performance.now()) => { const c = catastropheOf(e, now); return c ? c.from : settleStage(e); };
-const planetFx = []; // { kind: 'tornado' | 'earthquake', cell, t0 }: the planet's, over cells with no settle
+const planetFx = []; // { kind: 'tornado' | 'earthquake' | 'fire', cell, t0 }: the planet's, over cells with no settle, and a Reservoir's fire on the land beside it
 const catProgress = (c, now) => Math.min(1, Math.max(0, (now - c.t0) / ((c.t1 || c.t0 + CATASTROPHE_SECONDS * 1000) - c.t0)));
 function quakeOffset(e, now) {
   const c = catastropheOf(e, now);
@@ -2045,6 +2070,72 @@ function drawMilitary(S, i, j, y0, g, stage, poor, seed) {
   box(-0.24, -0.31, 0.36, 0.2, 0.08, 0.38, MIL.olive); box(-0.24, -0.31, 0.365, 0.205, 0.25, 0.07, MIL.window); box(-0.24, -0.31, 0.38, 0.22, 0.46, 0.06, MIL.dark);
   box(0.27, -0.31, 0.03, 0.03, 0.08, 1.5, MIL.steel); box(0.27, -0.31, 0.2, 0.025, 1.4, 0.2, MIL.dark); if (!poor) box(0.27, -0.31, 0.045, 0.045, 1.62, 0.07, MIL.red);
 }
+// A Reservoir (1.01): a dense group of pines inside a wall. A Provider's is wooden posts and wire; a Protected's concrete, with a small
+// watchtower in one corner and its soldier. The pines of a worn sub-cell are stumps, and a poor one has nobody posted.
+const resCorner = (seed) => { const k = Math.floor(hash01(seed * 0.377 + 4.1) * 4); return [k & 1 ? 0.36 : -0.36, k & 2 ? 0.36 : -0.36]; };
+function drawReservoir(S, i, j, y0, g, stage, poor, worn, seed, broken) {
+  const u = SIZE / N, cx = coord(i) + u / 2, cz = coord(j) + u / 2, r = (s, n) => hash01(seed * 0.6180339 + s * 7.13 + n * 53.7), base = S.shade;
+  const box = (x, z, w, d, y, h, c) => S.box(cx + x * u, cz + z * u, w * u, d * u, y0 + y * u * g, h * u * g, c);
+  const [tx, tz] = resCorner(seed), tower = stage === 2;
+  box(0, 0, 0.9, 0.9, 0, 0.012, poor ? TOWN.soil : DECO.bush);
+  for (let q = 0; q < 25; q++) { // the wood
+    const x = (q % 5 - 2) * 0.17 + (r(q, 1) - 0.5) * 0.09, z = (Math.floor(q / 5) - 2) * 0.17 + (r(q, 2) - 0.5) * 0.09, size = (0.26 + 0.14 * r(q, 3)) * u;
+    if (tower && Math.abs(x - tx) < 0.17 && Math.abs(z - tz) < 0.17) continue;
+    const dead = poor || worn.has(Math.min(2, Math.floor((x + 0.5) * 3)) + 3 * Math.min(2, Math.floor((z + 0.5) * 3))), px = cx + x * u, pz = cz + z * u, y = y0 + 0.012 * u * g;
+    if (dead || (broken && r(q, 4) < 0.5)) { S.box(px, pz, size * 0.14, size * 0.14, y, size * (0.15 + 0.25 * r(q, 5)) * g, TOWN.trunk); continue; }
+    S.box(px, pz, size * 0.12, size * 0.12, y, size * 0.4 * g, DECO.trunk);
+    S.shade === 'brown' && (S.shade = null);
+    const rot = r(q, 6) * Math.PI;
+    decoCone(S, px, pz, y + size * 0.3 * g, y + size * 1.05 * g, size * 0.42, DECO.pine, rot);
+    decoCone(S, px, pz, y + size * 0.8 * g, y + size * 1.6 * g, size * 0.3, q % 2 ? DECO.pine2 : DECO.pine, rot + 0.4);
+    S.shade = base;
+  }
+  for (const sd of [-1, 1]) for (const side of [0, 1]) { // the wall, one side at a time
+    const bar = (t, len, w, y, h, c) => side ? box(sd * 0.465, t, w, len, y, h, c) : box(t, sd * 0.465, len, w, y, h, c);
+    if (!tower) {
+      for (let k = 0; k < 5; k++) if (!(broken && r(k + side * 5, 8 + sd) < 0.4)) bar(-0.465 + k * 0.2325, 0.03, 0.03, 0, 0.2, TOWN.trunk);
+      if (!broken) for (const y of [0.06, 0.115, 0.17]) bar(0, 0.93, 0.007, y, 0.007, MIL.steel);
+    } else {
+      bar(0, 0.97, 0.045, 0, broken ? 0.09 : 0.17, MIL.concrete);
+      if (!broken) bar(0, 0.99, 0.065, 0.17, 0.022, MIL.steel);
+      for (const t of [-0.31, 0, 0.31]) bar(t, 0.05, 0.07, 0, broken ? 0.1 : 0.17, MIL.steel);
+    }
+  }
+  if (!tower) return;
+  box(tx, tz, 0.15, 0.15, 0, 0.36, MIL.concrete); box(tx, tz, 0.23, 0.23, 0.36, 0.03, MIL.steel); // its corner tower, with no roof, so the soldier is seen
+  for (const k of [-1, 1]) { box(tx + k * 0.105, tz, 0.02, 0.23, 0.39, 0.06, MIL.concrete); box(tx, tz + k * 0.105, 0.23, 0.02, 0.39, 0.06, MIL.concrete); }
+  if (poor || broken) return;
+  const s = 0.075, yaw = Math.atan2(tz, tx), B = (a, b, y, la, lb, h, c) => turnedBox(S, cx + tx * u, cz + tz * u, yaw, a * s * u, b * s * u, y0 + (0.39 + y * s) * u * g, la * s * u, lb * s * u, h * s * u * g, c);
+  for (const k of [-1, 1]) B(0, k * 0.25, 0, 0.4, 0.35, 0.9, MIL.dark);
+  B(0, 0, 0.9, 0.6, 1.05, 1, MIL.olive); B(0, 0, 1.9, 0.5, 0.5, 0.45, MIL.sand); B(0, 0, 2.3, 0.75, 0.75, 0.3, MIL.dark); // a platoon's soldier
+  B(0.75, 0.25, 1.4, 1.5, 0.16, 0.18, MIL.black); B(0.1, 0.25, 1.32, 0.6, 0.2, 0.28, MIL.wood);
+}
+// A protégé of a Protected: posts and wire around it, pines by its richness and, from 3 points, a small lake.
+const LAKE = [C('#3f9fd0'), C('#69bce2'), C('#c9b98a')];
+function drawProtege(S, i, j, band, s, g, rnd) {
+  const x0 = -SIZE / 2 + i * s, z0 = -SIZE / 2 + j * s, at = (a, b) => { const x = x0 + a * s, z = z0 + b * s; return [x, heightAt(x, z), z]; };
+  const wire = (p, q, up) => { const w = 0.012 * s; S.quad([p[0], p[1] + up, p[2]], [q[0], q[1] + up, q[2]], [q[0], q[1] + up + w, q[2]], [p[0], p[1] + up + w, p[2]], MIL.steel); };
+  for (const [a, b, da, db] of [[0.04, 0.04, 1, 0], [0.96, 0.04, 0, 1], [0.96, 0.96, -1, 0], [0.04, 0.96, 0, -1]]) for (let k = 0; k < 4; k++) {
+    const p = at(a + da * 0.23 * k, b + db * 0.23 * k), q = at(a + da * 0.23 * (k + 1), b + db * 0.23 * (k + 1));
+    S.box(p[0], p[2], 0.03 * s, 0.03 * s, p[1] - 0.02, 0.2 * s, TOWN.trunk);
+    for (const up of [0.07, 0.15]) wire(p, q, up * s);
+  }
+  if (band < 1) return;
+  const la = 0.36 + 0.28 * rnd(), lb = 0.36 + 0.28 * rnd(), rad = band >= 2 ? 0.13 + 0.02 * band : 0;
+  if (rad) for (const [grow, up, c] of [[1.2, 0.015, LAKE[2]], [1, 0.035, LAKE[0]], [0.55, 0.05, LAKE[1]]]) for (let k = 0; k < 8; k++) { // shore, water, light
+    const P = (n) => { const a = (n / 8) * Math.PI * 2, w = rad * grow * g * (0.85 + 0.3 * hash01(i * 7.1 + j * 3.7 + (n % 8))), p = at(la + Math.cos(a) * w * 1.25, lb + Math.sin(a) * w); return [p[0], p[1] + up, p[2]]; }, m = at(la, lb);
+    S.tri(P(k + 1), P(k), [m[0], m[1] + up, m[2]], c);
+  }
+  for (let n = [0, 1, 3, 4, 6][band], tries = 0; n > 0 && tries < 40; tries++) {
+    const a = 0.12 + 0.76 * rnd(), b = 0.12 + 0.76 * rnd(), size = s * (0.24 + 0.1 * rnd()), rot = rnd() * Math.PI;
+    if (rad && Math.hypot((a - la) / 1.25, b - lb) < rad * 1.3 + 0.03) continue;
+    const [x, y, z] = at(a, b);
+    n--;
+    S.box(x, z, size * 0.12, size * 0.12, y - 0.01, size * 0.4 * g, DECO.trunk);
+    decoCone(S, x, z, y + size * 0.3 * g, y + size * 1.05 * g, size * 0.42, DECO.pine, rot);
+    decoCone(S, x, z, y + size * 0.8 * g, y + size * 1.6 * g, size * 0.3, DECO.pine2, rot + 0.4);
+  }
+}
 // A ruin (0.48): an empty settle that was something once (it lost an age and has not grown since), poor or not (0.51). Only a look,
 // read from its state: no rule asks for it. The broken walls stand where its Farm's houses stood, on dead ground, brown when
 // it is poor. With richness again it is recovering (0.85): its colours come back, a tile a point (wornCells), and a lone
@@ -2090,7 +2181,7 @@ function drawTown(S, e, now, F) {
     S.quad([x0, y, z0], [x0, y, z0 + sub], [x0 + sub, y, z0 + sub], [x0 + sub, y, z0], SETTLE_POOR_COLOR);
   }
   if (stage < 1 && !e.mil) { if (e.ghostDim !== undefined ? e.ruin : isRuin(e)) drawRuin(S, e, i, j, y0); return; }
-  const plan = e.mil ? [] : townPlan(e.seed, stage), prev = townPlan(e.seed, stage - 1);
+  const plan = e.mil || e.res ? [] : townPlan(e.seed, stage), prev = townPlan(e.seed, stage - 1);
   const t0 = cat ? undefined : growing.get(cellKey(e)), k = t0 === undefined ? 1 : Math.min(1, (now - t0) / (GROW_SECONDS * 1000));
   const ease = 1 - (1 - k) ** 3;
   const r = (s, n) => hash01(e.seed * 0.6180339 + s * 7.13 + n * 53.7);
@@ -2105,9 +2196,16 @@ function drawTown(S, e, now, F) {
   const inApex = !inCorp && apexDistrict.has(`${i},${j}`); // an Apex district (0.27): white and clear; poverty and decline still show
   const Z = inCorp && stage >= 2 ? CORP_LOOK[stage >= 4 ? 'sky' : stage >= 3 ? 'tall' : 'city']
     : inApex && !poor ? APEX_LOOK[stage >= 4 ? 'sky' : stage >= 3 ? 'tall' : 'city'] : null;
-  const baseShade = inCorp ? (stage <= 1 || e.mil ? 'corp' : null) : shownPoor(e, now) ? 'brown' : null;
+  const baseShade = inCorp ? (stage <= 1 || e.mil || e.res ? 'corp' : null) : shownPoor(e, now) ? 'brown' : null;
   S.shade = baseShade;
   S.dim = e.ghostDim !== undefined ? e.ghostDim : cat && cat.kind === 'pollution' ? 0.45 * Math.min(1, catProgress(cat, now) * 3) : vandal * 0.5; // smog darkens too
+  if (e.res) {
+    const down = e.ghostDim !== undefined ? ((e.ghostDim - 0.3) / 0.6) * 0.6 * cell : 0;
+    drawReservoir(S, i, j, y0 - down, ease, stage, shownPoor(e, now) && e.ghostDim === undefined, worn, e.seed || 0, vandal >= 1);
+    S.dim = 0; S.shade = null;
+    if (cat && cat.kind === 'fire') drawFire(F, [[-0.22, -0.2], [0.18, -0.12], [-0.02, 0.2]].map(([x, z]) => ({ x: coord(i) + cell * (0.5 + x), z: coord(j) + cell * (0.5 + z), top: y0 + 0.35 * cell, sub })), cat, now);
+    return;
+  }
   if (e.mil) {
     const sink = e.ghostDim !== undefined ? ((e.ghostDim - 0.3) / 0.6) * MIL_TOP[stage] : 0; // swallowed: it goes down with its block
     if (worn.size) S.wornAt = (x, z) => worn.has(Math.min(2, Math.max(0, Math.floor((x - coord(i)) / sub))) + 3 * Math.min(2, Math.max(0, Math.floor((z - coord(j)) / sub))));
@@ -2258,7 +2356,8 @@ function rebuildTowns(now = performance.now()) {
   for (const p of pollutions) if (now - p.t0 < POLLUTION_SECONDS * 1000) drawPollution(F, p, now);
   for (const p of planetFx) if (now - p.t0 < CATASTROPHE_SECONDS * 1000 && p.cell[0] < N && p.cell[1] < N) {
     const [i, j] = p.cell, y = heightAt(coord(i) + SIZE / N / 2, coord(j) + SIZE / N / 2);
-    if (p.kind === 'tornado') drawTornado(F, i, j, water.on ? Math.max(y, water.height) : y, p, now); else drawDust(F, i, j, y, p, now);
+    if (p.kind === 'fire') drawFire(F, [[-0.22, -0.18], [0.2, -0.08], [-0.04, 0.22]].map(([a, b]) => { const x = coord(i) + SIZE / N * (0.5 + a), z = coord(j) + SIZE / N * (0.5 + b); return { x, z, top: heightAt(x, z) + 0.25, sub: SIZE / N / 3 }; }), p, now); // a protégé (1.01)
+    else if (p.kind === 'tornado') drawTornado(F, i, j, water.on ? Math.max(y, water.height) : y, p, now); else drawDust(F, i, j, y, p, now);
   }
   setSoup(towns, S);
   setSoup(fx, F);
@@ -2280,10 +2379,11 @@ function settleBase(e, now = performance.now()) {
   if (district.has(`${i},${j}`)) return 'district'; // a corporate district hides poverty
   if (shownPoor(e, now)) return 'poor';
   if (e.mil) return 'military';
+  if (e.res) return 'reservoir';
   if (apexDistrict.has(`${i},${j}`)) return 'apex';
   return shownStage(e, now) === 1 ? 'town' : 'stone';
 }
-const SETTLE_BASE_COLORS = { military: new THREE.Color('#949a69'), apex: new THREE.Color('#eef1ec'), district: new THREE.Color('#36373b'), destroy: SETTLE_DESTROY_COLOR, poor: SETTLE_POOR_COLOR, town: SETTLE_TOWN_COLOR, stone: SETTLE_COLOR };
+const SETTLE_BASE_COLORS = { reservoir: new THREE.Color('#5a8a45'), military: new THREE.Color('#949a69'), apex: new THREE.Color('#eef1ec'), district: new THREE.Color('#36373b'), destroy: SETTLE_DESTROY_COLOR, poor: SETTLE_POOR_COLOR, town: SETTLE_TOWN_COLOR, stone: SETTLE_COLOR };
 function rebuildSettleBlocks(now = performance.now()) {
   const S = soup(), c = new THREE.Color();
   for (const e of entities) {
@@ -2411,7 +2511,7 @@ const pollutions = []; // { t0, tower: [i, j], targets: [{ cell, result }], ghos
 const lastD10 = [];    // for tests
 function pollute(tower, now) {
   const [ti, tj] = tower.cell;
-  const near = entities.filter((e) => e.type === 'settle' && e !== tower && settleStage(e) < CORP_STAGE
+  const near = entities.filter((e) => e.type === 'settle' && e !== tower && !e.res && settleStage(e) < CORP_STAGE
     && Math.hypot(e.cell[0] - ti, e.cell[1] - tj) <= CORP_RADIUS + 1e-9);
   if (!near.length) return false;
   const low = Math.min(...near.map(settleStage));
@@ -2450,7 +2550,7 @@ function pollute(tower, now) {
 const lastBless = []; // for tests
 function bless(tower, now) {
   const [ti, tj] = tower.cell;
-  const near = entities.filter((e) => e.type === 'settle' && e !== tower && !e.mil && settleStage(e) < CORP_STAGE // peace only: not the military (0.29)
+  const near = entities.filter((e) => e.type === 'settle' && e !== tower && isUrban(e) && settleStage(e) < CORP_STAGE // peace only: not the military (0.29)
     && Math.hypot(e.cell[0] - ti, e.cell[1] - tj) <= APEX_RADIUS + 1e-9);
   if (!near.length) return false;
   const low = Math.min(...near.map(settleStage));
@@ -2483,7 +2583,7 @@ function growSettles(dt, now = performance.now()) {
   const due = [], towns = [];
   const TICK = SETTLE_STAGE_SECONDS / SETTLE_TICKS;
   const attacks = [];
-  for (const e of list) if (isWatching(e)) { // Watch Towers first (0.87), attacked or not: a critter they beat or anger strikes nobody on this tick
+  for (const e of list) if (isWatching(e) || isPosted(e)) { // Watch Towers first (0.87), and the soldier of a Protected, attacked or not: a critter they beat or anger strikes nobody on this tick
     for (let n = Math.floor(((e.age || 0) + dt + 1e-9) / TICK) - Math.floor(((e.age || 0) + 1e-9) / TICK); n > 0; n--) if (towerAttack(e, now)) changed = true;
   }
   for (const e of list) {
@@ -2495,17 +2595,19 @@ function growSettles(dt, now = performance.now()) {
       if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) { e.age -= SETTLE_STAGE_SECONDS; e.clocks = (e.clocks || 0) + 1; rolledNow.add(e); }
       continue;
     }
-    if (!e.mil && ticks > 0 && [1, 2, 3].includes(settleStage(e))) towns.push([e, ticks, settleStage(e)]); // d4 rollers (Farms, Residentials, Hubs) as they were at the start of this tick
+    if (isUrban(e) && ticks > 0 && [1, 2, 3].includes(settleStage(e))) towns.push([e, ticks, settleStage(e)]); // d4 rollers (Farms, Residentials, Hubs) as they were at the start of this tick
     if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) due.push(e);
   }
   // Every settle whose clock ran out rolls a d20 and is judged on the stages as they were before this tick, so the
   // order of the list does not matter. A settle that does not change waits for its next clock change.
-  const byCell = new Map(entities.filter((e) => e.type === 'settle').map((e) => [cellKey(e), { cell: e.cell, stage: settleStage(e), mil: !!e.mil }]));
+  const byCell = new Map(entities.filter((e) => e.type === 'settle' && !e.res).map((e) => [cellKey(e), { cell: e.cell, stage: settleStage(e), mil: !!e.mil }]));
   const poorBefore = due.map((e) => isPoor(e.cell[0], e.cell[1]));
   const struck = [], cause = new Map(); // cause: the disaster of a settle that rolled a 1 (its history)
+  const springs = []; // the Reservoirs whose clock ended, with their d20
   const next = due.map((e) => {
     const st = settleStage(e), roll = rollD20();
     lastRolls.push({ cell: [e.cell[0], e.cell[1]], roll, from: st });
+    if (e.res) { springs.push([e, roll]); return st; }
     if (st >= CORP_STAGE) return st; // a tower (corporate or Apex) never degrades: its 1s are ignored (it pollutes or blesses instead, below)
     if (st === SETTLE_MAX_STAGE && !e.mil && ageOpen(CORP_STAGE) && roll === 20 && richAt(e.cell[0], e.cell[1]) >= CORP_RICHNESS) { // the fifth age
       addRichness(e.cell[0], e.cell[1], -CORP_RICHNESS, { why: 'takeover' }); showLoss(e.cell, now);
@@ -2546,14 +2648,14 @@ function growSettles(dt, now = performance.now()) {
     lastD4.push({ cell: [i, j], roll, stage: st });
     if (st === 2) { // a Residential: 1 consumes 1 from a side cell that is not poor, at random; while a supplier opens the gate (0.50), 2-3 its people work next door and 4 it earns 1 for itself, nothing for them (0.77)
       if (reach === 1) {
-        const rich = sideCells(i, j).filter(([a, b]) => { const o = settleOn(a, b); return !isPoor(a, b) && (!o || (!o.mil && [1, 2].includes(settleStage(o)))); }); // never below 0; only from land, a Farm or a Residential (0.77; towers safe too since 0.78)
+        const rich = sideCells(i, j).filter(([a, b]) => { const o = settleOn(a, b); return !isPoor(a, b) && (!o || (isUrban(o) && [1, 2].includes(settleStage(o)))); }); // never below 0; only from land, a Farm or a Residential (0.77; towers safe too since 0.78)
         if (rich.length) { const q = rich[pickSide(rich.length)]; addRichness(...q, -1, { why: 'demand', roll }); showFlow(q, [i, j], 'drain', now); }
         else if (!isPoor(i, j)) { addRichness(i, j, -1, { why: 'needs', roll }); showLoss([i, j], now); } // nothing left around it to take: it lives off its own (0.82)
       } else if (!isPoor(i, j) && besideRich(i, j, SUPPLIES_CITY)) {
         if (reach === 3) { addRichness(i, j, 1, { why: 'wages', roll }); showGain([i, j], now); }
         else for (const q of sideCells(i, j)) {
           const o = settleOn(...q);
-          if (o && (o.mil || settleStage(o) < CORP_STAGE)) { addRichness(...q, 1, { why: 'commerce', roll }); showFlow([i, j], q, 'give', now); } // never the land, nor a tower
+          if (o && !o.res && (o.mil || settleStage(o) < CORP_STAGE)) { addRichness(...q, 1, { why: 'commerce', roll }); showFlow([i, j], q, 'give', now); } // never the land, nor a tower
         }
       }
       continue;
@@ -2584,6 +2686,7 @@ function growSettles(dt, now = performance.now()) {
     e.stage = next[k];
     changed = true;
   });
+  for (const [e, roll] of springs) if (entities.includes(e) && reservoirClock(e, roll, now)) { changed = true; startGrowAnim(); }
   flushRich(); // the richness crossings of this tick, after the age changes they came with
   for (const t of towers) if (entities.includes(t) && pollute(t, now)) changed = true;
   for (const t of apexes) if (entities.includes(t) && bless(t, now)) changed = true;
@@ -2604,7 +2707,8 @@ function growSettles(dt, now = performance.now()) {
 // ---------- the planet (0.92, Ricardo) ----------
 // It has its own clock and its own d20, one for the whole map: 1-2 an earthquake · 3-4 a tornado · 5-20 nothing (0.99; 1 and 2-6 before). Each falls on a cell
 // at random, built or not.
-//   tornado: that cell. Bare land is stripped: a badland.
+//   tornado: that cell. Bare land is left with 1 or 2 points, by a d4 (1-2 | 3-4), never with more than it had (1.01): stripped to a badland, as
+//     before, it scattered them all over the map, where nobody was looking.
 //   earthquake: a d4 for its size around that cell: 1 the cell · 2 and its 4 sides · 3 the 3 x 3 · 4 every cell within 2.
 //     Bare land is rolled again, a badland too: the ground brings new richness up.
 // A settle struck by either loses all its richness and an age; an empty one is gone and its land rolled again. Towers stand.
@@ -2612,6 +2716,8 @@ let planetAge = 0;
 let planetRand = Math.random;
 let rollPlanet = () => 1 + Math.floor(planetRand() * 20);
 let rollQuake = () => 1 + Math.floor(planetRand() * 4);
+let rollTornado = () => 1 + Math.floor(planetRand() * 4);
+const tornadoLeaves = (r) => Math.min(r, rollTornado() <= 2 ? 1 : 2);
 const QUAKE_REACH = { 1: (a, b) => a + b === 0, 2: (a, b) => a + b <= 1, 3: (a, b) => Math.max(a, b) <= 1, 4: (a, b) => Math.hypot(a, b) <= 2 };
 function planetTick(dt, now = performance.now()) {
   planetAge += dt;
@@ -2630,20 +2736,22 @@ function planetStrikes(kind, [ci, cj], size = 1, now = performance.now()) {
   logEvent(kind === 'tornado' ? 'TORNADO' : 'EARTHQUAKE', [ci, cj], `${kind === 'tornado' ? '' : `d4: ${size}, `}settles in its way: ${on.filter(Boolean).length} of ${cells.length} cells`);
   cells.forEach(([i, j], k) => {
     const e = on[k];
-    if (e) { if (settleStage(e) < CORP_STAGE) { hit.push(e); planetHits(e, kind, now); } return; }
+    if (e) { if (settleStage(e) < CORP_STAGE) { if (!e.res) hit.push(e); planetHits(e, kind, now); } return; }
     planetFx.push({ kind, cell: [i, j], t0: now });
-    if (kind === 'tornado') { if (!isPoor(i, j)) addRichness(i, j, -richAt(i, j), { why: 'tornado' }); }
+    if (kind === 'tornado') { const r = richAt(i, j), left = isPoor(i, j) ? r : tornadoLeaves(r); if (left < r) addRichness(i, j, left - r, { why: 'tornado' }); }
     else { if (isPoor(i, j)) critterFx.push({ kind: 'heal', cell: [i, j], t0: now }); rerollCell(i, j); }
   });
   flushRich();
   if (hit.length && tool === 'cell') {
     const gone = hit.filter((e) => !entities.includes(e)).length, one = hit.length === 1;
     cellMsg(`${CATASTROPHES[kind]}! ${!one ? `${hit.length} settles were hit` : gone ? 'An empty settle is gone' : 'A settle lost an age'}`, 'err', one && !gone ? hit[0].cell : null);
-  } else if (kind === 'earthquake' && tool === 'cell') cellMsg('Earthquake!', '', null); // far from the town it went unseen (0.99)
+  } else if (tool === 'cell' && on.some(isReservoir)) cellMsg(`${CATASTROPHES[kind]}! A Reservoir was hit`, 'err', null);
+  else if (kind === 'earthquake' && tool === 'cell') cellMsg('Earthquake!', '', null); // far from the town it went unseen (0.99)
   rebuildSettles(); requestRender(); startGrowAnim(); save(false);
   return { kind, cell: [ci, cj], cells, hit };
 }
 function planetHits(e, kind, now, ev = 'down') { // also Yelloot's flames (0.93); ev: how the History tells it
+  if (e.res) { reservoirHit(e, kind, now, ev); return; }
   const [i, j] = e.cell, st = settleStage(e), key = cellKey(e), rich = richAt(i, j), prev = catastropheOf(e, now);
   catastrophes.set(key, { kind, t0: now, from: prev ? prev.from : st, rich: prev && prev.rich !== undefined ? prev.rich : rich });
   if (st === 0) { // removed like in Destroy mode: it sinks as a ghost
@@ -2659,6 +2767,59 @@ function planetHits(e, kind, now, ev = 'down') { // also Yelloot's flames (0.93)
   e.stage = st - 1; e.declined = true; delete e.extraPop; delete e.stars;
   logSettle(e, ev, { kind, to: e.stage });
 }
+// ---------- a Reservoir's clock (1.01) ----------
+const protegesOf = (e) => sideCells(...e.cell).filter((q) => !hasEntity(...q));
+function reservoirClock(e, d20, now) { // true: a disaster took an age
+  const [i, j] = e.cell, st = settleStage(e), kind = d20 === 1 && naturalDisasters ? pickCatastrophe(e) : null;
+  if (kind) {
+    reservoirFalls(e, kind, now);
+    if (tool === 'cell') cellMsg(`${CATASTROPHES[kind]}! A Reservoir ${st === 2 ? 'lost an age' : 'is gone'}`, 'err', st === 2 ? e.cell : null);
+    return true;
+  }
+  const roll = rollD4();
+  lastD4.push({ cell: [i, j], roll, stage: st, res: true });
+  if (roll === 4) {
+    const up = Math.min(rollD4(), RES_FULL - richAt(i, j));
+    if (up > 0) { addRichness(i, j, up, { why: 'rain' }); showGain([i, j], now); }
+    return false;
+  }
+  if (roll === 1 || isPoor(i, j)) return false;
+  const to = protegesOf(e).filter((q) => richAt(...q) < RICHNESS_RANGE[1]).map((q) => [richAt(...q) + Math.random() * 0.5, q]).sort((a, b) => a[0] - b[0]).map(([, q]) => q)
+    .slice(0, Math.min(roll - 1 + (st === 2 ? 1 : 0), richAt(i, j)));
+  for (const q of to) {
+    const bad = isPoor(...q);
+    addRichness(...q, 1, { why: 'spring' }); showFlow([i, j], q, 'give', now);
+    if (bad && !isPoor(...q)) { critterFx.push({ kind: 'heal', cell: [...q], t0: now }); startCritterLoop(); }
+  }
+  if (to.length) addRichness(i, j, -to.length, { why: 'gave' });
+  return false;
+}
+// It loses all its richness and an age. A Provider is gone, and its land stays worn out: a badland that keeps its History.
+function reservoirFalls(e, kind, now, ev = 'down') {
+  const [i, j] = e.cell, st = settleStage(e), key = cellKey(e), rich = richAt(i, j), prev = catastropheOf(e, now);
+  catastrophes.set(key, { kind, t0: now, from: prev ? prev.from : st, rich: prev && prev.rich !== undefined ? prev.rich : rich });
+  if (rich > 0) { addRichness(i, j, -rich, { why: 'disaster', kind }); showLoss(e.cell, now); }
+  if (kind === 'fire') { // it spreads
+    const near = protegesOf(e).filter((q) => !isPoor(...q) && !cellUnderWater(...q));
+    for (let n = FIRE_SPREAD[rollD4()]; n > 0 && near.length; n--) {
+      const [q] = near.splice(Math.floor(Math.random() * near.length), 1);
+      addRichness(...q, -richAt(...q), { why: 'wildfire' });
+      planetFx.push({ kind: 'fire', cell: [...q], t0: now });
+    }
+  }
+  if (st === 2) { e.stage = 1; logSettle(e, ev, { kind, to: 1 }); return; }
+  raiseDust(e, now, CATASTROPHE_SECONDS * 0.6, kind === 'fire' ? 'a fire' : 'vandals');
+  buryIn(e, kind === 'fire' ? 'wildfire' : 'wreck');
+  entities = entities.filter((o) => o !== e);
+  growing.delete(key);
+  quakeGhosts.push({ g: { ...cloneEntities([e])[0], ghostFrom: st }, t0: now });
+}
+function reservoirHit(e, kind, now, ev) { // from outside: Yelloot's flames, or the planet, for which it is land
+  if (kind === 'fire') { reservoirFalls(e, kind, now, ev); return; }
+  const [i, j] = e.cell, r = richAt(i, j), to = kind === 'tornado' ? tornadoLeaves(r) : rollRichness();
+  catastrophes.set(cellKey(e), { kind, t0: now, from: settleStage(e), rich: r });
+  if (to !== r) addRichness(i, j, to - r, { why: 'disaster', kind });
+}
 // ---------- a Farm lives off its own land (0.48) ----------
 // Its d4, the lowest face punishes and the highest rewards. With richness: 1 a bad season (-1) · 2 it tends its land (+1) ·
 // 3 nothing · 4 it gives 1 to each side settle and gains 1 for each (0.72; it paid 1 for each before, and often went poor).
@@ -2670,7 +2831,7 @@ function planetHits(e, kind, now, ev = 'down') { // also Yelloot's flames (0.93)
 // nothing. Read live at each roll, like poverty.
 const SUPPLIES_CITY = [1, 3], SUPPLIES_HUB = [1, 2, 4];
 const sideCells = (i, j) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([di, dj]) => [i + di, j + dj]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N);
-const besideRich = (i, j, ages) => sideCells(i, j).some((q) => { const o = settleOn(...q); return !!o && !o.mil && ages.includes(settleStage(o)) && !isPoor(...q); });
+const besideRich = (i, j, ages) => sideCells(i, j).some((q) => { const o = settleOn(...q); return isUrban(o) && ages.includes(settleStage(o)) && !isPoor(...q); });
 function farmTick(e, roll, now, stays = true) {
   const [i, j] = e.cell;
   const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([di, dj]) => [i + di, j + dj]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N);
@@ -2690,7 +2851,7 @@ function farmTick(e, roll, now, stays = true) {
   } else if (roll === 1) { addRichness(i, j, -1, { why: 'season', roll }); showLoss([i, j], now); }
   else if (roll === 2) { addRichness(i, j, 1, { why: 'tend', roll }); showGain([i, j], now); }
   else if (roll === 4) {
-    const fed = sides.filter(([a, b]) => { const o = settleOn(a, b); return !!o && (o.mil || settleStage(o) > 0); }); // an empty settle has no use for a harvest (0.50)
+    const fed = sides.filter(([a, b]) => { const o = settleOn(a, b); return !!o && !o.res && (o.mil || settleStage(o) > 0); }); // nor a Reservoir, for now (1.01) · an empty settle has no use for a harvest (0.50)
     if (fed.length) { addRichness(i, j, fed.length, { why: 'sold', roll }); showGain([i, j], now); } // as much as it gives (0.72): a 4 rewards the one who rolled it
     for (const q of fed) { addRichness(...q, 1, { why: 'trade', roll }); showFlow([i, j], q, 'give', now); }
   }
@@ -2724,17 +2885,24 @@ function towerAttack(e, now) {
   const [i, j] = e.cell;
   let best = 0, beaten = false;
   for (const c of crittersAround(e)) {
-    if (isPoor(i, j) || settleStage(e) !== 0) break; // out of ammunition, or a Garrison by now
+    if (isPoor(i, j) || (e.res ? settleStage(e) !== 2 : settleStage(e) !== 0)) break; // out of ammunition, or a Garrison by now
     addRichness(i, j, -1, { why: 'ammo' }); showLoss([i, j], now);
     const roll = rollD4();
     lastD4.push({ cell: [i, j], roll, stage: 0, mil: true });
     if (roll > best) { best = roll; if (roll > 1) towerShots.set(cellKey(e), { e, c, at: critterPose(c, now), t0: now }); }
     if (roll === 3) angerCritter(c, now);
-    if (roll === 4 && yellowUp(c)) yellowScare(c, now);
-    else if (roll === 4) { critterBlow(c, now, 'A Watch Tower beat a critter: the land heals'); earnStar(e, now); beaten = true; }
+    if (roll === 4 && yellowUp(c)) yellowScare(c, now, e.res ? 'A soldier' : 'A Watch Tower');
+    else if (roll === 4) { critterBlow(c, now, e.res ? 'A soldier beat a critter: the land heals' : 'A Watch Tower beat a critter: the land heals'); if (!e.res) earnStar(e, now); beaten = true; }
+    if (e.res && !c.yellow && critters.includes(c)) provoke(c, e);
   }
   if (best) sayAt([i, j], TOWER_SAYS[best][Math.floor(Math.random() * TOWER_SAYS[best].length)], now);
   return beaten;
+}
+// A Pinkor means no harm to a Reservoir, until its soldier shoots at it: it leaves what it was doing and goes for the Protected (critterTick).
+function provoke(c, e) {
+  c.grudge = [...e.cell];
+  if (!c.seen?.includes(e.cell.join())) (c.seen ||= []).push(e.cell.join()); // no heart for it after a fight
+  if (c.state === 'gaze' || (['aim', 'attack'].includes(c.state) && !(c.victim && c.victim[0] === e.cell[0] && c.victim[1] === e.cell[1]))) { c.victim = null; c.state = 'stand'; c.t = 0; }
 }
 // Angry, a critter neither attacks nor moves: one tick, and 0.2 s more so it covers the next roll.
 function angerCritter(c, now) { c.angry = Math.max(c.angry || 0, UNIT_TICK + 0.2); c.bubble = { text: 'ROAR!', until: now + 1600 }; }
@@ -2748,7 +2916,9 @@ const guarded = (i, j) => entities.some((e) => isWatching(e) && Math.abs(e.cell[
 const crittersAround = (e) => critters.filter((c) => !['come', 'leave'].includes(c.state) && c.state !== 'fall' && c.state !== 'die' && c.state !== 'rage' && !CRITTER_BURROW.includes(c.state) && Math.abs(c.cell[0] - e.cell[0]) <= 1 && Math.abs(c.cell[1] - e.cell[1]) <= 1);
 // Converting: an empty settle to a Financial District that is not poor now and not attacked: both show on the card. Since 0.89
 // neither its past (poor once, evolved with Evolve) nor the land beside it counts: the card could not show why the pill was missing.
-const canConvert = (e) => !e.mil && settleStage(e) <= SETTLE_MAX_STAGE && ageOpen(settleStage(e), true) && !isPoor(...e.cell) && !attackedBy(e);
+const canConvert = (e) => isUrban(e) && settleStage(e) <= SETTLE_MAX_STAGE && ageOpen(settleStage(e), true) && !isPoor(...e.cell) && !attackedBy(e);
+// A Farm may become a Reservoir instead (1.01), with the same conditions.
+const canReserve = (e) => isUrban(e) && settleStage(e) === 1 && !isPoor(...e.cell) && !attackedBy(e);
 function startGrowAnim() {
   if (growAnim) return;
   growAnim = true;
@@ -2812,7 +2982,7 @@ const AGE_NAMES = ['Empty settle', 'Farm', 'Residential', 'Tall buildings', 'Sky
 // The names players read (0.27): a bridge over the ages; the code keeps its own names.
 // The code still says town and city for ages 1 and 2: their names were Town and City until 0.46.
 const AGE_LABELS = ['Empty settle', 'Farm', 'Residential', 'Commercial Hub', 'Financial District', 'Corporate Nexus', 'Apex'];
-const ageLabel = (st, mil) => mil ? MIL_LABELS[st] : AGE_LABELS[st];
+const ageLabel = (st, mil, res) => res ? RES_LABELS[st] : mil ? MIL_LABELS[st] : AGE_LABELS[st];
 let selSettle = null; // 'i,j' of the selected cell (with or without a settle; the name predates empty cells)
 let selTried = false; // the selected empty cell has had its 2nd tap (build tried): the next tap closes the view
 const selectedCell = () => {
@@ -2865,21 +3035,22 @@ const histText = (x) => x.ev === 'found' ? (x.poor ? 'Founded · poor land' : 'F
   : x.ev === 'bad' ? withWhy(`Badland${x.d ? ` · −${Math.abs(x.d)}` : ''}`, x)
   : x.ev === 'took' ? withWhy(`−${Math.abs(x.d || 0)}`, x)
   : x.ev === 'rich' ? withWhy(`Rich again · +${Math.abs(x.d || 0)}`, x)
-  : x.ev === 'up' ? `↑ ${ageLabel(x.to, x.mil)}`
+  : x.ev === 'up' ? `↑ ${ageLabel(x.to, x.mil, x.res)}`
   : x.ev === 'star' ? `★ Star ${x.n} of ${MIL_STARS}`
   : x.ev === 'supply' ? `+${x.n} · from the vault`
   : x.ev === 'market' ? `Investments · ${x.n > 0 ? '+' : x.n < 0 ? '−' : ''}${Math.abs(x.n)}`
-  : x.ev === 'invest' ? `↑ ${ageLabel(x.to, x.mil)} · invested`
+  : x.ev === 'invest' ? `↑ ${ageLabel(x.to, x.mil, x.res)} · invested`
   : x.ev === 'bless' ? (x.n ? `Apex blessing ↑ ${AGE_LABELS[x.to]}` : 'Apex blessing · no change')
-  : x.ev === 'down' ? `${CATASTROPHES[x.kind] || 'Disaster'} ↓ ${ageLabel(x.to, x.mil)}`
-  : x.ev === 'poll' ? (x.n ? `Pollution ${'↓'.repeat(x.n)} ${ageLabel(x.to, x.mil)}` : 'Pollution · no harm')
-  : x.ev === 'critter' ? `Critter · ${CATASTROPHES[x.kind] || 'Attack'} ↓ ${ageLabel(x.to, x.mil)}`
-  : x.ev === 'convert' ? `Became a ${ageLabel(x.to, true)}`
+  : x.ev === 'down' ? `${CATASTROPHES[x.kind] || 'Disaster'} ↓ ${ageLabel(x.to, x.mil, x.res)}`
+  : x.ev === 'poll' ? (x.n ? `Pollution ${'↓'.repeat(x.n)} ${ageLabel(x.to, x.mil, x.res)}` : 'Pollution · no harm')
+  : x.ev === 'critter' ? `Critter · ${CATASTROPHES[x.kind] || 'Attack'} ↓ ${ageLabel(x.to, x.mil, x.res)}`
+  : x.ev === 'convert' ? `Became a ${x.res ? 'Reservoir' : ageLabel(x.to, true)}`
   : x.ev === 'arrive' ? (x.from ? `Critter attacks from the ${x.from}` : 'Critter arrived') : x.ev === 'removed' ? 'Critter removed' : '';
 // The Cell View's pills (0.27): the richness pill (its points; pale brown when poor), Heal at its left while the
 // cell is poor (green, a pine, price) and Evolve under the clock (blue, ↑ price); greyed when the points cannot pay for it.
 const PILL_ICONS = {
   military: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 4h13.2v3.2H9.6L9 9H6.4l-1 4.6H1.8L3.4 7.2H1z"/></svg>',
+  reservoir: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.300C10.300 4.300 12.600 7 12.600 9.900a4.600 4.600 0 0 1-9.200 0C3.400 7 5.700 4.300 8 1.300z"/></svg>', // a drop
   evolve: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13.5V3M3.5 7.5 8 3l4.5 4.5"/></svg>',
   heal: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.2 4.6 5.6h2L3.9 9.2h2.4L3.3 12.8h9.4l-3-3.6h2.4L9.4 5.6h2z"/><rect x="7.2" y="12.6" width="1.6" height="2.4"/></svg>',
 };
@@ -2904,6 +3075,7 @@ function cvPills(r, heal, evolve) { // two places since 0.67: Poor (Heal) (Richn
 function cvMilitary(e) {
   const show = !!e && canConvert(e);
   $('cvMil').hidden = !show;
+  cvReserve(e);
   if (!show) return;
   const st = settleStage(e), price = MIL_PRICE[st], can = Math.max(0, richAt(...e.cell)) + vault >= price, key = `${st}|${can}`, b = $('cvMil');
   if (b.dataset.key === key) return;
@@ -2912,9 +3084,21 @@ function cvMilitary(e) {
   b.innerHTML = `${PILL_ICONS.military}<span>${price}</span>`;
   b.setAttribute('aria-label', `Convert into a ${MIL_LABELS[st]}: ${price} richness points, from its own richness first, then from the vault`);
 }
+// The Reservoir's pill (1.01), beside the military one: only on a Farm.
+function cvReserve(e) {
+  const b = $('cvRes'), show = !!e && canReserve(e);
+  b.hidden = !show;
+  if (!show) return;
+  const can = Math.max(0, richAt(...e.cell)) + vault >= RES_PRICE[1];
+  if (b.dataset.key === String(can)) return;
+  b.dataset.key = String(can);
+  b.className = `cv-pill reservoir${can ? '' : ' short'}`;
+  b.innerHTML = `${PILL_ICONS.reservoir}<span>${RES_PRICE[1]}</span>`;
+  b.setAttribute('aria-label', `Turn it into a Reservoir: ${RES_PRICE[1]} richness points, from its own richness first, then from the vault`);
+}
 function cvNext(e) {
   const x = e && !isPoor(...e.cell) && naturalNext(e), box = $('cvNext'); // a poor one has to be healed first
-  box.hidden = !x; box.classList.toggle('keep', !!e && !e.mil && !x);
+  box.hidden = !x; box.classList.toggle('keep', isUrban(e) && !x);
   if (!x) return;
   $('cvNextCost').textContent = String(x.price); $('cvNextCost').classList.toggle('short', !x.enough);
   box.setAttribute('aria-label', `Next age, by itself: ${x.price} richness points of its own${x.enough ? '' : ', not enough yet'}`);
@@ -2931,6 +3115,7 @@ function cvStars(e) {
 // What a military settle lacks to do its work (0.94): ammunition for a Watch Tower, a platoon or a helicopter for a facility with none out.
 const UNIT_NAMES = { soldiers: 'platoon', heli: 'helicopter' };
 function milLacks(e) { // { n, what } or null
+  if (isReservoir(e)) return isPoor(...e.cell) ? { n: 1 - richAt(...e.cell), what: 'feed the land' } : null;
   if (!e || !e.mil || settleStage(e) > 2) return null;
   const st = settleStage(e), r = richAt(...e.cell), kind = st === 2 ? 'heli' : 'soldiers';
   if (st > 0 && units.some((u) => u.kind === kind && dist(u.home, e.cell) === 0)) return null;
@@ -2938,8 +3123,8 @@ function milLacks(e) { // { n, what } or null
   return n > 0 ? { n, what: st ? `deploy ${UNIT_NAMES[kind]}` : 'fire' } : null;
 }
 function cvGive(e) {
-  const mil = !!e && !!e.mil, x = milLacks(e), box = $('cvNeed'), key = x ? `${x.n}|${x.what}` : '';
-  $('cvGive').hidden = !mil; $('cvGive').classList.toggle('short', vault < 1);
+  const mil = !!e && (!!e.mil || !!e.res), x = milLacks(e), box = $('cvNeed'), key = x ? `${x.n}|${x.what}` : '';
+  $('cvGive').hidden = !mil; $('cvGive').classList.toggle('short', vault < 1 || (isReservoir(e) && richAt(...e.cell) >= RES_FULL));
   $('cvRichBtn').classList.toggle('needs', !!x);
   box.hidden = !x;
   if (box.dataset.key === key) return;
@@ -2979,7 +3164,7 @@ function updateCellView() {
   cvGive(e);
   cvBoard(e);
   cvClocks(isDistrict(e) ? market.clock : e ? e.clocks || 0 : null); // a district shows the market's clock
-  const actsRow = () => { $('cvActs').hidden = $('cvAct').hidden && $('cvMil').hidden; };
+  const actsRow = () => { $('cvActs').hidden = $('cvAct').hidden && $('cvMil').hidden && $('cvRes').hidden; };
   if (!e) { // bare land: its richness, Age "Land" (or "Water"), an empty Clock, an empty History; a badland's tells how it became one (0.76)
     const r = richAt(cell[0], cell[1]);
     cvPills(r, HEAL_BADLAND_PRICE, null); actsRow();
@@ -2995,10 +3180,10 @@ function updateCellView() {
     return;
   }
   const r = richAt(e.cell[0], e.cell[1]), st = settleStage(e);
-  cvPills(r, healPrice(st, e.mil), evolvePrice(st, e.mil));
+  cvPills(r, healPrice(st, e.mil, e.res), evolvePrice(st, e.mil, e.res));
   actsRow();
   const atk = !!attackedBy(e);
-  $('cvAge').textContent = ageLabel(st, e.mil) + (e.mil && st === 0 && r <= 0 ? ' · abandoned' : '') + (atk ? ' · under attack' : '');
+  $('cvAge').textContent = ageLabel(st, e.mil, e.res) + (e.mil && st === 0 && r <= 0 ? ' · abandoned' : '') + (atk ? ' · under attack' : '');
   $('cvAge').classList.toggle('attack', atk);
   $('cvClockFill').classList.toggle('attack', atk);
   const frac = isDistrict(e) ? Math.min(1, market.t / SETTLE_STAGE_SECONDS) : rolledNow.has(e) ? 1 : Math.min(1, (e.age || 0) / SETTLE_STAGE_SECONDS);
@@ -3027,9 +3212,9 @@ function updateCellView() {
 // The risk: a point from CRITTER_BADLANDS badlands and another each time they double; the same with CRITTER_POP people.
 const INVEST_FEE = 1;
 const SECTORS = [ // [key, name, its settles, icon], in the order of the board
-  ['opportunities', 'Opportunities', (e) => !e.mil && settleStage(e) === 0, '<path d="M1.500 12.200c1.400-1.500 2.900-1.500 4.200-.4h2.600c1.300 0 1.300 1.700 0 1.700H6.400M8.900 12.700l3.700-2.300c1.300-.7 2.300.7 1.200 1.700l-3.500 2.700H4.200l-1.400-.8"/><path d="M4.500 8.700V4.300M3 5.800l1.500-1.500L6 5.800M8 8.700V1.800M6.500 3.300 8 1.800l1.500 1.500M11.500 8.700V4.300M10 5.800l1.500-1.500L13 5.800"/>'],
-  ['livelihoods', 'Livelihoods', (e) => !e.mil && settleStage(e) === 2, '<path d="M1.800 8 8 2.500 14.200 8"/><path d="M3.700 6.600v7h8.600v-7"/><path d="M6.700 13.400V9.800h2.600v3.600"/>'],
-  ['commerce', 'Commerce', (e) => !e.mil && [1, 3].includes(settleStage(e)), '<path d="M2.200 6.500 3.400 2.800h9.200l1.200 3.700z"/><path d="M3.200 6.800v6.700h9.600V6.800"/><path d="M8.600 13.300V9.600h2.200v3.700M5.200 9.800h1.300"/>'],
+  ['opportunities', 'Opportunities', (e) => isUrban(e) && settleStage(e) === 0, '<path d="M1.500 12.200c1.400-1.500 2.900-1.500 4.200-.4h2.600c1.300 0 1.300 1.700 0 1.700H6.400M8.900 12.700l3.700-2.300c1.300-.7 2.300.7 1.200 1.700l-3.500 2.700H4.200l-1.400-.8"/><path d="M4.500 8.700V4.300M3 5.800l1.500-1.500L6 5.800M8 8.700V1.800M6.500 3.300 8 1.800l1.500 1.500M11.500 8.700V4.300M10 5.800l1.500-1.500L13 5.800"/>'],
+  ['livelihoods', 'Livelihoods', (e) => isUrban(e) && settleStage(e) === 2, '<path d="M1.800 8 8 2.500 14.200 8"/><path d="M3.700 6.600v7h8.600v-7"/><path d="M6.700 13.400V9.800h2.600v3.600"/>'],
+  ['commerce', 'Commerce', (e) => isUrban(e) && [1, 3].includes(settleStage(e)), '<path d="M2.200 6.500 3.400 2.800h9.200l1.200 3.700z"/><path d="M3.200 6.800v6.700h9.600V6.800"/><path d="M8.600 13.300V9.600h2.200v3.700M5.200 9.800h1.300"/>'],
   ['military', 'Military', (e) => !!e.mil, '<path fill="currentColor" stroke="none" d="M1 4h13.200v3.200H9.600L9 9H6.400l-1 4.600H1.800L3.400 7.200H1z"/>'],
 ];
 let rollMarket = () => 1 + Math.floor(Math.random() * 4);
@@ -3246,7 +3431,7 @@ function buildBudgetUI() {
 // +10,000, Skyscrapers +500,000, Corporate tower +1,000,000). The total over every settle shows beside the budget.
 const POP_ADD = [0, 1500, 7000, 15000, 50000, 0, 0]; // added on reaching each age (index = stage); a corporate tower and an Apex add no one
 const POP_OF_STAGE = POP_ADD.map((_, st) => POP_ADD.slice(0, st + 1).reduce((a, b) => a + b, 0));
-const settlePop = (e) => Math.max(0, POP_OF_STAGE[settleStage(e)] + (e.mil ? MIL_POP[settleStage(e)] : 0) + (e.extraPop || 0)); // its age's people + the extra ones (d4)
+const settlePop = (e) => e.res ? 0 : Math.max(0, POP_OF_STAGE[settleStage(e)] + (e.mil ? MIL_POP[settleStage(e)] : 0) + (e.extraPop || 0)); // its age's people + the extra ones (d4)
 const population = () => entities.reduce((sum, e) => sum + (e.type === 'settle' ? settlePop(e) : 0), 0);
 // Urban spots (0.32): each age's icon and how many settles there are now, in a strip a row (0.74); faded where there is none.
 // Empty settles are not counted; a closed age (ageOpen) has no icon until one stands. [stage, name (tooltip and screen readers), icon]
@@ -3268,19 +3453,20 @@ const URBAN = {
   ],
 };
 const BADLAND_ICON = '<path d="M1.500 13.800h13M8 13.800V6.200M8 9.800 4.600 6.600M8 8 11.600 4.600M8 6.200 6.800 2.600M4.600 6.600V4.200M11.600 4.600l1.900.3"/>'; // a dead tree
+const RESERVOIR_ICON = '<path d="M8 1.600C10.200 4.500 12.300 7 12.300 9.800a4.300 4.300 0 0 1-8.600 0C3.700 7 5.800 4.500 8 1.600z"/><path d="M6 10.200a2.100 2.100 0 0 0 2 1.900"/>'; // a drop
 let urbanKey = '';
 function updateUrbanUI() {
   const box = $('urban');
   box.hidden = !cellTool();
   if (box.hidden) return;
   const n = { civ: Array(7).fill(0), mil: Array(7).fill(0) };
-  for (const e of entities) if (e.type === 'settle') n[e.mil ? 'mil' : 'civ'][settleStage(e)]++;
-  const bad = badlandCount(), key = JSON.stringify([n, bad]);
+  for (const e of entities) if (e.type === 'settle' && !e.res) n[e.mil ? 'mil' : 'civ'][settleStage(e)]++;
+  const bad = badlandCount(), res = entities.filter(isReservoir).length, key = JSON.stringify([n, bad, res]);
   if (key === urbanKey) return;
   urbanKey = key;
   const spot = (name, icon, v) => `<span class="urban-spot${v ? '' : ' none'}" role="img" aria-label="${name}: ${v}" title="${name}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><b>${v.toLocaleString('en-US')}</b></span>`;
   const strip = (row) => `<div class="urban-row ${row}">${URBAN[row].filter(([st]) => n[row][st] || ageOpen(st, row === 'mil')).map(([st, name, icon]) => spot(name, icon, n[row][st])).join('')}</div>`;
-  box.innerHTML = `${strip('civ')}<div class="urban-line">${strip('mil')}<div class="urban-row land">${spot('Badlands', BADLAND_ICON, bad)}</div></div>`;
+  box.innerHTML = `${strip('civ')}<div class="urban-line">${strip('mil')}<div class="urban-row land">${res ? spot('Reservoirs', RESERVOIR_ICON, res) : ''}${spot('Badlands', BADLAND_ICON, bad)}</div></div>`;
 }
 // Collected richness flies to the vault (0.35; cubes since 0.47, they were numbers): a stream of richness cubes, one a
 // point up to CHAIN_MAX, and the vault's total climbs as each lands. Only for show: `vault` already holds the points.
@@ -3387,7 +3573,7 @@ function cutChain() { chain = []; $('richChain').replaceChildren(); } // the vau
 // The Urban Level (0.75): the highest age standing now, 0 for empty settles to 4 for a Financial District, and 5 for an Apex.
 // A Corporate Nexus is not a level but a distortion: while one stands there is none to read. The military does not count.
 function urbanLevel() {
-  const ages = entities.filter((e) => e.type === 'settle' && !e.mil).map(settleStage);
+  const ages = entities.filter((e) => e.type === 'settle' && isUrban(e)).map(settleStage);
   if (ages.includes(CORP_STAGE)) return '-';
   return ages.includes(APEX_STAGE) ? 5 : Math.max(0, ...ages);
 }
@@ -3523,13 +3709,14 @@ function refreshLand(force = false) {
   if (!triVerts || richness.length !== N * N) return;
   const taken = new Set(entities.map((e) => `${e.cell[0]},${e.cell[1]}`)), bad = new Set(), codes = new Map();
   const crit = new Set(critters.filter((c) => c.state !== 'fall' && !c.yellow).map((c) => `${c.cell[0]},${c.cell[1]}`)); // a critter's cell shows no props (its hole shows)
+  const kept = new Set(entities.filter(isPosted).flatMap((e) => protegesOf(e).map((q) => q.join()))); // the protégés of a Protected that is not poor
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const key = `${i},${j}`;
     if (taken.has(key)) continue;
     const b = decoBand(richness[j * N + i]);
     if (b === 0) bad.add(j * N + i);
     if (crit.has(key)) continue;
-    codes.set(key, `${b}${district.has(key) ? 'd' : ''}${cellUnderWater(i, j) ? 'w' : ''}`);
+    codes.set(key, `${b}${district.has(key) ? 'd' : ''}${cellUnderWater(i, j) ? 'w' : ''}${kept.has(key) ? 'p' : ''}`);
   }
   const bs = [...bad].join(';') + '|' + N;
   const turned = !landQuiet && badN === N && cellTool() ? [...bad].filter((k) => !badlandCells.has(k)) : [];
@@ -3561,14 +3748,14 @@ function drawLandDeco(now = performance.now(), all = false) {
     const g = Math.min(1, (now - t0) / (DECO_GROW_SECONDS * 1000)), code = decoCodes.get(key);
     if (g >= 1 || !decoSig || code === undefined) { decoGrow.delete(key); all = true; continue; }
     const [i, j] = key.split(',').map(Number);
-    drawCellDeco(G, i, j, +code[0], code.includes('d'), code.includes('w'), s, Math.max(0.02, g));
+    drawCellDeco(G, i, j, +code[0], code.includes('d'), code.includes('w'), s, Math.max(0.02, g), code.includes('p'));
   }
   if (all) {
     const S = soup();
     if (decoSig) for (const [key, code] of decoCodes) {
       if (decoGrow.has(key)) continue;
       const [i, j] = key.split(',').map(Number);
-      drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), s, 1);
+      drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), s, 1, code.includes('p'));
     }
     setSoup(landDeco, S);
   }
@@ -3586,7 +3773,7 @@ function decoCone(S, x, z, yb, yt, r, c, rot) {
     S.tri([x + Math.cos(a0) * r, yb, z + Math.sin(a0) * r], [x, yt, z], [x + Math.cos(a1) * r, yb, z + Math.sin(a1) * r], tmpCol.copy(c).offsetHSL(0, 0, (k % 2) * -0.05));
   }
 }
-function drawCellDeco(S, i, j, band, dist, wet, s, g) { // wet = an underwater cell (water = the scene's water)
+function drawCellDeco(S, i, j, band, dist, wet, s, g, kept = false) { // wet = an underwater cell (water = the scene's water)
   const rnd = decoRand(i, j), x0 = -SIZE / 2 + i * s, z0 = -SIZE / 2 + j * s;
   const spot = () => { const x = x0 + s * (0.16 + 0.68 * rnd()), z = z0 + s * (0.16 + 0.68 * rnd()); return [x, heightAt(x, z), z]; };
   // Up to 6 tries for a spot that suits: dry ground for land props (no trees drowned on a beach), enough water above for
@@ -3595,6 +3782,7 @@ function drawCellDeco(S, i, j, band, dist, wet, s, g) { // wet = an underwater c
   const drySpot = () => { for (let k = 0; k < 6; k++) { const p = spot(); if (p[1] >= wl + margin) return p; } return null; };
   const wetSpot = (need) => { for (let k = 0; k < 6; k++) { const p = spot(); if (wl - margin - p[1] >= need) return p; } return null; };
   const count = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+  if (kept && !wet && !dist) { drawProtege(S, i, j, band, s, g, rnd); if (band > 0) return; }
   if (band === 0) { // badland: small dark-brown chunks
     for (let n = count(1, 3); n > 0; n--) { const [x, y, z] = spot(), w = s * (0.06 + 0.04 * rnd()); S.box(x, z, w, w * (0.7 + 0.6 * rnd()), y - 0.01, w * 0.7 * g, DECO.bad); }
     return;
@@ -3692,7 +3880,7 @@ const CRITTER_RADIUS = 4, CRITTER_GIFT = 3, HEAL_SECONDS = 1.4;
 // 10 %, 15 % … Then nothing can hurt it, and it hurts nobody: RAGE, in seconds. It roars and blinks, slow then fast; its pink
 // skin bursts (molt); it looks up; it takes the whole vault, whatever it holds by then (take); it roars; it explodes (boom);
 // and the land of its 3 × 3 is as rich as land can be (rain). Settles there are left as they are.
-const RAGE = { molt: 3, up: 4.3, take: 4.9, roar: 6.3, boom: 7.2, rain: 7.8 }, RAGE_FROM = ['stand', 'aim', 'attack', 'blow'];
+const RAGE = { molt: 3, up: 4.3, take: 4.9, roar: 6.3, boom: 7.2, rain: 7.8 }, RAGE_FROM = ['stand', 'aim', 'attack', 'blow', 'gaze'];
 const CRITTER_BURROW = ['dig', 'under', 'rise']; // underground (or going / coming): not seen by the pointer, not removable
 const COMPASS = ['east', 'west', 'south', 'north']; // CRITTER_DIRS as seen from the settle: where the critter stands
 const HOLE = { ring: C('#4a3322'), ring2: C('#5c4029'), pit: C('#1e130b') };
@@ -3725,7 +3913,7 @@ const settleOn = (i, j) => entities.find((o) => o.type === 'settle' && o.cell[0]
 const bareBadland = (i, j) => isPoor(i, j) && !hasEntity(i, j);
 const badlandCount = () => { let n = 0; for (let k = 0; k < N * N; k++) if (bareBadland(k % N, Math.floor(k / N))) n++; return n; };
 // What a critter hunts: a settle, or a badland (it heals it).
-const critterPrey = (i, j) => i >= 0 && j >= 0 && i < N && j < N && (!!settleOn(i, j) || bareBadland(i, j));
+const critterPrey = (i, j) => i >= 0 && j >= 0 && i < N && j < N && (settleOn(i, j) ? !settleOn(i, j).res : bareBadland(i, j)); // never a Reservoir (1.01)
 const clockSeconds = () => SETTLE_STAGE_SECONDS;
 // Critters prefer people: a settle's weight is its population (+1,000 so empty settles and bare land still count).
 const critterWeight = (i, j) => { const e = entities.find((o) => o.type === 'settle' && o.cell[0] === i && o.cell[1] === j); return 1000 + (e ? settlePop(e) : 0); };
@@ -3749,11 +3937,11 @@ function badlandsCall(on, dt) {
   callRest = CRITTER_CALL.rest;
   return true;
 }
-// More people than CRITTER_POP bring Yelloot (0.93), up to YELLOW.max at once: the next comes a d4 of clocks after the last one came,
+// More people than CRITTER_POP bring Yelloot (0.93), up to YELLOW.max at once: the next comes 2d4 clocks (1.01; a d4 before) after the last one came,
 // or after one is gone, while they are still too many.
-let popRest = 0; // seconds of play until the next can come; -1: one was just called, or there is no room: the d4 rolls when there is
+let popRest = 0; // seconds of play until the next can come; -1: one was just called, or there is no room: the dice roll when there is
 function peopleCall(on, dt) {
-  const wait = () => rollYellow('rest') * SETTLE_STAGE_SECONDS;
+  const wait = () => (rollYellow('rest') + rollYellow('rest')) * SETTLE_STAGE_SECONDS;
   if (!critterFlags) { popRest = on ? wait() : 0; return false; } // a map just opened waits too
   if (critters.filter((c) => c.yellow && c.state !== 'die').length >= YELLOW.max) { popRest = -1; return false; }
   popRest = popRest < 0 ? wait() : Math.max(0, popRest - dt);
@@ -3794,10 +3982,11 @@ function spawnCritter(cell = null, now = performance.now(), why = '') {
 // A critter's attack (and its landing): the settle loses an age by fire or earthquake (an empty one is swallowed), +1
 // richness to its cell. The old age shows while the catastrophe plays, as for a roll of 1.
 function critterStrike(e, now = performance.now()) {
+  if (e.res && settleStage(e) < 2) return false; // a Provider is left alone
   const st = settleStage(e), key = cellKey(e), kind = st === 0 || critterRand() < 0.5 ? 'earthquake' : 'fire';
   const prev = catastrophes.get(key);
   catastrophes.set(key, { kind, t0: now, from: prev && now < (prev.t1 || prev.t0 + CATASTROPHE_SECONDS * 1000) ? prev.from : st });
-  addRichness(e.cell[0], e.cell[1], 1, { why: 'ruins' });
+  if (!e.res || richAt(...e.cell) < RES_FULL) addRichness(e.cell[0], e.cell[1], 1, { why: 'ruins' });
   if (st === 0) { // swallowed
     raiseDust(e, now, CATASTROPHE_SECONDS * 0.6, 'a critter');
     const ruin = isRuin(e); // before its cell is rolled again
@@ -3888,7 +4077,7 @@ function critterTick(dt, now = performance.now()) {
     if (tool !== 'cell' || paused) { c.t -= dt; continue; } // frozen outside Cell mode and while paused
     if (c.yellow) { changed = yellowTick(c, dt, now) || changed; continue; }
     c.talk -= dt;
-    if (c.talk <= 0 && c.state !== 'rage') { c.bubble = { text: ROARS[Math.floor(critterRand() * ROARS.length)], until: now + 1400 }; c.talk = 5 + critterRand() * 6; }
+    if (c.talk <= 0 && c.state !== 'rage' && c.state !== 'gaze') { c.bubble = { text: ROARS[Math.floor(critterRand() * ROARS.length)], until: now + 1400 }; c.talk = 5 + critterRand() * 6; }
     if (c.blue && RAGE_FROM.includes(c.state)) { // a step or a tunnel is finished first
       Object.assign(c, { state: 'rage', t: 0, victim: null, foe: false, angry: 0, burnt: 0, bubble: { text: 'ROAR!', until: now + RAGE.molt * 1000 } });
       logEvent('BLUE critter', c.cell);
@@ -3897,18 +4086,21 @@ function critterTick(dt, now = performance.now()) {
     c.foe = false;
     if (c.angry > 0) c.angry = Math.max(0, c.angry - dt);
     if (c.burnt > 0) c.burnt = Math.max(0, c.burnt - dt);
-    if (critterHeld(c) && ['stand', 'aim', 'attack', 'walk'].includes(c.state)) { c.t -= dt; continue; } // it neither attacks nor moves
+    if (critterHeld(c) && ['stand', 'aim', 'attack', 'walk', 'gaze'].includes(c.state)) { c.t -= dt; continue; } // it neither attacks nor moves
     if (c.state === 'fall' && c.t >= CRITTER_FALL) {
       c.state = 'land'; c.t = 0; c.bubble = { text: 'ROAR!', until: now + 1600 };
       critterFx.push({ kind: 'boom', cell: [...c.cell], t0: now });
       shakeAt = now;
+      if (cellUnderWater(...c.cell) && critterGround(...c.cell) < water.height) critterFx.push({ kind: 'spray', cell: [...c.cell], t0: now }); // into the water (1.01)
       const e = settleOn(...c.cell);
       if (e) { logSettle(e, 'arrive'); changed = critterStrike(e, now) || changed; }
       else changed = critterHeal(c, now) || changed;
     } else if (c.state === 'land' && c.t >= CRITTER_LAND) { c.state = 'stand'; c.t = 0; }
     else if (c.state === 'stand') {
       if (settleOn(...c.cell)) continue; // the settle underfoot is under attack (its clock's ticks) until it is gone
-      const s = critterSense(c); // military settles and units within 2 cells come first (0.30)
+      const look = critterGaze(c);
+      if (look !== null) { c.facing = look; c.state = 'gaze'; c.t = 0; c.bubble = null; critterFx.push({ kind: 'heart', cell: [...c.cell], t0: now + 400 }); continue; }
+      const s = critterGrudge(c) || critterSense(c); // military settles and units within 2 cells come first (0.30)
       if (s) {
         c.facing = s.k;
         if (s.step) { c.from = [...c.cell]; c.cell = s.step; c.step = UNIT_TICK; c.state = 'walk'; c.t = 0; }
@@ -3923,6 +4115,9 @@ function critterTick(dt, now = performance.now()) {
         c.facing = o.k; c.victim = [o.i, o.j]; c.state = 'aim'; c.t = 0;
         c.bubble = { text: ROARS[Math.floor(critterRand() * ROARS.length)], until: now + CRITTER_AIM * 1000 + 400 };
       } else { c.state = 'dig'; c.t = 0; c.bubble = { text: 'ROAR!', until: now + 900 }; } // nothing beside it: it goes underground
+    } else if (c.state === 'gaze') { if (c.t >= UNIT_TICK - 1e-9) { c.state = 'stand'; c.t = 0; }
+    } else if (['aim', 'attack'].includes(c.state) && isReservoir(settleOn(...c.victim)) && settleStage(settleOn(...c.victim)) < 2) { // a Provider again: it goes back to its prey
+      Object.assign(c, { state: 'stand', t: 0, victim: null, grudge: null });
     } else if (c.state === 'aim' && c.t >= CRITTER_AIM) {
       const e = settleOn(...c.victim);
       if (e) { c.state = 'attack'; c.t = 0; logSettle(e, 'arrive', { from: COMPASS[c.facing ^ 1] }); }
@@ -4080,7 +4275,7 @@ function drawCritter(S, c, now) {
 // to another settle; on the ground soldiers and towers beat it too. Angry or burnt it does nothing, but it always takes off after its
 // 2 ticks, and waits in the air until that is over (0.99: it used to stay, and the soldiers kept rolling). Whoever beats it, it
 // drops 10-40 richness (a d4) into the vault, and the land stays as it is.
-const YELLOW = { tick: SETTLE_STAGE_SECONDS / SETTLE_TICKS, come: 4.5, leave: 2.6, flame: 0.8, down: 0.9, bite: 1.2, eaten: 4.6, points: 10, max: 2 }; // max: at once, a d4 of clocks apart (0.96; one before)
+const YELLOW = { tick: SETTLE_STAGE_SECONDS / SETTLE_TICKS, come: 4.5, leave: 2.6, flame: 0.8, down: 0.9, bite: 1.2, eaten: 4.6, points: 10, max: 2 }; // max: at once, 2d4 clocks apart (0.96; one before)
 YELLOW.perch = 2 * YELLOW.tick + 0.2; // + 0.2: it covers the soldiers' second roll
 const YEL = { skin: C('#ffd91a'), belly: C('#fff0a0'), dark: C('#e0a010'), wing: C('#ffcf2e'), beak: C('#e8701a'), crest: C('#b5371f'), mouth: C('#7d1a2a'), eye: C('#ffffff'), pupil: C('#141414'), hit: C('#e03131') };
 const YELLOW_CRIES = ['SKREEE!', 'KRAAA!', 'ROAR!'];
@@ -4141,7 +4336,7 @@ function yellowTick(c, dt, now) { // true: the map changed
   return changed;
 }
 // A Watch Tower's 4 while it is in the air (0.99): it drops what it was doing and flies to another settle, from where it is now.
-function yellowScare(c, now) {
+function yellowScare(c, now, by) {
   const others = yellowCells(c.cell);
   if (!others.length) { angerCritter(c, now); return; } // nowhere to go
   const p = yellowPose(c, now), u = SIZE / N;
@@ -4151,7 +4346,7 @@ function yellowScare(c, now) {
   c.cell = pickWeighted(others, (q) => critterWeight(...q));
   c.state = 'glide'; c.t = 0; c.angry = 0;
   yellowCry(c, now);
-  if (tool === 'cell') cellMsg('A Watch Tower scared a critter away', '', null);
+  if (tool === 'cell') cellMsg(`${by} scared a critter away`, '', null);
 }
 function yellowBurns(c, now) {
   const e = settleOn(...c.cell);
@@ -4291,14 +4486,14 @@ function drawYellow(S, c, now) {
 // the cloud. `wait`: seconds until it rises (a settle that sinks or fades first).
 const DUST_SECONDS = 1.7, DUST = ['#d9ccb2', '#e8dfcc', '#c6b799'].map(C);
 function raiseDust(e, now = performance.now(), wait = 0, by = '') {
-  logEvent('settle destroyed', e.cell, `${ageLabel(settleStage(e), e.mil)}${by ? `, by ${by}` : ''}`);
+  logEvent('settle destroyed', e.cell, `${ageLabel(settleStage(e), e.mil, e.res)}${by ? `, by ${by}` : ''}`);
   critterFx.push({ kind: 'dust', cell: [e.cell[0], e.cell[1]], stage: settleStage(e), t0: now + wait * 1000 });
   startCritterLoop();
 }
 // Land that turns into a badland gives a smaller, brown puff (0.39); none where a settle's cloud already rises.
 const SOIL_SECONDS = 1.2, SOIL = ['#9a7a58', '#b39472', '#7b5d40'].map(C);
 function raiseSoil(cells, now = performance.now()) {
-  const by = { demand: 'a Residential', fed: 'a poor Farm beside it', collect: 'the player', grave: 'a Farm that died poor there', missile: 'a missile', tornado: 'a tornado' };
+  const by = { demand: 'a Residential', fed: 'a poor Farm beside it', collect: 'the player', grave: 'a Farm that died poor there', wildfire: 'a forest fire', wreck: 'a Reservoir that vandals destroyed', missile: 'a missile', tornado: 'a tornado' };
   for (const q of cells) logEvent('land turned badland', q, `because: ${by[landStory(...q).slice(-1)[0]?.why] || 'unknown'}`);
   for (const [i, j] of cells) if (!critterFx.some((f) => f.kind === 'dust' && f.cell[0] === i && f.cell[1] === j)) critterFx.push({ kind: 'soil', cell: [i, j], t0: now });
   startCritterLoop();
@@ -4353,6 +4548,17 @@ function drawCritterFx(S, f, now) {
       const sz = cell * 0.07 * (1 - t / SPLASH_SECONDS * 0.5);
       S.box(cx + Math.cos(a) * v * t, cz + Math.sin(a) * v * t, sz, sz, y0 + 0.3 * cell + up * t - 4.5 * t * t, sz, q % 2 ? SPLAT.light : SPLAT.mid);
     }
+  } else if (f.kind === 'spray') { // a critter fell into the water (1.01): a crown of drops from the surface, a column in the middle and a ring of foam
+    const top = water.on ? water.height : y0, k = t / FX_LIFE.spray;
+    for (let q = 0; q < 110; q++) {
+      const h = (n) => hash01(q * 4.3 + n * 2.7 + i * 6.1 + j * 3.3), mid = q % 4 === 0, a = q * 2.4 + h(1), v = cell * (mid ? 0.1 : 0.3 + 0.25 * h(2)), up = cell * (mid ? 1.9 + 0.8 * h(3) : 1.2 + 0.7 * h(3));
+      const y = top + up * t - 4.4 * t * t, sz = cell * (0.035 + 0.05 * h(4)) * (1 - 0.5 * k);
+      if (y > top - 0.05) S.box(cx + Math.cos(a) * (0.4 * cell * (mid ? 0.8 : 1) + v * t), cz + Math.sin(a) * (0.4 * cell * (mid ? 0.8 : 1) + v * t), sz, sz, y, sz, SPRAY[q % 3]);
+    }
+    for (let q = 0; q < 22; q++) { const a = (q / 22) * Math.PI * 2, r = cell * (0.45 + 0.6 * k), sz = cell * 0.09 * (1 - k); if (sz > 0.01) S.box(cx + Math.cos(a) * r, cz + Math.sin(a) * r, sz, sz, top, sz * 0.5, SPRAY[0]); }
+  } else if (f.kind === 'heart') { // a Pinkor looks at a Reservoir (1.01): a small heart of blocks rises from its head, facing the screen
+    const k = t / FX_LIFE.heart, px = cell * 0.032 * Math.min(1, t / 0.2) * Math.min(1, (1 - k) * 4), [rx, rz] = heroRight(), y = y0 + cell * (0.92 + 0.4 * k), sway = Math.sin(t * 3) * 0.06 * cell;
+    HEART.forEach((row, v) => [...row].forEach((ch, w) => { if (ch === 'X') S.box(cx + rx * ((w - 3) * px + sway), cz + rz * ((w - 3) * px + sway), px, px, y + (5 - v) * px, px, v === 1 && w === 1 ? HEART_COLOR[1] : HEART_COLOR[0]); }));
   } else if (f.kind === 'say') { // only a bubble (placeBubbles)
   } else if (f.kind === 'breath' || f.kind === 'flames') { // the critter spits fire at the hero, or Yelloot at a settle (it follows its mouth)
     if (f.follow) { if (!critters.includes(f.follow)) return; const p = yellowPose(f.follow, now), s = YELLOW_SIZE * cell, u = 0.63 * s; f.a = [p.x + Math.cos(p.yaw) * u, p.y - 0.26 * s, p.z + Math.sin(p.yaw) * u]; }
@@ -4401,6 +4607,7 @@ function drawWarnings(D, alpha, now) {
   if (why.has('land')) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (bareBadland(i, j)) box(i, j, 0.98, 0.3 * cell);
   while (alpha.length < D.pos.length / 3) alpha.push(pulse);
 }
+const SPRAY = ['#f2fbff', '#a9dcf7', '#5fb4e6'].map(C), HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'], HEART_COLOR = [C('#e8274b'), C('#ff9db0')];
 const SPLAT = { light: C('#6fc3ff'), mid: C('#2f86d8'), dark: C('#1d5fa8') };
 function rebuildCritters(now = performance.now()) {
   const S = soup();
@@ -4644,7 +4851,7 @@ function startFlowLoop() {
 // A Watch Tower's shots (0.87): a burst of bullets after each attack that fires (a d4 of 2, 3 or 4).
 const towerShots = new Map(), TOWER_BURST = 1.1; // 'i,j' → { e, c, at, t0 }: its last burst, where the critter was
 const towersFiring = (now = performance.now()) => tool !== 'cell' || paused ? [] : [...towerShots.values()].filter((s) => now - s.t0 < TOWER_BURST * 1000 && entities.includes(s.e));
-const towerGun = (e) => { const s = postLayout(e.seed || 0).towers[0], u = SIZE / N; return { x: coord(e.cell[0]) + (s % 3 + 0.5) * u / 3, y: settleTop(...e.cell) + 0.84, z: coord(e.cell[1]) + (Math.floor(s / 3) + 0.5) * u / 3 }; };
+const towerGun = (e) => { if (e.res) { const u = SIZE / N, [a, b] = resCorner(e.seed || 0); return { x: coord(e.cell[0]) + (0.5 + a) * u, y: settleTop(...e.cell) + 0.52 * u, z: coord(e.cell[1]) + (0.5 + b) * u }; } const s = postLayout(e.seed || 0).towers[0], u = SIZE / N; return { x: coord(e.cell[0]) + (s % 3 + 0.5) * u / 3, y: settleTop(...e.cell) + 0.84, z: coord(e.cell[1]) + (Math.floor(s / 3) + 0.5) * u / 3 }; };
 function drawTowerFire(S, { e, c, at }, now) {
   const a = towerGun(e), p = critters.includes(c) ? critterPose(c, now) : at, u = SIZE / N;
   const tx = p.x, ty = p.y + 0.5 * u, tz = p.z;
@@ -4690,7 +4897,7 @@ function startCritterLoop() {
 }
 // Saved: where each critter stands (or walks to) and its facing; it hunts again from there (stand). Underground ones
 // are saved where they will come up.
-const actorsState = () => critters.filter((c) => c.state !== 'die').map((c) => ({ kind: 'critter', cell: [...c.cell], facing: c.facing, state: c.state === 'walk' ? 'walk' : 'stand', ...(c.yellow ? { yellow: true, hits: c.hits, max: c.max } : {}), ...(c.state === 'walk' && c.from ? { from: [...c.from], t: +c.t.toFixed(2) } : {}), seed: c.seed, ...(c.why ? { why: c.why } : {}), ...(c.healed?.length ? { healed: [...c.healed] } : {}), ...(c.steals ? { steals: c.steals } : {}), ...(c.blue ? { blue: true } : {}) })).concat(unitsState());
+const actorsState = () => critters.filter((c) => c.state !== 'die').map((c) => ({ kind: 'critter', cell: [...c.cell], facing: c.facing, state: c.state === 'walk' ? 'walk' : 'stand', ...(c.yellow ? { yellow: true, hits: c.hits, max: c.max } : {}), ...(c.state === 'walk' && c.from ? { from: [...c.from], t: +c.t.toFixed(2) } : {}), seed: c.seed, ...(c.why ? { why: c.why } : {}), ...(c.seen?.length ? { seen: [...c.seen] } : {}), ...(c.healed?.length ? { healed: [...c.healed] } : {}), ...(c.steals ? { steals: c.steals } : {}), ...(c.blue ? { blue: true } : {}) })).concat(unitsState());
 function loadActors(list, n) {
   critters = []; critterFx = []; flows = []; clearUnits(); critterFlags = null; critterTarget = null;
   loadUnits(list, n);
@@ -4706,7 +4913,7 @@ function loadActors(list, n) {
     const walk = a.state === 'walk' && Array.isArray(a.from) && a.from.every(Number.isInteger);
     critters.push({ cell: [i, j], from: walk ? [...a.from] : null, facing: Number.isInteger(a.facing) ? a.facing & 3 : 0, state: walk ? 'walk' : 'stand', // old saves' idle = stand
       t: walk && Number.isFinite(a.t) ? Math.min(CRITTER_STEP, Math.max(0, a.t)) : 0, victim: null, doom: false, seed: Number.isInteger(a.seed) ? a.seed : 1, talk: 3 + critterRand() * 5, bubble: null, why: Object.hasOwn(LOG_WHY, a.why) ? a.why : '',
-      healed: Array.isArray(a.healed) ? a.healed.filter((k) => typeof k === 'string') : [], steals: Number.isInteger(a.steals) && a.steals > 0 ? a.steals : 0, blue: a.blue === true });
+      healed: Array.isArray(a.healed) ? a.healed.filter((k) => typeof k === 'string') : [], steals: Number.isInteger(a.steals) && a.steals > 0 ? a.steals : 0, blue: a.blue === true, ...(Array.isArray(a.seen) ? { seen: a.seen.filter((k) => typeof k === 'string') } : {}) });
   }
 }
 
@@ -4722,7 +4929,7 @@ const UNIT_TICK = SETTLE_STAGE_SECONDS / SETTLE_TICKS;
 const UNIT_RANGE = 3, UNIT_IDLE = 6, PLATOON = 6, UNIT_NEEDS = { soldiers: 1, heli: 40 }, HELI_SPEED = 1.3 / UNIT_TICK; // cells a second: 1.3 x a critter's cell a tick
 const HELI_HOVER = 1.15, HELI_REACH = 1.35, SENSE_RADIUS = 2, SILO_CLOCKS = 6;
 const MISSILE = { open: 1.2, up: 2.4, away: 2.4, fall: 1.1 }, MISSILE_SECONDS = MISSILE.open + MISSILE.up + MISSILE.away + MISSILE.fall, MISSILE_SKY = 60;
-const FX_LIFE = { molt: 0.9, gift: 0.7, breath: 0.9, flames: 1.5, dust: DUST_SECONDS, soil: SOIL_SECONDS, boom: BOOM_SECONDS, splash: SPLASH_SECONDS, heal: HEAL_SECONDS, shot: 0.6, say: 1.8, blood: 3.2, nuke: 2.6 };
+const FX_LIFE = { molt: 0.9, gift: 0.7, breath: 0.9, flames: 1.5, dust: DUST_SECONDS, soil: SOIL_SECONDS, boom: BOOM_SECONDS, splash: SPLASH_SECONDS, heal: HEAL_SECONDS, shot: 0.6, say: 1.8, blood: 3.2, nuke: 2.6, spray: 1.3, heart: 2.2 };
 const BLOOD = [C('#5e1014'), C('#3d0a0d')];
 let units = [];      // { kind: 'soldiers' | 'heli', cell, from, t, pos (heli, in cells), alt, home, state: 'wait' | 'chase' | 'standby' | 'home', target, idle, roll, yaw, seed, smoke, last }
 let missiles = [];   // { silo, cell, target, t }
@@ -4813,13 +5020,35 @@ function critterSense(c) {
   for (const e of entities) if (e.type === 'settle' && e.mil && dist(e.cell, c.cell) <= SENSE_RADIUS + 1e-9 && !critterClaimed(...e.cell, c)) foes.push({ rank: 4 - settleStage(e), cell: e.cell, at: e.cell, settle: true });
   for (const u of units) if (u.state !== 'wait' && dist(unitSpot(u), c.cell) <= SENSE_RADIUS + 1e-9) foes.push({ rank: u.kind === 'heli' ? 5 : 6, cell: u.cell, at: unitSpot(u), heli: u.kind === 'heli' });
   foes.sort((a, b) => a.rank - b.rank || dist(a.at, c.cell) - dist(b.at, c.cell));
-  const blocked = (q) => hasEntity(...q) || critterClaimed(...q, c) || units.some((u) => u.kind === 'soldiers' && dist(u.cell, q) === 0);
   for (const f of foes) {
     const near = (q) => f.heli ? dist(q, f.at) <= HELI_REACH + 0.1 : isBeside(q, f.cell);
-    const step = pathStep(c.cell, near, blocked);
+    const step = pathStep(c.cell, near, critterBlocked(c));
     if (!step) continue;
     const to = step.length ? step : f.at, dx = to[0] - c.cell[0], dy = to[1] - c.cell[1];
     return { k: Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 0 : 1) : (dy > 0 ? 2 : 3), step: step.length ? step : null, settle: !!f.settle, cell: f.cell };
+  }
+  return null;
+}
+const critterBlocked = (c) => (q) => hasEntity(...q) || critterClaimed(...q, c) || units.some((u) => u.kind === 'soldiers' && dist(u.cell, q) === 0);
+// The way to the Protected whose soldier shot at it, or null (like critterSense). It forgets it once it is a Provider, or gone.
+function critterGrudge(c) {
+  if (!c.grudge) return null;
+  const e = settleOn(...c.grudge);
+  if (!isReservoir(e) || settleStage(e) !== 2) { c.grudge = null; return null; }
+  if (critterClaimed(...e.cell, c)) return null; // another one is at it
+  const step = pathStep(c.cell, (q) => isBeside(q, e.cell), critterBlocked(c));
+  if (!step) return null;
+  const to = step.length ? step : e.cell, dx = to[0] - c.cell[0], dy = to[1] - c.cell[1];
+  return { k: Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 0 : 1) : (dy > 0 ? 2 : 3), step: step.length ? step : null, settle: true, cell: e.cell };
+}
+// A Reservoir at its side that it has not looked at yet, and whose soldier is not shooting at it: which side, or null.
+function critterGaze(c) {
+  for (let k = 0; k < 4; k++) {
+    const q = [c.cell[0] + CRITTER_DIRS[k][0], c.cell[1] + CRITTER_DIRS[k][1]], e = settleOn(...q);
+    if (!isReservoir(e) || isPosted(e) || c.seen?.includes(q.join())) continue;
+    (c.seen ||= []).push(q.join());
+    logEvent('critter looks at a Reservoir', q);
+    return k;
   }
   return null;
 }
@@ -4968,6 +5197,7 @@ function missileStrike([i, j], now = performance.now()) {
 // the critter for two ticks, 4 a greater one makes it explode (the land heals) and the neighbours cheer. Then it goes
 // for the closest critter left, and flies away when there are none.
 const HERO_FROM = 3, HERO_FINISH = 1.1, HERO_REST = 0.9, HERO_FALL = { hit: 0.7, down: 1.5, end: 3.2 }, HERO_BESIDE = 1.2, HERO_CHEER = 3;
+const HERO_SIZE = 0.0586; // of a cell: as tall as a platoon's soldier (1.01, 2.6 x 0.075 cells; it is 3.33 x this tall. 0.2 before)
 const HERO = { suit: C('#d8232a'), gold: C('#ffcf24'), skin: C('#f0c39c'), ash: C('#1d1a19'), beam: C('#ff2418'), glow: C('#ff5a3c') };
 const CHEERS = ['YEAH!', 'YEI!', 'THANKS!'];
 let hero = null;       // { state: 'fly' | 'pose' | 'finish' | 'rest' | 'fall' | 'leave', p: [x, y, z] (world, its feet), yaw, t, roll, target, ang, beam, dir }
@@ -5069,7 +5299,7 @@ function heroRoll(h, c, now) {
     const dx = Math.cos(h.yaw), dz = Math.sin(h.yaw), cell = SIZE / N, q = critterPose(c, now);
     c.facing = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? 1 : 0) : (dz > 0 ? 3 : 2); // towards the hero
     c.angry = Math.max(c.angry || 0, HERO_FALL.hit + 0.3); c.bubble = { text: 'ROAR!', until: now + 1600 };
-    critterFx.push({ kind: 'breath', cell: [...c.cell], a: [q.x - dx * 0.4 * cell, q.y + 0.48 * cell, q.z - dz * 0.4 * cell], b: [h.p[0], h.p[1] + 0.4 * cell, h.p[2]], t0: now });
+    critterFx.push({ kind: 'breath', cell: [...c.cell], a: [q.x - dx * 0.4 * cell, q.y + 0.48 * cell, q.z - dz * 0.4 * cell], b: [h.p[0], h.p[1] + 2 * HERO_SIZE * cell, h.p[2]], t0: now });
     Object.assign(h, { state: 'fall', t: 0, beam: null, target: null });
     cellMsg('A critter burned the hero to ashes', 'err', null);
     return;
@@ -5095,15 +5325,15 @@ function beamTo(S, a, b, w, c) {
 function drawHero(S, D, alpha, now) {
   const h = hero;
   if (!h || !h.p) return;
-  const cell = SIZE / N, s = 0.2 * cell, burnt = h.state === 'fall' && h.t > HERO_FALL.hit * 0.6;
+  const cell = SIZE / N, s = HERO_SIZE * cell, small = HERO_SIZE / 0.2, burnt = h.state === 'fall' && h.t > HERO_FALL.hit * 0.6; // small: against its first size, for what was measured in cells
   let [x, y, z] = h.p, flat = h.state === 'fly' || h.state === 'leave', gone = 1;
   if (h.state === 'fall') { // calcinated, it drops to the ground, lies there and crumbles
     const i = Math.max(0, Math.min(N - 1, Math.floor((x - coord(0)) / cell))), j = Math.max(0, Math.min(N - 1, Math.floor((z - coord(0)) / cell)));
     const k = Math.max(0, Math.min(1, (h.t - HERO_FALL.hit) / (HERO_FALL.down - HERO_FALL.hit))), ground = critterGround(i, j);
     y += (ground - y) * k * k; flat = k > 0.55;
     gone = Math.max(0, Math.min(1, (HERO_FALL.end - h.t) / 0.7));
-    if (k >= 1) for (let q = 0; q < 6; q++) { const r = (now / 1300 + q / 6) % 1, sz = cell * (0.05 + 0.1 * r) * gone; S.box(x + Math.cos(q * 2.4) * 0.2 * cell, z + Math.sin(q * 2.4) * 0.2 * cell, sz, sz, y + (0.1 + 0.6 * r) * cell, sz, FX.smoke[q % 2]); }
-  } else y += Math.sin(now / 380) * 0.035 * cell;
+    if (k >= 1) for (let q = 0; q < 6; q++) { const r = (now / 1300 + q / 6) % 1, sz = cell * (0.05 + 0.1 * r) * gone * small * 1.4, far = 0.2 * cell * small; S.box(x + Math.cos(q * 2.4) * far, z + Math.sin(q * 2.4) * far, sz, sz, y + (0.1 + 0.6 * r) * cell * small * 1.4, sz, FX.smoke[q % 2]); }
+  } else y += Math.sin(now / 380) * 0.02 * cell;
   if (gone <= 0.01) return;
   const col = (c) => burnt ? HERO.ash : c, B = (a, b, yy, la, lb, hh, c) => turnedBox(S, x, z, h.yaw, a * s, b * s, y + yy * s * gone, la * s * gone, lb * s * gone, hh * s * gone, col(c));
   const wave = (k) => Math.sin(now / 120 - k * 1.1) * 0.09 * (k + 1);
@@ -5125,7 +5355,7 @@ function drawHero(S, D, alpha, now) {
   }
   const b = h.beam, life = b ? (b.big ? HERO_FINISH : 0.9) : 0, t = b ? (now - b.t0) / 1000 : 0;
   if (b && t >= 0 && t < life && h.target && critterLives(h.target) && !flat) {
-    const q = critterPose(h.target, now), fx = Math.cos(h.yaw), fz = Math.sin(h.yaw), on = Math.min(1, t / 0.08, (life - t) / 0.12), w = cell * (b.big ? 0.1 : 0.035) * on * (0.85 + 0.15 * Math.sin(now / 25));
+    const q = critterPose(h.target, now), fx = Math.cos(h.yaw), fz = Math.sin(h.yaw), on = Math.min(1, t / 0.08, (life - t) / 0.12), w = cell * (b.big ? 0.06 : 0.02) * on * (0.85 + 0.15 * Math.sin(now / 25));
     for (const sd of [-1, 1]) {
       const a = [x + (fx * 0.3 - fz * sd * 0.14) * s, y + 3.08 * s, z + (fz * 0.3 + fx * sd * 0.14) * s], e = [q.x - fz * sd * 0.1 * cell - fx * 0.25 * cell, q.y + 0.62 * cell, q.z + fx * sd * 0.1 * cell - fz * 0.25 * cell];
       beamTo(S, a, e, w, HERO.beam); beamTo(D, a, e, w * 2.8, HERO.glow);
@@ -5326,7 +5556,7 @@ function collectRichness(i, j) {
   return true;
 }
 function evolveSettle(e) {
-  const st = settleStage(e), price = evolvePrice(st, e.mil), [i, j] = e.cell;
+  const st = settleStage(e), price = evolvePrice(st, e.mil, e.res), [i, j] = e.cell;
   if (price == null) return false;
   if (attackedBy(e)) { cellMsg('A critter is attacking it: it cannot evolve now', 'err', e.cell); return false; }
   if (isPoor(i, j)) { cellMsg('It is poor: it cannot evolve now', 'err', e.cell); return false; } // the rule lives here, not in the button (0.67)
@@ -5335,14 +5565,15 @@ function evolveSettle(e) {
   pushUndo(investSnap(e.cell));
   if (fromOwn) addRichness(i, j, -fromOwn, { why: 'invest' });
   vault -= fromVault;
-  const to = nextStage(st), now = performance.now();
+  const to = e.res ? 2 : nextStage(st), now = performance.now();
+  if (e.res) addRichness(i, j, rollFill() - richAt(i, j)); // it starts full
   logSettle(e, 'invest', { to });
   e.stage = to;
   delete e.declined; delete e.stars;
   growing.set(cellKey(e), now);
   if (to === APEX_STAGE) critterFx.push({ kind: 'heal', cell: [i, j], t0: now, lift: APEX_HEIGHT });
   startGrowAnim();
-  afterInvest(`Evolved into ${ageLabel(to, e.mil)}`, e.cell);
+  afterInvest(`Evolved into ${ageLabel(to, e.mil, e.res)}`, e.cell);
   return true;
 }
 // The olive pill (0.29): the settle becomes the military counterpart of its age. One undoable edit.
@@ -5362,11 +5593,27 @@ function convertSettle(e) {
   afterInvest(`Converted into a ${MIL_LABELS[st]}`, e.cell);
   return true;
 }
+// The Reservoir's pill (1.01): a Farm becomes a Provider, full, and its people leave. One undoable edit.
+function reserveSettle(e) {
+  if (!canReserve(e)) return false;
+  const price = RES_PRICE[1], [i, j] = e.cell, own = richAt(i, j), fromVault = price - Math.min(own, price);
+  if (fromVault > vault) { cellMsg(`A Reservoir needs ${price} richness points: there are ${own + vault}`, 'err', e.cell); return false; }
+  pushUndo(investSnap(e.cell));
+  vault -= fromVault;
+  addRichness(i, j, rollFill() - own);
+  e.res = true;
+  delete e.declined; delete e.extraPop;
+  logSettle(e, 'convert', { to: 1 });
+  growing.set(cellKey(e), performance.now());
+  startGrowAnim();
+  afterInvest('Became a Reservoir', e.cell);
+  return true;
+}
 function healCell(i, j) {
   const e = entities.find((o) => o.type === 'settle' && o.cell[0] === i && o.cell[1] === j);
   if (richAt(i, j) > 0) return false;
-  const price = e ? healPrice(settleStage(e), e.mil) : HEAL_BADLAND_PRICE;
-  if (price == null) { cellMsg(e.mil ? 'The military is not healed: give it points from the vault' : `A ${AGE_LABELS[CORP_STAGE]} cannot be healed`, 'err', [i, j]); return false; }
+  const price = e ? healPrice(settleStage(e), e.mil, e.res) : HEAL_BADLAND_PRICE;
+  if (price == null) { cellMsg(e.res ? 'A Reservoir is not healed: give it points from the vault' : e.mil ? 'The military is not healed: give it points from the vault' : `A ${AGE_LABELS[CORP_STAGE]} cannot be healed`, 'err', [i, j]); return false; }
   if (price > vault) { cellMsg(`Healing needs ${price} richness points from the vault: it holds ${vault}`, 'err', [i, j]); return false; }
   pushUndo(investSnap([i, j]));
   vault -= price;
@@ -5381,7 +5628,8 @@ function healCell(i, j) {
 // The military lives off the vault too (0.94, experimental): a tap gives a military settle 1 point. Taps in a row, in the same clock,
 // are one line of its History and one Undo.
 function giveRichness(e) {
-  if (!e || !e.mil) return false;
+  if (!e || (!e.mil && !e.res)) return false;
+  if (e.res && richAt(...e.cell) >= RES_FULL) { cellMsg('The Reservoir is full', '', e.cell); return false; }
   if (vault < 1) { cellMsg('The vault is empty', 'err', e.cell); return false; }
   const [i, j] = e.cell, key = cellKey(e), top = undoStack[undoStack.length - 1], was = richAt(i, j);
   const last = () => (e.hist || []).at(-1), mine = (x) => !!x && x.c === (e.clocks || 0) && (x.ev === 'supply' || (x.ev === 'rich' && x.why === 'vault'));
@@ -6865,7 +7113,7 @@ function applySnapshot(s) {
   if (s.properties) properties = cloneProps(s.properties);
   if (s.entities) { // Undo / Redo do not rewind growth: settles that still exist keep their current age
     const now = new Map(entities.map((e) => [cellKey(e), e]));
-    entities = cloneEntities(s.entities).map((e) => { const c = now.get(cellKey(e)); return c && ![].concat(s.exact || []).includes(cellKey(e)) ? { ...e, stage: c.stage, age: c.age, seed: c.seed, mil: c.mil, stars: c.stars, declined: c.declined, ...(c.tower !== undefined ? { tower: c.tower } : {}), extraPop: c.extraPop, clocks: c.clocks, hist: c.hist } : e; }); // `exact`: an investment's settle comes back whole
+    entities = cloneEntities(s.entities).map((e) => { const c = now.get(cellKey(e)); return c && ![].concat(s.exact || []).includes(cellKey(e)) ? { ...e, stage: c.stage, age: c.age, seed: c.seed, mil: c.mil, res: c.res, stars: c.stars, declined: c.declined, ...(c.tower !== undefined ? { tower: c.tower } : {}), extraPop: c.extraPop, clocks: c.clocks, hist: c.hist } : e; }); // `exact`: an investment's settle comes back whole
   }
   if (s.exact) units = units.filter((u) => ![].concat(s.exact).includes(`${u.home[0]},${u.home[1]}`) || facilityOn(u.home, u.kind)); // a facility undone takes its unit with it (0.99)
   if (s.richness) { richness = s.richness.slice(); richRecover = new Map(s.richRecover || []); landHist = new Map(s.landHist || []); } // Undo / Redo restore richness
@@ -6926,6 +7174,7 @@ $('cvHeal').addEventListener('click', () => { const c = selectedCell(); if (c &&
 $('cvGive').addEventListener('click', () => giveRichness(selectedSettle()));
 buildBoard();
 $('cvAct').addEventListener('click', () => { const e = selectedSettle(); if (e) evolveSettle(e); });
+$('cvRes').addEventListener('click', () => { const e = selectedSettle(); if (e) reserveSettle(e); });
 $('cvMil').addEventListener('click', () => { const e = selectedSettle(); if (e) convertSettle(e); });
 const densityInput = $('density');
 const undoBtn = $('undoBtn'), redoBtn = $('redoBtn');
@@ -7899,7 +8148,7 @@ function readHist(h) {
   return (Array.isArray(h) ? h : []).filter((x) => x && HIST_EVENTS.includes(x.ev) && ((Number.isInteger(x.c) && x.c >= 0 && Number.isInteger(x.t) && x.t >= 0 && x.t < SETTLE_TICKS) || (x.c === undefined && ['took', 'bad'].includes(x.ev))))
     .map((x) => ({ ...(x.c === undefined ? {} : { c: x.c, t: x.t }), ev: x.ev, ...(typeof x.kind === 'string' && (x.kind in CATASTROPHES) ? { kind: x.kind } : {}), ...(age(x.to) ? { to: x.to } : {}), ...(Number.isInteger(x.n) && x.n >= (x.ev === 'market' ? -9999 : 0) && x.n <= (['supply', 'market'].includes(x.ev) ? 9999 : 3) ? { n: x.n } : {}),
       ...(Number.isInteger(x.d) && x.d && Math.abs(x.d) <= 9999 ? { d: x.d } : {}), ...(x.why in RICH_WHY ? { why: x.why } : {}),
-      ...(Number.isInteger(x.roll) && x.roll >= 1 && x.roll <= 4 ? { roll: x.roll } : {}), ...(x.poor === true ? { poor: true } : {}), ...(x.mil === true && x.to <= SETTLE_MAX_STAGE ? { mil: true } : {}) }));
+      ...(Number.isInteger(x.roll) && x.roll >= 1 && x.roll <= 4 ? { roll: x.roll } : {}), ...(x.poor === true ? { poor: true } : {}), ...(x.res === true && x.to <= 2 ? { res: true } : x.mil === true && x.to <= SETTLE_MAX_STAGE ? { mil: true } : {}) }));
 }
 function applyState(s) {
   if (!s || !Number.isInteger(s.N) || s.N < 1 || s.N > 64 || !s.H || s.H.length !== (s.N + 1) ** 2) return false;
@@ -7957,6 +8206,7 @@ function applyState(s) {
         : (() => { const a = Number.isFinite(e.age) && e.age > 0 ? e.age : 0; return { stage: Math.min(SETTLE_MAX_STAGE, Math.floor(a / 8)), age: (a % 8) * SETTLE_STAGE_SECONDS / 8 }; })()),
       seed: Number.isInteger(e.seed) ? e.seed : Math.floor(hash01(i * 91.7 + j * 13.1) * 1e6),
       ...(e.mil === true && Number.isInteger(e.stage) && e.stage >= 0 && e.stage <= SETTLE_MAX_STAGE ? { mil: true, ...(Number.isInteger(e.stars) && e.stars > 0 && e.stars <= MIL_STARS ? { stars: e.stars } : {}) } : {}),
+      ...(e.res === true && e.mil !== true && (e.stage === 1 || e.stage === 2) ? { res: true } : {}),
       ...(e.declined === true ? { declined: true } : {}),
       ...(Number.isInteger(e.extraPop) && e.extraPop < 0 ? { extraPop: e.extraPop } : {}), // no extra people since 0.97; those of older saves leave
       ...(Number.isInteger(e.tower) && e.tower >= 0 && e.tower < CORP_MODELS.length ? { tower: e.tower } : {}),
@@ -8341,6 +8591,7 @@ resize();
 
 // Small handle for automated checks.
 window.terrainBuilder = {
+  RES_PRICE, RES_FULL, RES_LABELS, FIRE_SPREAD, reserveSettle, canReserve, isReservoir, isPosted, reservoirClock, reservoirFalls, protegesOf, critterGrudge, critterGaze, provoke, setFill(fn) { rollFill = fn || (() => RES_FULL - (Math.random() < 0.5 ? 1 : 0)); }, setTornado(fn) { rollTornado = fn || (() => 1 + Math.floor(planetRand() * 4)); }, HERO_SIZE,
   earnStar, towerAttack, TOWER_SAYS, towerShots, ageOpen, setAgesOpen(on) { agesOpen = on; urbanKey = ''; updateUrbanUI(); updateCellView(); },
   get N() { return N; }, SIZE, get H() { return H; }, camera, canvas, brush, get projection() { return projection; }, viewCam,
   get painting() { return !!paint; }, terrain, rebuildSettles,
