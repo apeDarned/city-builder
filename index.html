@@ -105,7 +105,7 @@
   #cvHist li.bad .what { color: #c0392b; }
   #cvHist li.good .what { color: #2f7d32; }
   #cvHist li.poor .what { color: #8a6236; }
-  /* Budget (Cell and Destroy modes): a 10 ladder at the top centre, banded 1 | 2-4 | 5-7 | 8-9 | 10, an icon per band */
+  /* Budget (Cell and Demolish modes): a 10 ladder at the top centre, banded 1 | 2-4 | 5-7 | 8-9 | 10, an icon per band */
   #hud { top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: stretch; }
   #population { display: flex; align-items: center; gap: 6px; color: var(--ink); cursor: default; }
   #population[hidden] { display: none; }
@@ -117,6 +117,12 @@
   #vault { display: flex; align-items: center; gap: 6px; color: var(--ink); cursor: default; }
   #vault[hidden] { display: none; }
   #vaultValue { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  /* The Broker (1.03): what the investments won, beside the vault; a tap sends it all there. Faded at 0 */
+  #broker { display: flex; align-items: center; gap: 6px; align-self: center; margin: 0; padding: 2px 9px; border: 1.5px solid #cfe0ea; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+  #broker[hidden] { display: none; }
+  #broker svg { width: 16px; height: 16px; color: #1c7ed6; }
+  #broker.none { opacity: 0.45; cursor: default; }
+  #brokerValue { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
   /* Pollution (0.33): the settles hit by corporate smog so far, beside the vault; faded at 0 */
   #pollution { display: flex; align-items: center; gap: 6px; color: var(--ink); cursor: default; }
   #pollution[hidden] { display: none; }
@@ -179,7 +185,7 @@
   .cv-pill.reservoir { background: #2e8b3d; color: #fff; }
   .cv-pill.short { opacity: 0.45; }
   /* The market (0.97): a Financial District's board, in the clock's own two columns, so that its ticks fall under the clock's */
-  #cvRisk { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  #cvRisk { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: flex-end; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
   #cvRisk[hidden], #cvSectors[hidden], #cvChart[hidden] { display: none; }
   #cvRiskN { color: var(--ink); }
   #cvSectors { grid-column: 1 / -1; grid-row: 3; display: flex; flex-direction: column; }
@@ -211,7 +217,11 @@
   @keyframes betWon { 40% { transform: scale(1.18); } } @keyframes betLost { to { background: #f08a8a; } }
   @media (prefers-reduced-motion: reduce) { #cvDots .bet, #cvDots .bet em { animation: none !important; } }
   #cellView.market #cvClocks { min-width: 40px; }
-  @media (max-height: 460px) { #cellView.market .cv-head { margin-bottom: 4px; } #cvSectors div { height: 34px; } #cvChart { height: 136px; } #cellView.market .cv-foot { display: none; } } /* a phone on its side: the four rows fit */
+  /* The lock of the chart (1.04), at its bottom left; the pills share its row */
+  #cvLock { grid-column: 1; grid-row: 4; width: 36px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #cvLock[hidden] { display: none; } #cvLock svg { width: 18px; height: 18px; } #cvLock:hover { background: #eef3f7; } #cvLock[aria-pressed='true'] { background: var(--accent); color: #fff; }
+  #cellView.market .cv-foot { margin-top: -32px; min-height: 32px; padding-left: 48px; pointer-events: none; } #cellView.market .cv-foot > * { pointer-events: auto; } #cellView.market #cvActs { margin-top: 0; }
+  @media (max-height: 460px) { #cellView.market .cv-head { margin-bottom: 4px; } #cvSectors div { height: 34px; } #cvChart { height: 136px; } #cellView.market .cv-foot { display: none; } #cvLock { grid-row: 2; height: 24px; margin: -3px 0; z-index: 1; } } /* a phone on its side: the four rows fit */
   #cellView.market ~ #histCard #cvHist { max-height: max(90px, min(240px, calc(100vh - 560px))); }
   .cv-foot { display: flex; align-items: flex-end; }
   #cvCoord { margin: 6px 0 0 auto; padding-left: 8px; font-size: 11.5px; line-height: 14px; color: var(--muted); opacity: 0.75; white-space: nowrap; font-variant-numeric: tabular-nums; } /* the cell, as the activity log writes it (0.88) */
@@ -225,7 +235,7 @@
   #budget { display: flex; gap: 7px; align-items: flex-end;
     background: rgba(255, 255, 255, 0.9); border-radius: 10px; padding: 6px 10px 8px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); }
   #budget[hidden] { display: none; }
-  /* Play | Pause (Cell and Destroy modes), left of the budget: paused, it turns orange and shows Play */
+  /* Play | Pause (Cell and Demolish modes), left of the budget: paused, it turns orange and shows Play */
   #playPause { width: 40px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--ink);
     background: rgba(255, 255, 255, 0.9); border: 0; border-radius: 10px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); cursor: pointer; }
   #playPause[hidden] { display: none; }
@@ -596,9 +606,9 @@
   /* phones (narrow screens): the menus stay top left, the Play | Pause, budget and population go under them, scaled
      to fit; the Cell View sits at the bottom; the City Builder hides the Add card (Settle is the only thing to add) */
   @media (max-width: 640px) {
-    #counts { display: grid; grid-template-columns: auto auto auto; gap: 1px 6px; padding: 2px 7px; justify-content: start; align-content: center; }
-    #counts > div { gap: 4px; } #popValue, #vaultValue, #pollutionValue, #urbanLevelValue { font-size: 13px; } #pollution svg { width: 16px; height: 16px; } /* two lines: the population and the Urban Level, then the vault and the pollution */
-    #population { grid-area: 1 / 1 / 2 / 3; } #urbanLevel { grid-area: 1 / 3; } #vault { grid-area: 2 / 1; } #pollution { grid-area: 2 / 2 / 3 / 4; } #urbanLevel svg { width: 16px; height: 16px; }
+    #counts { display: grid; grid-template-columns: auto auto auto; gap: 1px 4px; padding: 2px 7px; justify-content: start; align-content: center; }
+    #counts > div { gap: 4px; } #broker { grid-area: 2 / 2; padding: 0 3px; gap: 2px; border-width: 1px; } #broker svg { width: 11px; height: 11px; } #popValue, #vaultValue, #brokerValue, #pollutionValue, #urbanLevelValue { font-size: 13px; } #pollution svg { width: 16px; height: 16px; } /* two lines: the population and the Urban Level, then the vault, the Broker and the pollution */
+    #population { grid-area: 1 / 1 / 2 / 3; } #urbanLevel { grid-area: 1 / 3; } #vault { grid-area: 2 / 1; } #pollution { grid-area: 2 / 3; } #urbanLevel svg { width: 16px; height: 16px; }
     #hud { top: 58px; left: 50%; transform: translateX(-50%) scale(0.8); transform-origin: top center; }
     #cellSide { top: auto; left: 10px; right: 10px; width: auto; }
     #cvHist { max-height: 20vh; }
@@ -629,7 +639,8 @@
         <button class="builder-only" data-tool="vertex" aria-pressed="true" title="Vertex (V): drag a vertex to raise or lower it, Shift snaps to 0.5">Vertex</button>
         <button class="builder-only" data-tool="face" aria-pressed="false" title="Face (F): click a triangle to select it, Shift+click adds or removes, Esc clears. Drag a selected face to move its corners (all selected faces together) up or down; Shift snaps the move to 0.5">Face</button>
         <button data-tool="cell" aria-pressed="false" title="Cell (C): click a cell to select its two triangles, Shift+click adds or removes, Esc clears. Selection only: it does not change the terrain">Cell</button>
-        <button data-tool="destroy" aria-pressed="false" title="Destroy (R): click a settle to remove it (Undo brings it back). Settles light up red under the pointer">Destroy</button>
+        <button data-tool="demolish" aria-pressed="false" title="Demolish (R): click a settle to have it demolished; click it again to call it off. Settles light up red under the pointer">Demolish</button>
+        <button class="builder-only" data-tool="destroy" aria-pressed="false" title="Destroy (Shift+R): click a settle to remove it at once (Undo brings it back)">Destroy</button>
         <button class="builder-only" data-tool="brush" aria-pressed="false" title="Brush (B): hold on the terrain to pull it to the target height, drag to paint. Alt+click picks the height, [ ] change the radius">Brush</button>
       </div>
     </div>
@@ -722,7 +733,7 @@
   </section>
 
   <section class="card" id="destroyCard" hidden>
-    <h2>Destroy</h2>
+    <h2>Demolish</h2>
     <button id="rebirthBtn" title="Keep the terrain; remove every settle and roll every cell's richness again (Undo brings it back)">Rebirth</button>
   </section>
 
@@ -741,7 +752,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v1.02</div>
+<div class="ui" id="brand">City Builder v1.04</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -851,6 +862,10 @@
     <span class="rich-icon"></span>
     <div id="vaultValue">0</div>
   </div>
+  <button id="broker" class="none" hidden title="Broker: what your investments won. Tap to send it to the vault">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 12.500 6 7.500l3 2.500 5.500-6.500M10.500 3.500h4v4"/></svg>
+    <span id="brokerValue">0</span>
+  </button>
   <div id="pollution" class="none" hidden aria-label="Pollution" title="Pollution: settles hit by corporate smog">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4.6 9.500a2.700 2.700 0 0 1-.2-5.400 3.700 3.700 0 0 1 7-.6 3 3 0 0 1 .3 6z"/><path d="M2.500 12h7M12 12h1.500M5 14.500h7.500"/></svg>
     <div id="pollutionValue">0</div>
@@ -864,7 +879,7 @@
 
 <div class="ui city-only" id="cityTools" role="group" aria-label="Tools">
   <button data-tool="cell" aria-pressed="false" aria-label="Build" title="Build (C): tap a cell to add a settle, tap a settle to see it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 8 8 3l5.5 5"/><path d="M4 7v6.5h8V7"/></svg></button>
-  <button data-tool="destroy" aria-pressed="false" aria-label="Destroy" title="Destroy (R): tap a settle to remove it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg></button>
+  <button data-tool="demolish" aria-pressed="false" aria-label="Demolish" title="Demolish (R): tap a settle to have it demolished; tap it again to call it off"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg></button>
   <button id="cityRebirthBtn" aria-label="Rebirth" title="Rebirth: remove every settle and make the land rich again (Undo brings it back)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="5.5"/></svg></button>
   <button id="centerBtn" aria-label="Center the view" title="Center the view: back to the starting view"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.500V5M8 11v3.500M1.500 8H5M11 8h3.500"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg></button>
   <button id="fullscreenBtn" aria-pressed="false" aria-label="Fullscreen" title="Fullscreen"><svg class="fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg></button>
@@ -886,6 +901,7 @@
     <div id="cvRisk" hidden><b id="cvRiskN"></b></div>
     <div id="cvSectors" hidden></div>
     <div id="cvChart" hidden></div>
+    <button id="cvLock" aria-label="Lock the Investment Chart" aria-pressed="" hidden></button>
   </div>
   <div class="cv-foot"><div id="cvActs" hidden><button class="cv-pill" id="cvAct" hidden></button><button class="cv-pill military" id="cvMil" hidden></button><button class="cv-pill reservoir" id="cvRes" hidden></button></div><span class="builder-only" id="cvCoord"></span></div>
 </section>
@@ -960,7 +976,7 @@ const PICK_PX = 22;       // how close (screen px) the pointer must be to grab a
 const SNAP = 0.5;         // Shift-drag snap step
 const UNDO_LIMIT = 60;
 // The edition: 'builder' is this tool (terrain editing, Publish). tools/build-city.mjs writes 'city' into the public
-// City Builder copy: play only (Cell and Destroy modes), no terrain editing, no Properties, no saves; the terrain comes
+// City Builder copy: play only (Cell and Demolish modes), no terrain editing, no Properties, no saves; the terrain comes
 // from the published terrain.glb next to it, and the player's game is kept in their browser.
 const EDITION = 'city';
 const CITY = EDITION === 'city';
@@ -1178,11 +1194,12 @@ brushRings.forEach((r) => (r.visible = false));
 // pick mesh, so a raycast's faceIndex is t. A cell is its two faces: t & ~1 and (t & ~1) + 1.
 const faceSel = new Set();
 let hoverFaces = []; // faces under the pointer: one face, or a cell's two
-let destroyTarget = null; // Destroy mode: 'i,j' of the settle under the pointer (drawn red)
-const faceTool = () => tool === 'face' || tool === 'cell' || tool === 'destroy';
-// Cell and Destroy are the build modes: they pick whole cells and share the build view (cards and pill hidden).
-const cellTool = (t = tool) => t === 'cell' || t === 'destroy';
-// Pause (the Play | Pause button left of the budget, or P): in Cell and Destroy modes every clock stops (the settles',
+let destroyTarget = null; // Demolish mode: 'i,j' of the settle under the pointer (drawn red)
+const razeTool = (t = tool) => t === 'demolish' || t === 'destroy'; // Demolish tags a settle (1.04); Destroy removes it at once
+const faceTool = () => tool === 'face' || cellTool();
+// Cell and Demolish are the build modes: they pick whole cells and share the build view (cards and pill hidden).
+const cellTool = (t = tool) => t === 'cell' || razeTool(t);
+// Pause (the Play | Pause button left of the budget, or P): in Cell and Demolish modes every clock stops (the settles',
 // the budget's refill, the richness re-roll, the critters) so a settle can be studied; building, destroying, selecting
 // and the Cell View still work, and effects already playing finish. Not saved: a reload plays.
 // ---------- the activity log (0.42) ----------
@@ -1205,7 +1222,7 @@ function logEvent(what, cell = null, detail = '') {
   try {
     const d = new Date(), q = logNumbers();
     const line = `${d.toTimeString().slice(0, 8)}.${Math.floor(d.getMilliseconds() / 100)} [${logPage}] ${what}${cell ? ` at ${cell[0]},${cell[1]}` : ''}${detail ? ` · ${detail}` : ''}`
-      + ` | people ${nf(q.people)}/${nf(CRITTER_POP)}, badlands ${q.bad}/${CRITTER_BADLANDS}, poor settles ${q.poor - q.bad}, corporations ${q.corp}/${CRITTER_TOWERS}, critters ${q.critters}, vault ${nf(vault)}`;
+      + ` | people ${nf(q.people)}/${nf(CRITTER_POP)}, badlands ${q.bad}/${CRITTER_BADLANDS}, poor settles ${q.poor - q.bad}, corporations ${q.corp}/${CRITTER_TOWERS}, critters ${q.critters}, vault ${nf(vault)}, broker ${nf(broker)}`;
     logLines.push(line); if (logLines.length > LOG_KEEP) logLines.shift();
     if (!location.protocol.startsWith('http')) return; // no server
     logUnsent.push(line); if (logUnsent.length > LOG_KEEP) logUnsent.shift();
@@ -1282,9 +1299,9 @@ function placeFaceOverlays() {
   // Destroy: the settle under the pointer turns red (its stone block, in rebuildSettles) with a red outline on its top;
   // the terrain overlay would be hidden under the block.
   const hk = hov.length ? [(hov[0] >> 1) % N, Math.floor((hov[0] >> 1) / N)] : null;
-  const crit = tool === 'destroy' && hk ? critterHit(...hk) : null; // a critter under the pointer turns red instead of its settle
+  const crit = razeTool() && hk ? critterHit(...hk) : null; // a critter under the pointer turns red instead of its settle
   if (crit !== critterTarget) { critterTarget = crit; rebuildCritters(); }
-  const target = tool === 'destroy' && hk && !crit ? `${hk[0]},${hk[1]}` : null;
+  const target = razeTool() && hk && !crit ? `${hk[0]},${hk[1]}` : null;
   if (target !== destroyTarget) { destroyTarget = target; rebuildSettles(); }
   hoverFaceMesh.material.color.set('#ffd27a');
   hoverOutline.material.color.set(target || crit ? '#e03131' : '#ef7d22');
@@ -1402,7 +1419,7 @@ let rollFill = () => RES_FULL - (Math.random() < 0.5 ? 1 : 0); // what it starts
 const isReservoir = (e) => !!e && e.type === 'settle' && !!e.res;
 const isUrban = (e) => !!e && !e.mil && !e.res; // the town: neither the military nor a Reservoir
 const isPosted = (e) => isReservoir(e) && settleStage(e) === 2 && !isPoor(...e.cell); // its soldier is there
-const cloneEntities = (list) => (list || []).map((e) => ({ type: e.type, cell: [e.cell[0], e.cell[1]], stage: e.stage || 0, age: e.age || 0, seed: e.seed || 0, ...(e.mil ? { mil: true } : {}), ...(e.res ? { res: true } : {}), ...(e.mil && e.stars ? { stars: e.stars } : {}), ...(e.declined ? { declined: true } : {}), ...(Number.isInteger(e.tower) ? { tower: e.tower } : {}), ...(Number.isInteger(e.extraPop) && e.extraPop ? { extraPop: e.extraPop } : {}), ...(Number.isInteger(e.clocks) && e.clocks ? { clocks: e.clocks } : {}), ...(Array.isArray(e.hist) && e.hist.length ? { hist: e.hist.map((x) => ({ ...x })) } : {}) }));
+const cloneEntities = (list) => (list || []).map((e) => ({ type: e.type, cell: [e.cell[0], e.cell[1]], stage: e.stage || 0, age: e.age || 0, seed: e.seed || 0, ...(e.mil ? { mil: true } : {}), ...(e.res ? { res: true } : {}), ...(e.raze ? { raze: e.raze } : {}), ...(e.mil && e.stars ? { stars: e.stars } : {}), ...(e.declined ? { declined: true } : {}), ...(Number.isInteger(e.tower) ? { tower: e.tower } : {}), ...(Number.isInteger(e.extraPop) && e.extraPop ? { extraPop: e.extraPop } : {}), ...(Number.isInteger(e.clocks) && e.clocks ? { clocks: e.clocks } : {}), ...(Array.isArray(e.hist) && e.hist.length ? { hist: e.hist.map((x) => ({ ...x })) } : {}) }));
 // A settle's history (Cell View, History): every change it suffers, oldest first in `hist` (shown newest on top), each
 // { c, t, ev, kind?, to?, n? } at the settle's own clock `c` (the clocks it has lived since it was placed: `clocks`,
 // which pauses with the clocks outside Cell mode) and the tick `t` (0-3) of that clock. Kept whole and saved with it.
@@ -1435,7 +1452,7 @@ const RICH_WHY = {
   investment: ['investment', 'Before v0.97: a Financial District\'s d4 rolled 2 or 3, +2 richness'],
   boom: ['boom', 'A Commercial Hub\'s d4 rolled 4: +1 richness, or +2 while it is poor, with a Farm, a Residential or a Financial District beside it that is not poor'],
   crowding: ['overcrowding', 'Before v0.97: a Financial District\'s d4 rolled 4, −2 richness'],
-  won: ['an investment that paid', 'What an investment wins first takes the district out of poverty; the rest goes to the vault'],
+  won: ['an investment that paid', 'What an investment wins first takes the district out of poverty; the rest goes to the Broker'],
   lost: ['a failed investment', 'What an investment loses comes from the vault, and from the district when the vault is empty'],
   ruins: ['ruins returned to the land', 'A critter strike gives +1 richness'],
   gift: ["a critter's sacrifice", 'A critter with nothing left to hunt explodes: +3 richness to the cell below'],
@@ -1460,6 +1477,7 @@ const RICH_WHY = {
   gave: ['given to the land beside it', 'A Reservoir gives 1 richness of its own to each land it helps'],
   rain: ['it filled by itself', 'A Reservoir\'s d4 rolled 4: it gains another d4 of richness, up to 8'],
   wildfire: ['a forest fire', 'A Reservoir burnt: a d4 says how many of the lands beside it burn too (1 two, 2 and 3 one, 4 none)'],
+  razed: ['demolished', 'The player had it demolished with nothing left in it: its land stays worn out'],
   wreck: ['a Reservoir was wrecked here', 'Vandals destroyed the Reservoir, and left its land worn out'],
   tornado: ['a tornado passed', 'The planet\'s d20 rolled 3 or 4: a tornado leaves 1 or 2 points of richness in the land it falls on (nothing until v1.00)'],
   missile: ['a missile struck here', 'A missile leaves only badlands around the place it hits'],
@@ -1525,7 +1543,8 @@ function naturalNext(e) {
 }
 const SETTLE_COLOR = new THREE.Color('#9d9b95');      // stone: bare base, city, tall buildings, skyscrapers
 const SETTLE_TOWN_COLOR = new THREE.Color('#6fa34c'); // green while it is a town (stage 1)
-const SETTLE_DESTROY_COLOR = new THREE.Color('#e03131'); // the settle under the pointer in Destroy mode
+const RAZE_WHITE = new THREE.Color('#f4f1e8');
+const SETTLE_DESTROY_COLOR = new THREE.Color('#e03131'); // the settle under the pointer in Demolish mode
 const SETTLE_POOR_COLOR = new THREE.Color('#9a7a56');    // a poor cell (richness 0 or below): brown, towards beige
 function vcMesh() {
   const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, side: THREE.DoubleSide }));
@@ -2446,6 +2465,15 @@ function rebuildSettleBlocks(now = performance.now()) {
       S.tri(P(u, top), P(w, H[w]), P(w, top), shade(-0.05));
     }
   }
+  for (const e of entities) if (e.raze && e.type === 'settle' && e.cell[0] < N && e.cell[1] < N) { // tagged: a red and white barrier around it
+    const [i, j] = e.cell, u = SIZE / N, y = settleTop(i, j) + quakeOffset(e, now), x0 = coord(i) + u / 2, z0 = coord(j) + u / 2, n = 6, w = 0.94 / n;
+    for (let q = 0; q < n; q++) for (const s of [-1, 1]) {
+      const at = (-0.47 + w * (q + 0.5)) * u, col = (q % 2 === 0) === (s > 0) ? SETTLE_DESTROY_COLOR : RAZE_WHITE;
+      S.box(x0 + at, z0 + s * 0.47 * u, w * u, 0.05 * u, y + 0.05 * u, 0.07 * u, col);
+      S.box(x0 + s * 0.47 * u, z0 + at, 0.05 * u, w * u, y + 0.05 * u, 0.07 * u, col);
+    }
+    for (const a of [-1, 1]) for (const b of [-1, 1]) S.box(x0 + a * 0.47 * u, z0 + b * 0.47 * u, 0.06 * u, 0.06 * u, y, 0.15 * u, SETTLE_DESTROY_COLOR);
+  }
   for (const { g, k } of ghostsNow(now)) { // a destroyed settle's block sinks into the ground under the cloud
     const [i, j] = g.cell;
     if (i >= N || j >= N) continue;
@@ -2537,7 +2565,7 @@ function growTick() {
     tickBudget(dt);                       // the budget refills in both build modes
   }
   updateBudgetUI();
-  if (tool === 'cell' && !paused && now - logMinute > 60000) { logMinute = now; logEvent('a minute of play', null, `Hubs gave the vault ${hubPaid}${springGave ? `, Reservoirs gave the land ${springGave}` : ''}${marketNet.n ? `, ${marketNet.n} investments ${marketNet.sum < 0 ? '−' : '+'}${Math.abs(marketNet.sum)}` : ''}`); hubPaid = springGave = 0; marketNet = { n: 0, sum: 0 }; }
+  if (tool === 'cell' && !paused && now - logMinute > 60000) { logMinute = now; logEvent('a minute of play', null, `Hubs gave the vault ${hubPaid}${springGave ? `, Reservoirs gave the land ${springGave}` : ''}${marketNet.n ? `, ${marketNet.n} investments ${marketNet.sum < 0 ? '−' : '+'}${Math.abs(marketNet.sum)} (won ${marketNet.won}, lost ${marketNet.lost}, ${marketNet.n * INVEST_FEE} to invest)` : ''}`); hubPaid = springGave = 0; marketNet = { n: 0, sum: 0, won: 0, lost: 0 }; }
   if (tool === 'cell' && !paused) { rolledNow = new Set(); growSettles(dt, now); marketTick(dt); planetTick(dt, now); checkCritterTriggers(now, dt); }
   if (wornKey() !== wornShown) { rebuildTowns(now); requestRender(); } // closer to being poor, or further: only the towns are drawn again // settles grow only in Cell mode
   refreshLand(); // badlands and land props follow the richness
@@ -2626,7 +2654,7 @@ function growSettles(dt, now = performance.now()) {
   const list = entities.filter((e) => e.type === 'settle'); // skyscrapers roll too: a 1 drops them
   const due = [], towns = [];
   const TICK = SETTLE_STAGE_SECONDS / SETTLE_TICKS;
-  const attacks = [];
+  const attacks = [], falling = new Set(); // falling: tagged for demolition, and their clock ends now (1.04)
   for (const e of list) if (isWatching(e) || isPosted(e)) { // Watch Towers first (0.87), and the soldier of a Protected, attacked or not: a critter they beat or anger strikes nobody on this tick
     for (let n = Math.floor(((e.age || 0) + dt + 1e-9) / TICK) - Math.floor(((e.age || 0) + 1e-9) / TICK); n > 0; n--) if (towerAttack(e, now)) changed = true;
   }
@@ -2636,11 +2664,11 @@ function growSettles(dt, now = performance.now()) {
     const ticks = Math.floor((e.age + 1e-9) / TICK) - Math.floor((before + 1e-9) / TICK);
     if (attackedBy(e)) { // under attack: each tick a critter strikes; no d20, no d4
       if (ticks > 0 && !critterHeld(attackedBy(e))) attacks.push([e, ticks]); // angry or burnt, it does not attack (0.30)
-      if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) { e.age -= SETTLE_STAGE_SECONDS; e.clocks = (e.clocks || 0) + 1; rolledNow.add(e); }
+      if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) { e.age -= SETTLE_STAGE_SECONDS; e.clocks = (e.clocks || 0) + 1; rolledNow.add(e); if (razeDue(e, 0)) falling.add(e); }
       continue;
     }
     if (isUrban(e) && ticks > 0 && [1, 2, 3].includes(settleStage(e))) towns.push([e, ticks, settleStage(e)]); // d4 rollers (Farms, Residentials, Hubs) as they were at the start of this tick
-    if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) due.push(e);
+    if (e.age >= SETTLE_STAGE_SECONDS - 1e-9) { due.push(e); if (razeDue(e, 1)) falling.add(e); }
   }
   // Every settle whose clock ran out rolls a d20 and is judged on the stages as they were before this tick, so the
   // order of the list does not matter. A settle that does not change waits for its next clock change.
@@ -2649,7 +2677,9 @@ function growSettles(dt, now = performance.now()) {
   const struck = [], cause = new Map(); // cause: the disaster of a settle that rolled a 1 (its history)
   const springs = []; // the Reservoirs whose clock ended, with their d20
   const next = due.map((e) => {
-    const st = settleStage(e), roll = rollD20();
+    const st = settleStage(e);
+    if (falling.has(e)) return st; // it falls instead of rolling its d20
+    const roll = rollD20();
     lastRolls.push({ cell: [e.cell[0], e.cell[1]], roll, from: st });
     if (e.res) { springs.push([e, roll]); return st; }
     if (st >= CORP_STAGE) return st; // a tower (corporate or Apex) never degrades: its 1s are ignored (it pollutes or blesses instead, below)
@@ -2706,7 +2736,7 @@ function growSettles(dt, now = performance.now()) {
     }
     if (st !== 1) { // a Commercial Hub: its own cell's richness
       let dr = D4_HUB[reach - 1];
-      if (dr > 0 && !besideRich(i, j, SUPPLIES_HUB)) dr = 0; // with nobody to trade with it earns nothing
+      if (dr > 0 && !hubTrades(i, j)) dr = 0; // without somebody to buy from and somebody to sell to it earns nothing
       if (reach === 2) { if (dr && !isPoor(i, j)) payVault([i, j], dr, now); dr = 0; } // its 2-3 goes to the vault, not to itself (0.80)
       if (reach === 3 && dr && !isPoor(i, j)) { payVault([i, j], 1, now); dr = 1; } // its 4: one for itself, one for the vault; a poor one keeps both, to get out of poverty (0.81)
       if (dr) { addRichness(i, j, dr, { why: reach === 1 ? 'neglect' : 'boom', roll }); if (dr > 0) showGain([i, j], now); else showLoss([i, j], now); }
@@ -2719,8 +2749,8 @@ function growSettles(dt, now = performance.now()) {
   for (const l of [lastRolls, lastD4]) if (l.length > ROLLS_KEPT) l.splice(0, l.length - ROLLS_KEPT / 2); // kept only for the tests
   const poorFlip = moves && poorKey() !== poor0;
   for (const e of due) rolledNow.add(e); // the Cell View shows these settles' Clock full on this tick
-  const towers = due.filter((e) => settleStage(e) === CORP_STAGE); // towers as they were before this tick pollute
-  const apexes = due.filter((e) => settleStage(e) === APEX_STAGE); // and Apex towers bless
+  const towers = due.filter((e) => settleStage(e) === CORP_STAGE && !falling.has(e)); // towers as they were before this tick pollute
+  const apexes = due.filter((e) => settleStage(e) === APEX_STAGE && !falling.has(e)); // and Apex towers bless
   due.forEach((e, k) => {
     if (next[k] === settleStage(e)) return;
     logSettle(e, next[k] > settleStage(e) ? 'up' : 'down', { ...(cause.has(e) ? { kind: cause.get(e) } : {}), to: next[k] });
@@ -2731,6 +2761,7 @@ function growSettles(dt, now = performance.now()) {
     changed = true;
   });
   for (const [e, roll] of springs) if (entities.includes(e) && reservoirClock(e, roll, now)) { changed = true; startGrowAnim(); }
+  for (const e of falling) if (entities.includes(e)) { demolish(e, now); changed = true; }
   flushRich(); // the richness crossings of this tick, after the age changes they came with
   for (const t of towers) if (entities.includes(t) && pollute(t, now)) changed = true;
   for (const t of apexes) if (entities.includes(t) && bless(t, now)) changed = true;
@@ -2872,11 +2903,12 @@ function reservoirHit(e, kind, now, ev) { // from outside: Yelloot's flames, or 
 // itself from a side land (never a settle) that is not poor, at random. Returns true when it died. `stays`: it is still a
 // Farm after this tick (one whose d20 just changed its age does not die).
 // Supply is a gate (0.50): it moves no richness, it lets a settle beside it work. A Residential works only beside a Farm
-// or a Commercial Hub; a Hub earns only beside a Farm, a Residential or a Financial District. A poor supplier supplies
+// or a Commercial Hub; a Hub buys from a Farm and sells to a Residential, so it earns only beside both (1.04). A poor one supplies
 // nothing. Read live at each roll, like poverty.
-const SUPPLIES_CITY = [1, 3], SUPPLIES_HUB = [1, 2, 4];
+const SUPPLIES_CITY = [1, 3], SUPPLIES_HUB = [1, 2];
 const sideCells = (i, j) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([di, dj]) => [i + di, j + dj]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N);
 const besideRich = (i, j, ages) => sideCells(i, j).some((q) => { const o = settleOn(...q); return isUrban(o) && ages.includes(settleStage(o)) && !isPoor(...q); });
+const hubTrades = (i, j) => SUPPLIES_HUB.every((age) => besideRich(i, j, [age]));
 function farmTick(e, roll, now, stays = true) {
   const [i, j] = e.cell;
   const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([di, dj]) => [i + di, j + dj]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N);
@@ -3045,6 +3077,18 @@ const selectedSettle = () => {
   const [i, j] = selSettle.split(',').map(Number);
   return entities.find((o) => o.type === 'settle' && o.cell[0] === i && o.cell[1] === j) || null;
 };
+// What the card shows (1.04): the selected cell, or the Financial District whose Investment Chart is locked. The lock is only about the
+// card: on the map, selecting, building and healing go on as always.
+let chartLock = null; // 'i,j' of that district, or null
+const cardKey = () => chartLock || selSettle;
+const cardCell = () => chartLock ? chartLock.split(',').map(Number) : selectedCell();
+const cardSettle = () => { const c = cardCell(); return c ? settleOn(...c) : null; };
+function toggleChartLock() {
+  const key = chartLock;
+  chartLock = key ? null : selSettle;
+  if (key) selectSettle(key); // the card stays where it was
+  updateCellView();
+}
 // The highlight sits on the settle's flat top (it follows terrain edits: called from rebuildSettles).
 function placeSelSettle() {
   const cell = tool === 'cell' && triVerts ? selectedCell() : null, e = cell ? selectedSettle() : null;
@@ -3199,12 +3243,13 @@ function showHist(list) { // the newest first; what the bare land lost has no ti
 }
 function updateCellView() {
   const box = $('cellView');
-  const cell = tool === 'cell' ? selectedCell() : null;
-  if (!cell && selSettle) { selSettle = null; placeSelSettle(); requestRender(); } // another mode, or the cell left the grid (density)
+  if (chartLock && !isDistrict(cardSettle())) chartLock = null; // the district is gone: there is no chart to keep
+  if (selSettle && (tool !== 'cell' || !selectedCell())) { selSettle = null; placeSelSettle(); requestRender(); } // another mode, or the cell left the grid (density)
+  const cell = tool === 'cell' ? cardCell() : null;
   box.hidden = $('cellSide').hidden = !cell;
   if (!cell) { cvShown = { key: '', frac: 0 }; cvHistKey = ''; return; }
   $('cvCoord').textContent = `${cell[0]}, ${cell[1]}`;
-  const e = selectedSettle();
+  const e = cardSettle();
   cvMilitary(e);
   cvNext(e);
   cvStars(e);
@@ -3220,7 +3265,7 @@ function updateCellView() {
     const fill = $('cvClockFill');
     fill.classList.remove('attack');
     fill.classList.add('snap'); fill.style.transform = 'scaleX(0)'; void fill.offsetWidth; fill.classList.remove('snap');
-    cvShown = { key: `land ${selSettle}`, frac: 0 };
+    cvShown = { key: `land ${cardKey()}`, frac: 0 };
     const story = r <= 0 ? landStory(...cell) : [], hk = `${cvShown.key}|${JSON.stringify(story)}`;
     if (cvHistKey !== hk) { cvHistKey = hk; showHist(story); }
     $('cvClock').setAttribute('aria-valuenow', '0');
@@ -3254,7 +3299,7 @@ function updateCellView() {
 // sector with no settle is closed. Its worth is read as each tick starts and holds for that tick.
 // Each district may invest once a tick (1.00): a tap places the investment on that tick, with its worth frozen, and takes INVEST_FEE from
 // the vault. When the clock ends they are played, oldest first and each district its own, with the risk of that moment: a d4 that reaches
-// 5 - (worth - risk) wins the worth (betMark); under it loses as much, from the vault first and then from the district, into debt.
+// 5 - (worth - risk) wins the worth (betMark), which goes to the Broker (1.03); under it loses as much, from the vault first and then from the district, into debt.
 // What a poor district wins takes it out of poverty first. Undo does not take an investment back. A district that is lost takes its own with it.
 // The risk: a point from CRITTER_BADLANDS badlands and another each time they double; the same with CRITTER_POP people.
 const INVEST_FEE = 1;
@@ -3266,7 +3311,7 @@ const SECTORS = [ // [key, name, its settles, icon], in the order of the board
 ];
 let rollMarket = () => 1 + Math.floor(Math.random() * 4);
 const newMarket = () => ({ clock: 0, t: 0, points: [], dir: {}, bets: [], show: null }); // bets: those of this clock, { cell, key, tick, worth }; show: the clock that ended, while its bets are played, { t, points, bets }; t: seconds of its clock; points: the worths, one a tick; dir: 1 up, -1 down, each sector's last move
-let market = newMarket(), marketNet = { n: 0, sum: 0 }; // since the last minute of the log
+let market = newMarket(), marketNet = { n: 0, sum: 0, won: 0, lost: 0 }; // since the last minute of the log
 const isDistrict = (e) => !!e && e.type === 'settle' && !e.mil && settleStage(e) === SETTLE_MAX_STAGE;
 function sectorWorths() {
   const n = SECTORS.map(([, , is]) => entities.filter((e) => e.type === 'settle' && is(e)).length);
@@ -3344,27 +3389,27 @@ function investIn(e, key, tick = Math.max(0, market.points.length - 1)) { // tic
   save(); requestRender();
   return bet;
 }
-const betFrame = (b) => tool === 'cell' && selSettle === `${b.cell}` && !$('cellView').hidden ? $('cvDots').querySelector(`[data-bet="${b.tick}"]`) : null; // on the open card, or null
+const betFrame = (b) => tool === 'cell' && cardKey() === `${b.cell}` && !$('cellView').hidden ? $('cvDots').querySelector(`[data-bet="${b.tick}"]`) : null; // on the open card, or null
 const blinkRed = (el) => el.animate([{ boxShadow: '0 0 0 0 rgba(224, 49, 49, 0)' }, { boxShadow: '0 0 0 4px rgba(224, 49, 49, 0.9)' }, { boxShadow: '0 0 0 0 rgba(224, 49, 49, 0)' }], { duration: 320, iterations: 2 });
 function payBet(b) {
-  const cell = b.cell, e = settleOn(...cell), worth = b.worth, won = b.won = b.roll >= b.mark, rich = richAt(...cell), had = vault;
+  const cell = b.cell, e = settleOn(...cell), worth = b.worth, won = b.won = b.roll >= b.mark, rich = richAt(...cell), had = vault, got = broker;
   b.done = true;
   let own = 0; // what the district gets or pays itself: its debts first
-  if (won) { own = rich <= 0 ? Math.min(worth, 1 - rich) : 0; vault += worth - own; }
+  if (won) { own = rich <= 0 ? Math.min(worth, 1 - rich) : 0; broker += worth - own; }
   else { const paid = Math.min(vault, worth); vault -= paid; own = paid - worth; }
   forGood(vault - had, cell, own);
   if (own) { addRichness(...cell, own, { why: won ? 'won' : 'lost' }); flushRich(); }
   const net = (won ? worth : -worth) - INVEST_FEE, x = (e.hist || []).at(-1);
-  marketNet.n++; marketNet.sum += net;
+  marketNet.n++; marketNet.sum += net; marketNet[won ? 'won' : 'lost'] += worth;
   if (x && x.ev === 'market' && x.c === (e.clocks || 0)) e.hist[e.hist.length - 1] = { ...x, n: x.n + net }; // one line a clock
   else (e.hist || (e.hist = [])).push({ ...clockNow(e), ev: 'market', n: net });
   logEvent('investment', cell, `${SECTORS.find((q) => q[0] === b.key)[1]} ${worth}, risk ${b.risk}, d4: ${b.roll}, needed ${b.mark > 4 ? 'more than 4' : b.mark} → ${won ? 'won' : 'lost'} ${worth}, richness ${rich} → ${richAt(...cell)}`);
   if ((rich <= 0) !== isPoor(...cell)) rebuildSettles(); // brown, or no longer
   updatePopulationUI(); updateCellView(); save(false); requestRender();
   if (document.hidden) return;
-  const frame = betFrame(b), d = vault - had;
+  const frame = betFrame(b), d = vault - had, gain = broker - got;
   if (won) {
-    if (d > 0) flyToVault(d, frame ? frame.getBoundingClientRect() : spotOf(cell));
+    if (gain > 0) flyToVault(gain, frame ? frame.getBoundingClientRect() : spotOf(cell), 'broker');
     if (own) showGain(cell);
   } else if (!frame) showLoss(cell);
   else {
@@ -3378,7 +3423,7 @@ const spotOf = (cell) => { const [left, top] = cellOnScreen(cell, 0.6 * SIZE / N
 const betState = (b) => ({ cell: [...b.cell], key: b.key, tick: b.tick, worth: b.worth });
 const marketState = () => ({ clock: market.clock, t: +market.t.toFixed(3), points: market.points.map((p) => ({ ...p })), dir: { ...market.dir }, bets: market.bets.map(betState), ...(market.show?.bets.some((b) => !b.done) ? { due: { points: market.show.points.map((p) => ({ ...p })), bets: market.show.bets.filter((b) => !b.done).map(betState) } } : {}) });
 function loadMarket(m) {
-  market = newMarket();
+  market = newMarket(); chartLock = null;
   if (!m || !Number.isInteger(m.clock) || m.clock < 0 || !(m.t >= 0 && m.t < SETTLE_STAGE_SECONDS) || !Array.isArray(m.points)) return;
   const TICK = SETTLE_STAGE_SECONDS / SETTLE_TICKS, ok = (p) => p && SECTORS.every(([key]) => Number.isInteger(p[key]) && p[key] >= 0 && p[key] <= SECTORS.length);
   if (!m.points.every(ok) || m.points.length !== Math.floor((m.t + 1e-9) / TICK) + 1) return;
@@ -3397,6 +3442,7 @@ function loadMarket(m) {
 // fall; a dashed line: the sector was closed. A red icon: no roll can win. An investment locks its slot, and the slot is its d4: a quarter for each
 // point, and two arrows where the bar must get.
 const BET_LOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.4" fill="currentColor"/><path d="M5.2 7V4.800a2.800 2.800 0 0 1 5.600 0V7"/></svg>';
+const OPEN_LOCK = BET_LOCK.replace(' fill="currentColor"/>', '/>').replace('M5.2 7V4.800a2.800 2.800 0 0 1 5.600 0V7', 'M5.2 7V4.200a2.800 2.800 0 0 1 5.400-1');
 let boardCell = ''; // the cell and the clock on the board
 const BOARD_ROW = 44, BOARD_STEP = 9, BOARD_LOW = 36; // px: a row, between two worths, a worth of 1 under its row's top
 const SLOT_TILT = 0.3; // the part of a slot, at its end, that tilts
@@ -3412,7 +3458,7 @@ function buildBoard() {
     slotDown = b && runs(b) ? { clock: market.clock, tick: +b.dataset.tick, key: b.dataset.sector } : null;
   });
   $('cvSlots').addEventListener('click', (ev) => { // the slot counts if its tick was running when the finger went down
-    const b = ev.target.closest('button'), e = selectedSettle(), d = slotDown;
+    const b = ev.target.closest('button'), e = cardSettle(), d = slotDown;
     slotDown = null;
     if (!b || !e) return;
     const tick = +b.dataset.tick, key = b.dataset.sector, held = d && d.clock === market.clock && d.tick === tick && d.key === key;
@@ -3423,7 +3469,12 @@ let boardKey = '';
 function cvBoard(e) {
   const on = isDistrict(e);
   $('cellView').classList.toggle('market', on);
-  $('cvRisk').hidden = $('cvSectors').hidden = $('cvChart').hidden = !on;
+  $('cvRisk').hidden = $('cvSectors').hidden = $('cvChart').hidden = $('cvLock').hidden = !on;
+  if ($('cvLock').getAttribute('aria-pressed') !== String(!!chartLock)) {
+    const b = $('cvLock');
+    b.setAttribute('aria-pressed', String(!!chartLock));
+    b.innerHTML = chartLock ? BET_LOCK : OPEN_LOCK;
+  }
   if (!on) { boardKey = boardCell = ''; return; }
   if (!market.points.length) marketPoint();
   const play = showing(e.cell), points = play ? market.show.points : market.points, bets = play ? showOf(e.cell) : market.bets.filter((b) => `${b.cell}` === `${e.cell}`);
@@ -3473,21 +3524,22 @@ function cvBoard(e) {
   boardCell = `${here},${last}`;
   $('cvRiskN').textContent = `Risk ${risk}`;
 }
-// ---------- Budget (Cell and Destroy modes) ----------
+// ---------- Budget (Cell and Demolish modes) ----------
 // An active-time bar of BUDGET_MAX faces at the top centre. It refills one face per clock tick (the settle clock's
 // speed: SETTLE_STAGE_SECONDS / SETTLE_TICKS) while in a build mode. Building a settle or destroying one spends a face.
 // What the current number of full faces allows is set by its band of the 10 ladder  1 | 2-4 | 5-7 | 8-9 | 10:
 const BUDGET_MAX = 10;
 const BUDGET_BANDS = [
-  { from: 0, to: 1, can: [], tip: 'Budget 1: you cannot build or destroy.' },
-  { from: 2, to: 4, can: ['destroy'], tip: 'Budget 2–4: you can destroy, but you cannot build.' },
-  { from: 5, to: 7, can: ['build'], tip: 'Budget 5–7: you can build, but you cannot destroy.' },
-  { from: 8, to: 9, can: ['build', 'destroy'], tip: 'Budget 8–9: you can build and destroy.' },
-  { from: 10, to: 10, can: ['build', 'destroy', 'actor'], tip: 'Budget 10: you can build and destroy. Adding Actors will come later.' },
+  { from: 0, to: 1, can: [], tip: 'Budget 1: you cannot build or demolish.' },
+  { from: 2, to: 4, can: ['destroy'], tip: 'Budget 2–4: you can demolish, but you cannot build.' },
+  { from: 5, to: 7, can: ['build'], tip: 'Budget 5–7: you can build, but you cannot demolish.' },
+  { from: 8, to: 9, can: ['build', 'destroy'], tip: 'Budget 8–9: you can build and demolish.' },
+  { from: 10, to: 10, can: ['build', 'destroy', 'actor'], tip: 'Budget 10: you can build and demolish. Adding Actors will come later.' },
 ];
 let budget = 0;          // faces, fractional while one fills
 let pollution = 0;       // settles hit by corporate smog so far (0.33): saved, back to 0 with Rebirth; Undo does not rewind it (but for Rebirth and Load)
 let vault = 0;           // richness points collected by the player (0.27): saved, undone, emptied by Rebirth
+let broker = 0;          // what the investments won and still waits for a tap to go to the vault (1.03): saved, emptied by Rebirth; nobody robs it
 let budgetLocked = false; // tests: the budget neither refills nor is spent
 const budgetFaces = () => Math.floor(budget + 1e-9);
 const budgetBand = (f = budgetFaces()) => BUDGET_BANDS.findIndex((b) => f >= b.from && f <= b.to);
@@ -3505,7 +3557,7 @@ function buildBudgetUI() {
     return `<div class="bd-band" data-band="${n + 1}"><div class="bd-icons" title="${b.tip}">${icons}</div><div class="bd-segs">${segs}</div></div>`;
   }).join('');
 }
-// ---------- Population (Cell and Destroy modes) ----------
+// ---------- Population (Cell and Demolish modes) ----------
 // Each settle houses the people of its age; every age adds to the one before (Town 5,000, City +20,000, Tall buildings
 // +10,000, Skyscrapers +500,000, Corporate tower +1,000,000). The total over every settle shows beside the budget.
 const POP_ADD = [0, 1500, 7000, 15000, 50000, 0, 0]; // added on reaching each age (index = stage); a corporate tower and an Apex add no one
@@ -3549,9 +3601,9 @@ function updateUrbanUI() {
 // Collected richness flies to the vault (0.35; cubes since 0.47, they were numbers): a stream of richness cubes, one a
 // point up to CHAIN_MAX, and the vault's total climbs as each lands. Only for show: `vault` already holds the points.
 const CHAIN_MAX = 12, CHAIN_SECONDS = 0.45, CHAIN_GAP = 0.035;
-let chain = []; // { el, add } on their way
-function flyToVault(points, from) {
-  const to = $('vault').querySelector('.rich-icon').getBoundingClientRect();
+let chain = []; // { el, add, box } on their way
+function flyToVault(points, from, box = 'vault') { // box: or 'broker'
+  const to = $(box).querySelector('.rich-icon, svg').getBoundingClientRect();
   if (!(points > 0) || !to.width) return;
   const n = Math.min(CHAIN_MAX, points), x0 = from.left + from.width / 2, y0 = from.top + from.height / 2, x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
   const mx = (x0 + x1) / 2, my = Math.min(y0, y1) + Math.abs(y1 - y0) * 0.12; // the bend: up first, then across
@@ -3559,7 +3611,7 @@ function flyToVault(points, from) {
     return { transform: `translate(${(a * x0 + b * mx + c * x1).toFixed(1)}px, ${(a * y0 + b * my + c * y1).toFixed(1)}px) scale(${(1.1 - 0.4 * k).toFixed(2)})`, opacity: q === 0 ? 0 : q === 12 ? 0.6 : 1 }; });
   let before = 0;
   for (let q = 1; q <= n; q++) {
-    const sum = Math.round((points * q) / n), el = document.createElement('b'), link = { el, add: sum - before };
+    const sum = Math.round((points * q) / n), el = document.createElement('b'), link = { el, add: sum - before, box };
     before = sum;
     $('richChain').appendChild(el);
     chain.push(link);
@@ -3568,7 +3620,7 @@ function flyToVault(points, from) {
       if (!chain.includes(link)) return; // cut short
       chain = chain.filter((o) => o !== link);
       updatePopulationUI();
-      $('vault').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 160 });
+      $(box).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 160 });
     };
   }
   updatePopulationUI();
@@ -3596,7 +3648,7 @@ function flyFromVault(points, cell, up = 5, cls = 'out', to = null) { // up: how
     return { transform: `translate(${(a * x0 + b * mx + c * x1).toFixed(1)}px, ${(a * y0 + b * my + c * y1).toFixed(1)}px) scale(${(0.7 + 0.5 * k).toFixed(2)})`, opacity: q === 0 || q === 12 ? 0 : 1 }; });
   let before = 0;
   for (let q = 1; q <= n; q++) {
-    const sum = Math.round((points * q) / n), el = document.createElement('b'), link = { el, add: before - sum }; // still counted until it leaves
+    const sum = Math.round((points * q) / n), el = document.createElement('b'), link = { el, add: before - sum, box: 'vault' }; // still counted until it leaves
     before = sum;
     el.className = cls;
     $('richChain').appendChild(el);
@@ -3632,6 +3684,17 @@ function forGood(dv, cell = null, dr = 0) {
   }
   syncUndoButtons();
 }
+// The Broker's pill (1.03): all it holds goes to the vault. Like the investments, Undo does not take it back.
+function emptyBroker() {
+  const n = broker;
+  if (!(n > 0)) return 0;
+  forGood(n);
+  broker = 0; vault += n;
+  if (!document.hidden) flyToVault(n, $('broker').getBoundingClientRect());
+  cellMsg(`The Broker sent ${nf(n)} richness points to the vault`, '', null);
+  updatePopulationUI(); updateCellView(); save(); requestRender();
+  return n;
+}
 // Part of the vault is lost (Yelloot, 0.93): Undo cannot bring it back either.
 function robVault(n) {
   const lost = Math.min(vault, n);
@@ -3663,7 +3726,12 @@ function updatePopulationUI() {
   $('vault').hidden = $('urbanLevel').hidden = $('counts').hidden = box.hidden;
   if (!box.hidden) { const l = urbanLevel(); $('urbanLevelValue').textContent = l; $('urbanLevel').classList.toggle('none', !l); }
   if (box.hidden && chain.length) cutChain();
-  if (!box.hidden) $('vaultValue').textContent = Math.max(0, vault - chain.reduce((a, o) => a + o.add, 0)).toLocaleString('en-US'); // what is still flying has not landed
+  $('broker').hidden = box.hidden;
+  if (!box.hidden) {
+    const landed = (id, n) => Math.max(0, n - chain.reduce((a, o) => a + (o.box === id ? o.add : 0), 0)).toLocaleString('en-US'); // what is still flying has not landed
+    $('vaultValue').textContent = landed('vault', vault); $('brokerValue').textContent = landed('broker', broker);
+    $('broker').classList.toggle('none', !broker); $('broker').setAttribute('aria-label', `Broker: ${nf(broker)}. Send it to the vault`);
+  }
   $('pollution').hidden = box.hidden;
   if (!box.hidden) { $('pollutionValue').textContent = pollution.toLocaleString('en-US'); $('pollution').classList.toggle('none', !pollution); }
 }
@@ -3696,7 +3764,7 @@ function tickBudget(dt) {
 function spendBudget(what) {
   if (!budgetAllows(what)) {
     const can = BUDGET_BANDS[budgetBand()].can;
-    cellMsg(`Budget ${budgetFaces()}: ${what === 'actor' ? 'removing a critter needs a full bar (10)' : !can.length ? "you can't build or destroy yet" : what === 'build' ? "you can't build now, only destroy" : "you can't destroy now, only build"}`, 'err');
+    cellMsg(`Budget ${budgetFaces()}: ${what === 'actor' ? 'removing a critter needs a full bar (10)' : !can.length ? "you can't build or demolish yet" : what === 'build' ? "you can't build now, only demolish" : "you can't demolish now, only build"}`, 'err');
     return false;
   }
   if (!budgetLocked) budget = Math.max(0, budget - 1);
@@ -4573,7 +4641,7 @@ function raiseDust(e, now = performance.now(), wait = 0, by = '') {
 // Land that turns into a badland gives a smaller, brown puff (0.39); none where a settle's cloud already rises.
 const SOIL_SECONDS = 1.2, SOIL = ['#9a7a58', '#b39472', '#7b5d40'].map(C);
 function raiseSoil(cells, now = performance.now()) {
-  const by = { demand: 'a Residential', fed: 'a poor Farm beside it', collect: 'the player', grave: 'a Farm that died poor there', wildfire: 'a forest fire', wreck: 'a Reservoir that vandals destroyed', missile: 'a missile', tornado: 'a tornado' };
+  const by = { demand: 'a Residential', fed: 'a poor Farm beside it', collect: 'the player', grave: 'a Farm that died poor there', razed: 'a demolition', wildfire: 'a forest fire', wreck: 'a Reservoir that vandals destroyed', missile: 'a missile', tornado: 'a tornado' };
   for (const q of cells) logEvent('land turned badland', q, `because: ${by[landStory(...q).slice(-1)[0]?.why] || 'unknown'}`);
   for (const [i, j] of cells) if (!critterFx.some((f) => f.kind === 'dust' && f.cell[0] === i && f.cell[1] === j)) critterFx.push({ kind: 'soil', cell: [i, j], t0: now });
   startCritterLoop();
@@ -5591,16 +5659,33 @@ function corporateCollapse(cell) {
   for (const [a, b] of hit) { if (hasEntity(a, b) && !isPoor(a, b)) showLoss([a, b]); addRichness(a, b, -richAt(a, b), { why: 'collapse' }); }
   return hit.length;
 }
-// Destroy mode: a click on a settle removes it.
+// ---------- demolition (1.04) ----------
+// Demolish mode: a click on a settle tags it for demolition, a second one takes the tag away (its own undo, so Undo does not
+// know of it; the budget is not given back). The offices need a whole clock: it falls at the end of its next clock, instead of
+// rolling its d20, and until then it lives like any other. Its land stays as it was: an emptied one leaves a badland.
+// `raze`: the clocks it will have lived when it falls.
+const RAZE_CLOCKS = 2; // the end of this clock is 1, of the next one 2
+const razeDue = (e, more) => !!e.raze && (e.clocks || 0) + more >= e.raze;
+function tagSettleAt(i, j) {
+  const e = settleOn(i, j);
+  if (!e || (!e.raze && !spendBudget('destroy'))) return false;
+  if (e.raze) delete e.raze; else e.raze = (e.clocks || 0) + RAZE_CLOCKS;
+  logEvent(e.raze ? 'demolition tagged' : 'demolition called off', e.cell, ageLabel(settleStage(e), e.mil, e.res));
+  rebuildSettles();
+  save();
+  requestRender();
+  cellMsg(e.raze ? 'Demolition approved. The paperwork takes until the end of its next clock' : 'Demolition called off');
+  return true;
+}
+// Destroy mode, the builder's only: the settle goes at once and its land is rolled again; Undo brings it back.
 function removeSettleAt(i, j) {
-  if (!hasEntity(i, j)) return false;
-  if (!spendBudget('destroy')) return false;
+  if (CITY || !hasEntity(i, j) || !spendBudget('destroy')) return false;
   const gone = settleOn(i, j), corp = isCorporation(gone), snap = snapshot();
   if (corp) snap.exact = ringOf([i, j]).map((q) => q.join()); // Undo gives its neighbours back whole, their History too
   pushUndo(snap);
   raiseDust(gone, performance.now(), 0, 'the player');
-  entities = entities.filter((e) => !(e.cell[0] === i && e.cell[1] === j));
-  rerollCell(i, j); // the settle's richness dies with it: the freed land is rolled again
+  entities = entities.filter((e) => e !== gone);
+  rerollCell(i, j);
   const fell = corp ? corporateCollapse([i, j]) : 0;
   flushRich();
   rebuildSettles();
@@ -5608,6 +5693,14 @@ function removeSettleAt(i, j) {
   requestRender();
   if (fell) cellMsg('The corporation collapsed: everything around it is poor', 'err'); else cellMsg('Removed a settle');
   return true;
+}
+function demolish(e, now) { // the caller flushes and redraws
+  const corp = isCorporation(e), key = cellKey(e);
+  raiseDust(e, now, 0, 'a demolition');
+  if (isPoor(...e.cell)) buryIn(e, 'razed'); else landHist.delete(key);
+  entities = entities.filter((o) => o !== e);
+  growing.delete(key); catastrophes.delete(key);
+  if (corp && corporateCollapse(e.cell)) cellMsg('The corporation collapsed: everything around it is poor', 'err');
 }
 // ---------- Investments (0.27) ----------
 // Tapping the Cell View's pills: collect a cell's richness into the vault, buy a settle's next age, heal a badland or a
@@ -5729,10 +5822,10 @@ function giveRichness(e) {
 }
 // Destroy mode, Rebirth: the terrain stays; every settle goes and every cell's richness is rolled again. One undoable edit.
 function rebirth() {
-  pushUndo({ ...snapshot(), pollution });
+  pushUndo({ ...snapshot(), pollution, broker });
   entities = entities.filter((e) => e.type !== 'settle');
   rollAllRichness(); // also ends the re-roll timers
-  cutChain(); vault = 0; pollution = 0; market = newMarket();
+  cutChain(); vault = 0; broker = 0; pollution = 0; market = newMarket(); chartLock = null;
   updatePopulationUI();
   growing.clear(); catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0;
   critters = []; critterFx = []; flows = []; clearUnits(); critterFlags = null; critterTarget = null; rebuildCritters();
@@ -5752,7 +5845,7 @@ function cellUnderWater(i, j) {
 // Cell mode, Entity: Settle → a click on a cell branches: under water → a water settle, on land → a settle.
 // Settles already standing under water (old saves, a raised water level) are left alone: the rule applies only when building.
 function addSettleAt(i, j) {
-  if (hasEntity(i, j)) { cellMsg('This cell already has a settle. Use Destroy mode (R) to remove it', 'err'); return false; }
+  if (hasEntity(i, j)) { cellMsg('This cell already has a settle. Use Demolish (R) to remove it', 'err'); return false; }
   if (isPoor(i, j)) { blinkCells([[i, j]]); cellMsg("Badland: nothing can be built here", 'err'); return false; } // the land must be at least 1 rich (0.24)
   if (cellUnderWater(i, j)) return addWaterSettleAt(i, j);
   if (cellSlope(i, j) > SETTLE_MAX_SLOPE) { blinkCells([[i, j]]); cellMsg("Can't build here: too steep", 'err'); return false; }
@@ -6408,10 +6501,10 @@ function startFaceDrag(e) {
     return;
   }
   const had = p.list.every((t) => faceSel.has(t));
-  if (tool === 'destroy') { // Destroy mode: a click on a settle removes it; anything else does nothing
+  if (razeTool()) { // a click on a settle tags it for demolition or takes the tag away (Demolish), or removes it (Destroy); anything else does nothing
     const c = p.list[0] >> 1;
     if (critterHit(c % N, Math.floor(c / N))) killCritterAt(c % N, Math.floor(c / N)); // a critter first (one above ground)
-    else if (hasEntity(c % N, Math.floor(c / N))) removeSettleAt(c % N, Math.floor(c / N));
+    else if (hasEntity(c % N, Math.floor(c / N))) (tool === 'demolish' ? tagSettleAt : removeSettleAt)(c % N, Math.floor(c / N));
     hoverFaces = [];
     placeFaceOverlays();
     updateHover(e); // the removed settle stops glowing
@@ -6631,10 +6724,10 @@ function updateHover(e) {
   } else if (faceTool()) {
     let list = pickFaces(e)?.list || [];
     const settled = list.length && cellTool() && hasEntity((list[0] >> 1) % N, Math.floor((list[0] >> 1) / N));
-    const crit = list.length && tool === 'destroy' ? critterHit((list[0] >> 1) % N, Math.floor((list[0] >> 1) / N)) : null;
-    if (tool === 'destroy' && !settled && !crit) list = []; // Destroy highlights settles and critters only
+    const crit = list.length && razeTool() ? critterHit((list[0] >> 1) % N, Math.floor((list[0] >> 1) / N)) : null;
+    if (razeTool() && !settled && !crit) list = []; // they highlight settles and critters only
     canvas.style.cursor = !list.length ? 'default' // always, even when the hovered faces did not change (mode switch, click)
-      : tool === 'destroy' ? (budgetAllows(crit ? 'actor' : 'destroy') ? 'pointer' : 'not-allowed')
+      : razeTool() ? ((!crit && tool === 'demolish' && settleOn((list[0] >> 1) % N, Math.floor((list[0] >> 1) / N))?.raze) || budgetAllows(crit ? 'actor' : 'destroy') ? 'pointer' : 'not-allowed')
       : tool === 'cell' ? cellCursor((list[0] >> 1) % N, Math.floor((list[0] >> 1) / N), settled)
       : 'ns-resize';
     if (list.join() === hoverFaces.join()) return;
@@ -6950,7 +7043,7 @@ canvas.addEventListener('pointercancel', endNav);
 canvas.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }); // no autoscroll
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-// ---------- touch (phones and tablets, in Cell and Destroy modes) ----------
+// ---------- touch (phones and tablets, in Cell and Demolish modes) ----------
 // One finger: a quick tap acts as a click (place a settle, open a settle's Cell View, destroy); held still (TOUCH_HOLD_MS)
 // or dragged, it orbits the camera instead, around the same pivot as a middle-drag. Two fingers: pinch to zoom, move
 // them together to pan. These listeners run first (capture) and keep touches away from the mouse handlers; outside the
@@ -7057,13 +7150,14 @@ const $ = (id) => document.getElementById(id);
 
 function setTool(t) {
   if (drag || paint) return;
-  if (CITY && !cellTool(t)) return; // the City Builder plays only: Cell and Destroy
-  // Entering a build mode starts from nothing selected: no faces, no vertices. Destroy never shows a selection.
-  if ((cellTool(t) && !cellTool(tool)) || t === 'destroy') { faceSel.clear(); selection.clear(); pivotVertex = -1; updateGroupsUI(); }
+  if (CITY && (!cellTool(t) || t === 'destroy')) return; // the City Builder plays only: Cell and Demolish
+  // Entering a build mode starts from nothing selected: no faces, no vertices. Demolish never shows a selection.
+  if ((cellTool(t) && !cellTool(tool)) || razeTool(t)) { faceSel.clear(); selection.clear(); pivotVertex = -1; updateGroupsUI(); }
   if (t !== tool) logEvent(`mode ${t}`);
   tool = t;
   startSites();
   selectSettle(null); // a mode change closes the Cell View
+  if (chartLock) updateCellView(); // a locked chart hides with its mode, and comes back with it
   updateBudgetUI();
   if (critters.length || critterFx.length || units.length || missiles.length || hero) startCritterLoop(); else placeBubbles(performance.now());
   // The build modes (Cell, Destroy) hide the Mesh / Water / Terrain cards and the status pill, and disable Properties.
@@ -7078,12 +7172,12 @@ function setTool(t) {
   propsTitle.disabled = cellTool(t);
   if (!cellTool(t)) { clearTimeout(cellMsgTimer); $('cellMsg').hidden = true; cellMsgCell = null; } // build-mode messages end with the mode
   $('addCard').hidden = t !== 'cell';
-  $('destroyCard').hidden = t !== 'destroy';
+  $('destroyCard').hidden = !razeTool(t);
   if (t !== 'cell') closeEntityList();
   updateAddUI();
-  propsTitle.title = cellTool(t) ? `Not available in ${t === 'cell' ? 'Cell' : 'Destroy'} mode` : "The project's properties: define them once, assign them to groups";
+  propsTitle.title = cellTool(t) ? `Not available in ${{ cell: 'Cell', demolish: 'Demolish' }[t] || 'Destroy'} mode` : "The project's properties: define them once, assign them to groups";
   for (const b of document.querySelectorAll('#toolSeg [data-tool], #cityTools [data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
-  $('modeValue').textContent = { brush: 'Brush', face: 'Face', cell: 'Cell', destroy: 'Destroy' }[t] || 'Vertex';
+  $('modeValue').textContent = { brush: 'Brush', face: 'Face', cell: 'Cell', demolish: 'Demolish', destroy: 'Destroy' }[t] || 'Vertex';
   $('brushSection').hidden = t !== 'brush';
   $('groupsCard').hidden = t !== 'vertex';
   hoverFaces = [];
@@ -7155,7 +7249,7 @@ function loadBrush() {
       if (Number.isFinite(s[k])) brush[k] = THREE.MathUtils.clamp(s[k], ...BRUSH_LIMITS[k]);
     }
     if (s.mode === 'hard' || s.mode === 'gaussian') brush.mode = s.mode;
-    if ((CITY ? ['cell', 'destroy'] : ['vertex', 'face', 'cell', 'brush']).includes(s.tool)) tool = s.tool; // the City Builder plays only
+    if ((CITY ? ['cell', 'demolish'] : ['vertex', 'face', 'cell', 'brush']).includes(s.tool)) tool = s.tool; // the City Builder plays only
   } catch { /* ignore a bad save */ }
 }
 
@@ -7181,6 +7275,7 @@ function snapshotLike(s) {
   if (s.water) c.water = { ...water };
   if (s.strata) c.strata = { ...strata };
   if (Number.isInteger(s.pollution)) c.pollution = pollution;
+  if (Number.isInteger(s.broker)) c.broker = broker;
   return c;
 }
 function applySnapshot(s) {
@@ -7193,11 +7288,12 @@ function applySnapshot(s) {
   if (s.properties) properties = cloneProps(s.properties);
   if (s.entities) { // Undo / Redo do not rewind growth: settles that still exist keep their current age
     const now = new Map(entities.map((e) => [cellKey(e), e]));
-    entities = cloneEntities(s.entities).map((e) => { const c = now.get(cellKey(e)); return c && ![].concat(s.exact || []).includes(cellKey(e)) ? { ...e, stage: c.stage, age: c.age, seed: c.seed, mil: c.mil, res: c.res, stars: c.stars, declined: c.declined, ...(c.tower !== undefined ? { tower: c.tower } : {}), extraPop: c.extraPop, clocks: c.clocks, hist: c.hist } : e; }); // `exact`: an investment's settle comes back whole
+    entities = cloneEntities(s.entities).map((e) => { const c = now.get(cellKey(e)); return c && ![].concat(s.exact || []).includes(cellKey(e)) ? { ...e, stage: c.stage, age: c.age, seed: c.seed, mil: c.mil, res: c.res, raze: c.raze, stars: c.stars, declined: c.declined, ...(c.tower !== undefined ? { tower: c.tower } : {}), extraPop: c.extraPop, clocks: c.clocks, hist: c.hist } : e; }); // `exact`: an investment's settle comes back whole
   }
   if (s.exact) units = units.filter((u) => ![].concat(s.exact).includes(`${u.home[0]},${u.home[1]}`) || facilityOn(u.home, u.kind)); // a facility undone takes its unit with it (0.99)
   if (s.richness) { richness = s.richness.slice(); richRecover = new Map(s.richRecover || []); landHist = new Map(s.landHist || []); } // Undo / Redo restore richness
   if (Number.isInteger(s.pollution)) pollution = s.pollution; // only Rebirth and Load carry it
+  if (Number.isInteger(s.broker)) broker = s.broker; // the same
   if (Number.isInteger(s.vault)) { cutChain(); vault = s.vault; updatePopulationUI(); }
   renderPropMenu();
   renderGroups();
@@ -7247,15 +7343,17 @@ function resample(src, srcN, dstN) {
 }
 
 $('cvRichBtn').addEventListener('click', () => {
-  const c = selectedCell(), had = vault, from = $('cvRichBtn').getBoundingClientRect();
+  const c = cardCell(), had = vault, from = $('cvRichBtn').getBoundingClientRect();
   if (c && collectRichness(c[0], c[1])) flyToVault(vault - had, from);
 });
-$('cvHeal').addEventListener('click', () => { const c = selectedCell(); if (c && isPoor(c[0], c[1])) healCell(c[0], c[1]); });
-$('cvGive').addEventListener('click', () => giveRichness(selectedSettle()));
+$('broker').addEventListener('click', emptyBroker);
+$('cvLock').addEventListener('click', toggleChartLock);
+$('cvHeal').addEventListener('click', () => { const c = cardCell(); if (c && isPoor(c[0], c[1])) healCell(c[0], c[1]); });
+$('cvGive').addEventListener('click', () => giveRichness(cardSettle()));
 buildBoard();
-$('cvAct').addEventListener('click', () => { const e = selectedSettle(); if (e) evolveSettle(e); });
-$('cvRes').addEventListener('click', () => { const e = selectedSettle(); if (e) reserveSettle(e); });
-$('cvMil').addEventListener('click', () => { const e = selectedSettle(); if (e) convertSettle(e); });
+$('cvAct').addEventListener('click', () => { const e = cardSettle(); if (e) evolveSettle(e); });
+$('cvRes').addEventListener('click', () => { const e = cardSettle(); if (e) reserveSettle(e); });
+$('cvMil').addEventListener('click', () => { const e = cardSettle(); if (e) convertSettle(e); });
 const densityInput = $('density');
 const undoBtn = $('undoBtn'), redoBtn = $('redoBtn');
 let densitySource = null; // the grid as it was when this slider move started
@@ -7526,7 +7624,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'v') setTool('vertex');
   else if (k === 'f') setTool('face');
   else if (k === 'c') setTool('cell');
-  else if (k === 'r') setTool('destroy'); // D moves the camera (0.70)
+  else if (k === 'r') setTool(e.shiftKey ? 'destroy' : 'demolish'); // D moves the camera (0.70)
   else if (k === 'b') setTool('brush');
   else if (k === 'p' && cellTool()) setPaused(!paused);
   else if (k === 'h' && tool === 'cell' && !CITY && !hero) { // builder only, for playtests: the hero without its d20
@@ -8078,7 +8176,7 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#tagPic
 // ----- ADD panel (Cell mode) -----
 function closeEntityList() { $('entityPick').classList.remove('open'); $('entityBtn').setAttribute('aria-expanded', 'false'); }
 $('rebirthBtn').addEventListener('click', () => { rebirth(); $('rebirthBtn').blur(); });
-// City Builder column: Build / Destroy modes, Rebirth, Center the view, Fullscreen (browsers allow fullscreen only from a tap or click;
+// City Builder column: Build / Demolish modes, Rebirth, Center the view, Fullscreen (browsers allow fullscreen only from a tap or click;
 // iPhone Safari has none, so the button hides there and the home-screen app opens without the address bar instead)
 for (const b of $('cityTools').querySelectorAll('[data-tool]')) b.addEventListener('click', () => { setTool(b.dataset.tool); b.blur(); });
 $('centerBtn').addEventListener('click', () => { resetView(); $('centerBtn').blur(); });
@@ -8135,6 +8233,7 @@ function editorState() {
     landHist: landStories(),
     budget: +budget.toFixed(3),
     vault,
+    broker,
     pollution,
     market: marketState(),
     actors: actorsState(),
@@ -8144,7 +8243,7 @@ function editorState() {
 // budget, groups, tags or properties (each player starts empty, with richness rolled on their device).
 function landState() {
   const s = editorState();
-  for (const k of ['richness', 'richRecover', 'budget', 'vault', 'pollution', 'actors']) delete s[k];
+  for (const k of ['richness', 'richRecover', 'budget', 'vault', 'broker', 'pollution', 'actors']) delete s[k];
   return { ...s, entities: [], tags: [], properties: {}, groups: [], publishedAt: new Date().toISOString() };
 }
 function exportGlb({ landOnly = false } = {}) {
@@ -8288,6 +8387,7 @@ function applyState(s) {
       ...(e.mil === true && Number.isInteger(e.stage) && e.stage >= 0 && e.stage <= SETTLE_MAX_STAGE ? { mil: true, ...(Number.isInteger(e.stars) && e.stars > 0 && e.stars <= MIL_STARS ? { stars: e.stars } : {}) } : {}),
       ...(e.res === true && e.mil !== true && (e.stage === 1 || e.stage === 2) ? { res: true } : {}),
       ...(e.declined === true ? { declined: true } : {}),
+      ...(Number.isInteger(e.raze) && e.raze > 0 ? { raze: e.raze } : {}),
       ...(Number.isInteger(e.extraPop) && e.extraPop < 0 ? { extraPop: e.extraPop } : {}), // no extra people since 0.97; those of older saves leave
       ...(Number.isInteger(e.tower) && e.tower >= 0 && e.tower < CORP_MODELS.length ? { tower: e.tower } : {}),
       ...(Number.isInteger(e.clocks) && e.clocks > 0 ? { clocks: e.clocks } : {}),
@@ -8312,6 +8412,7 @@ function applyState(s) {
   budget = Number.isFinite(s.budget) ? Math.min(BUDGET_MAX, Math.max(0, s.budget)) : 0; // files without it start empty
   cutChain();
   vault = Number.isInteger(s.vault) && s.vault > 0 ? s.vault : 0;
+  broker = Number.isInteger(s.broker) && s.broker > 0 ? s.broker : 0;
   pollution = Number.isInteger(s.pollution) && s.pollution > 0 ? s.pollution : 0;
   loadMarket(s.market);
   loadActors(s.actors, s.N); // critters
@@ -8446,7 +8547,7 @@ function quickSave() {
 async function loadGlb(buf, name) {
   const gltf = await new GLTFLoader().parseAsync(buf, '');
   const state = stateFromGltf(gltf);
-  const before = { ...snapshot(), water: { ...water }, strata: { ...strata }, pollution };
+  const before = { ...snapshot(), water: { ...water }, strata: { ...strata }, pollution, broker };
   if (!applyState(state)) throw new Error('this .glb is not a terrain from this tool');
   pushUndo(before); // Undo brings back the terrain, water and layers from before the load
   logEvent('map loaded', null, name || '');
@@ -8562,7 +8663,7 @@ function save(edit = true) {
   if (edit && !dirty) { dirty = true; updateDocName(); }
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({ N, H: Array.from(H, (h) => +h.toFixed(3)), water, strata, tags, properties, groups, entities,
-      richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), landHist: landStories(), budget: +budget.toFixed(3), vault, pollution, market: marketState(), actors: actorsState(), name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
+      richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), landHist: landStories(), budget: +budget.toFixed(3), vault, broker, pollution, market: marketState(), actors: actorsState(), name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
   } catch { /* storage full or blocked */ }
 }
 function load() {
@@ -8688,18 +8789,18 @@ window.terrainBuilder = {
   townPlan, settleStage, canGrow, catastrophes, fx, CATASTROPHE_SECONDS, shownStage, quakeOffset,
   setCatastrophe(fn) { pickCatastrophe = fn || settleDisaster; }, settleDisaster, neglected, setDisasterDie(fn) { disasterDie = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   planetTick, planetStrikes, planetFx, get planetAge() { return planetAge; }, set planetAge(v) { planetAge = v; }, setPlanet(d20, d4, rand) { planetRand = rand || Math.random; rollPlanet = d20 || (() => 1 + Math.floor(planetRand() * 20)); rollQuake = d4 || (() => 1 + Math.floor(planetRand() * 4)); },
-  EDITION, PUBLISH_ID, get view() { return view; }, setTool, rebuildAll, rebirth, updateCellView, histText, logSettle, readHist, flushRich, get paused() { return paused; }, setPaused, get selSettle() { return selSettle; }, get selTried() { return selTried; }, selectSettle, selSettleFill, selSettleLine, get rolledNow() { return rolledNow; },
+  EDITION, PUBLISH_ID, get view() { return view; }, setTool, rebuildAll, rebirth, updateCellView, histText, logSettle, readHist, flushRich, get paused() { return paused; }, setPaused, get selSettle() { return selSettle; }, get chartLock() { return chartLock; }, get selTried() { return selTried; }, selectSettle, selSettleFill, selSettleLine, get rolledNow() { return rolledNow; },
   shakeOffset, renderShaken, get shakeAt() { return shakeAt; }, get shakeLong() { return shakeLong; }, get tremor() { return tremor; }, setTremor(v) { tremor = v; }, TREMOR, aimUp,
   get market() { return market; }, marketTick, playBets, betMark, showing, BET_SECONDS, sectorWorths, marketRisk, riskFrom, investIn, loadMarket, marketState, SECTORS, setMarket(fn) { rollMarket = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settlePop, D4_HUB, CORP_MODELS, setTowerRoll(fn) { rollTower = fn || (() => Math.floor(Math.random() * CORP_MODELS.length)); }, population, POP_OF_STAGE, get critters() { return critters; }, get critterFx() { return critterFx; }, spawnCritter, critterTick, killCritterAt, critterAt, critterHit, critterStrike, critterSearch, critterClaimed, CRITTER_AIM, CRITTER_STEP, CRITTER_DIG, CRITTER_UNDER, CRITTER_RISE, CRITTER_BLOW, CRITTER_RADIUS, CRITTER_GIFT, RAGE, rageBlink, HEAL_SECONDS, checkCritterTriggers, critterTriggers,
   get critterFlags() { return critterFlags; }, get callRest() { return callRest; }, CRITTER_CALL, get cellMsgCell() { return cellMsgCell; }, cellMsg, pivotNow: () => getPivot(new THREE.Vector3()).toArray(), critterWeight, setCritterSpawns(on) { critterSpawns = on; critterFlags = null; }, setCritterAuto(on) { critterAuto = on; }, setCritterRand(fn) { critterRand = fn || Math.random; }, attackedBy, critterMesh, rebuildCritters, get district() { return district; }, corpDistrict, CRITTER_FALL, CRITTER_LAND, CRITTER_DIE, get critterTarget() { return critterTarget; }, startCritterLoop, get budget() { return budget; }, setBudget(v, lock = false) { budget = v; budgetLocked = lock; updateBudgetUI(); }, budgetBand, budgetAllows, BUDGET_BANDS, tickBudget,
   get units() { return units; }, get missiles() { return missiles; }, milTimers, lastCombat, newUnit, unitTick, militaryTimers, critterSense, missileStrike, pathStep, startCritterLoop, UNIT_TICK, MISSILE_SECONDS, unitsState,
-  CATASTROPHES, urbanLevel, updatePopulationUI, landStory, editorState, applyState, updateCellView, naturalNext, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, towersFiring, crittersAround,
+  CATASTROPHES, urbanLevel, updatePopulationUI, landStory, snapshot, applySnapshot, editorState, applyState, updateCellView, naturalNext, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, towersFiring, crittersAround,
   setPickSide(fn) { pickSide = fn || ((n) => Math.floor(Math.random() * n)); },
   SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
   endCatastrophes() { catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0; rebuildSettles(); requestRender(); },
-  wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, removeSettleAt, get vault() { return vault; }, get pollution() { return pollution; }, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
+  wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, tagSettleAt, removeSettleAt, hubTrades, get vault() { return vault; }, get broker() { return broker; }, setBroker(v) { broker = v; updatePopulationUI(); }, emptyBroker, get pollution() { return pollution; }, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
   setRichness(i, j, v) { const k = richIndex(i, j); richness[k] = v; rebuildSettles(); requestRender(); }, setRichRoll(fn) { rollRichness = fn || (() => RICHNESS_RANGE[0] + Math.floor(Math.random() * (RICHNESS_RANGE[1] - RICHNESS_RANGE[0] + 1))); }, growSettles, d20Reach, lastRolls, setD20(fn) { rollD20 = fn || (() => 1 + Math.floor(Math.random() * 20)); }, d20() { return rollD20(); }, saveWorking() { save(false); }, rebuildTowns, SETTLE_STAGE_SECONDS, get growing() { return growing.size; },
   faceSel, wire, get hoverFaces() { return hoverFaces; }, get tool() { return tool; }, get destroyTarget() { return destroyTarget; }, selFaceMesh, hoverFaceMesh, hoverOutline, getPivot,
   // screen position of a face's centroid (for tests)
