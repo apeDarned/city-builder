@@ -78,12 +78,25 @@
   #settings .set-title { padding: 4px 8px 5px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); }
   #settings .menu-list button + button { margin-top: 2px; }
   #settings .set-version { margin-top: 5px; padding: 7px 8px 3px; border-top: 1px solid #eef2f6; font-size: 12px; color: #6f8799; } /* the version (1.07): it was at the bottom right */
+  /* Help (1.08): a button beside the gear; the game waits while it is open */
+  #helpBtn { position: fixed; z-index: 4; top: calc(14px + var(--age)); right: 62px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; display: none; align-items: center; justify-content: center; color: var(--muted);
+    background: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); cursor: pointer; touch-action: manipulation; }
+  body.cell-mode #helpBtn { display: flex; }
+  #helpBtn:hover { background: #fff; color: var(--ink); } #helpBtn svg { width: 20px; height: 20px; display: block; }
+  #helpDlg { width: min(580px, calc(100vw - 20px)); max-width: none; max-height: calc(100vh - 20px); padding: 0; border: 0; border-radius: 14px; overflow: auto; color: var(--ink); background: #fff; box-shadow: 0 16px 48px rgba(23, 64, 107, 0.28); }
+  #helpDlg::backdrop { background: rgba(29, 42, 57, 0.25); }
+  .help-in { padding: 14px 16px 16px; } .help-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .help-head h2 { margin: 0; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+  #helpClose { width: 34px; height: 34px; margin: -6px -8px -6px 0; padding: 0; border: 0; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; } #helpClose:hover { color: var(--ink); } #helpClose svg { width: 12px; height: 12px; }
+  #helpDlg table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.35; }
+  #helpDlg :is(th, td) { padding: 8px 6px; text-align: left; vertical-align: top; border-top: 1px solid #eef2f6; } #helpDlg thead th { border-top: 0; padding-top: 2px; font-size: 12px; color: var(--muted); } #helpDlg :is(th, td):first-child { padding-left: 0; }
   #cellSide { top: calc(62px + var(--age)); right: 14px; width: 300px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
   :root { --glass: rgba(255, 255, 255, 0.8); }
   #cellSide > .card { pointer-events: auto; background: var(--glass); }
-  /* X (1.07): closes the card, and the cell stays selected; on its corner, clear of the pills */
-  #cvClose { position: absolute; z-index: 1; top: -7px; right: -7px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; color: var(--muted); box-shadow: 0 1px 5px rgba(23, 64, 107, 0.3); cursor: pointer; touch-action: manipulation; }
-  #cvClose::after { content: ''; position: absolute; inset: -8px; } #cvClose:hover { color: var(--ink); } #cvClose svg { width: 10px; height: 10px; display: block; }
+  /* X (1.07): closes the card, and the cell stays selected. A small pill in its top left corner (1.08): on the corner outside, it lay over the card and the gear */
+  #cvClose { position: absolute; z-index: 1; top: 7px; left: 8px; width: 26px; height: 17px; padding: 0; border: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: #e6ecf1; color: #55687a; cursor: pointer; touch-action: manipulation; }
+  #cvClose::after { content: ''; position: absolute; inset: -8px -6px -10px -10px; } #cvClose:hover { background: #d7e0e8; color: var(--ink); } #cvClose svg { width: 8px; height: 8px; display: block; }
+  #cellView .cv-name { padding-left: 23px; } #cellView.market #cvAge { font-size: 13px; letter-spacing: 0.02em; } #cellView.market .cv-head { gap: 4px; } /* the longest name, beside three pills */
   /* City Builder (the public, play-only edition): the editing controls are gone */
   body.city .builder-only { display: none !important; }
   /* City Builder layout (every device): the budget, Play | Pause and population top left; under them a column of
@@ -235,16 +248,16 @@
   /* Seals (1.05): medallions in four quarters, gray while not owned, with their price under them */
   #cvSeals { display: flex; flex-wrap: wrap; gap: 5px 4px; margin-top: 9px; }
   #cvSeals[hidden] { display: none; }
-  .seal-slot { width: 32px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; touch-action: manipulation; }
+  .seal-slot { --d: 24px; width: 32px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; touch-action: manipulation; }
   .seal-slot:hover { background: none; } .seal-slot.own { cursor: default; }
-  .seal-disc { position: relative; display: block; width: 30px; height: 30px; margin: 0 auto; border-radius: 50%; overflow: hidden; background: conic-gradient(var(--seal) calc(var(--n) * 90deg), #c3cdd6 0); }
-  .seal-disc::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#fff, #fff) 50% 0 / 1.5px 100% no-repeat, linear-gradient(#fff, #fff) 0 50% / 100% 1.5px no-repeat; } /* the four quarters */
-  .seal-disc i { position: absolute; inset: 5px; border-radius: 50%; background: #c3cdd6; display: grid; place-items: center; color: #6c7b8a; }
-  .seal-disc svg { width: 15px; height: 15px; display: block; }
+  .seal-disc { position: relative; display: block; width: var(--d); height: var(--d); margin: 0 auto; border-radius: 50%; overflow: hidden; background: conic-gradient(var(--seal) calc(var(--n) * 90deg), #c3cdd6 0); }
+  .seal-disc i { position: absolute; inset: calc(var(--d) / 7); border-radius: 50%; background: #c3cdd6; display: grid; place-items: center; color: #6c7b8a; }
+  .seal-disc svg { width: calc(var(--d) / 2); height: calc(var(--d) / 2); display: block; }
   .own .seal-disc i, .seal-up .seal-disc i { background: var(--seal); color: var(--glyph, #fff); }
   .own.white .seal-disc, .seal-up.white .seal-disc { box-shadow: inset 0 0 0 1.5px #d92020; }
-  .seal-slot b { display: block; height: 14px; font-size: 11.5px; line-height: 14px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-  .seal-up { position: absolute; left: 0; top: 0; margin: -15px 0 0 -15px; filter: drop-shadow(0 2px 4px rgba(23, 64, 107, 0.35)); } /* a used one flies up from its settle */
+  .seal-slot b { display: grid; place-items: center; width: 24px; height: 24px; margin: 1px auto 0; background: center / contain no-repeat var(--cube); font-size: 11.5px; line-height: 1; font-weight: 800; color: #fff; -webkit-text-stroke: 2.5px #14532a; paint-order: stroke fill; font-variant-numeric: tabular-nums; } /* the price, on the cube of richness (1.08): a bare number read as the uses left */
+  .seal-slot b:empty { background: none; }
+  .seal-up { --d: 30px; position: absolute; left: 0; top: 0; margin: -15px 0 0 -15px; filter: drop-shadow(0 2px 4px rgba(23, 64, 107, 0.35)); } /* a used one flies up from its settle */
   .cv-rich-line { display: flex; align-items: center; gap: 5px; }
   .cv-rich-line .cv-pill { padding: 2px 7px; gap: 4px; } /* room for a long title beside Poor (Heal) (Richness) */
   #cvPoor { font-size: 13px; font-weight: 700; color: #8a6236; }
@@ -632,7 +645,7 @@
     #cellMsg { top: calc(122px + var(--age)); left: 10px; right: 10px; white-space: normal; text-align: center; }
     body.city #addCard { display: none !important; }
     #leftCol { width: auto; max-width: calc(100vw - 28px); }
-    #settings { top: calc(10px + var(--age)); right: 10px; }
+    #settings { top: calc(10px + var(--age)); right: 10px; } #helpBtn { top: calc(10px + var(--age)); right: 49px; }
   }
   /* Phones, upright or on their side (1.07): the row of the Age Level is light, the buttons are smaller and in one column, Undo and
      Redo stand under the budget as icons (they and the version took the bottom of the screen, and pushed everything up) */
@@ -643,7 +656,7 @@
     #counts { display: grid; grid-template-columns: auto auto auto; gap: 1px 4px; padding: 2px 7px; justify-content: start; align-content: center; }
     #counts > div { gap: 4px; } #broker { grid-area: 2 / 2; padding: 0 3px; gap: 2px; border-width: 1px; } #broker svg { width: 11px; height: 11px; } #popValue, #vaultValue, #brokerValue, #pollutionValue { font-size: 13px; } #pollution svg { width: 16px; height: 16px; } /* two lines: the population and the Urban Level, then the vault, the Broker and the pollution */
     #population { grid-area: 1 / 1 / 2 / 4; } #vault { grid-area: 2 / 1; } #pollution { grid-area: 2 / 3; }
-    #cityTools button, #settings .menu-title { width: 34px; height: 34px; border-radius: 9px; } #cityTools svg, #settings .menu-title svg { width: 17px; height: 17px; }
+    #cityTools button, #settings .menu-title, #helpBtn { width: 34px; height: 34px; border-radius: 9px; } #cityTools svg, #settings .menu-title svg, #helpBtn svg { width: 17px; height: 17px; }
     body.city #cityTools { top: calc(50px + var(--age)); gap: 5px; }
     #cityTools button, body.city #actions button { position: relative; } #cityTools button::after, body.city #actions button::after { content: ''; position: absolute; inset: -2.5px; } /* the gaps take taps too */
     body.city #hud { top: calc(6px + var(--age)); gap: 6px; transform: scale(var(--hud-fit, 0.78)); transform-origin: top left; } /* fitHud */
@@ -653,12 +666,13 @@
     body.city #actions svg { display: block; } body.city #actions span { display: none; }
     body.city #urban { bottom: 10px; }
     #settings .menu-list { max-height: calc(100vh - 116px); overflow-y: auto; }
+    .help-in { padding: 12px; } #helpDlg table { font-size: 12px; } #helpDlg :is(th, td) { padding: 6px 4px; }
     #cellSide { gap: 6px; } #cvHist { padding-right: 9px; } /* the bar that scrolls lies over the list */
     .hist-open #cellView > :is(.cv-row, .cv-foot, #cvSeals), .hist-open #cellView.market > .cv-row { display: none; } .hist-open #cellView .cv-head { margin-bottom: 0; } /* the History takes the place of what the card shows */
   }
   @media (max-width: 640px) {
     body.city #cityTools { left: 10px; }
-    body.city #settings { top: calc(50px + var(--age)); }
+    body.city :is(#settings, #helpBtn) { top: calc(50px + var(--age)); }
     body.city #cellMsg { top: calc(90px + var(--age)); left: 52px; right: 52px; }
     body.city #cellSide { bottom: 80px; }
     .hist-open #cvHist, .hist-open #cellView.market ~ #histCard #cvHist { max-height: min(34vh, calc(100vh - 465px)); }
@@ -667,24 +681,23 @@
   }
   @media (max-width: 640px) and (max-height: 755px) { /* a short one: with the chart open, the settle spots give it their place */
     body.city.chart-open #urban { display: none; } body.city.chart-open #cellSide { bottom: 10px; }
-    #cvSectors div { height: 36px; } #cvChart { height: 144px; }
+    #cvSectors div { height: 34px; } #cvChart { height: 136px; }
   }
   @media (max-width: 380px) { body.city #hud { left: 8px; } }
   @media (max-height: 460px) {
     body.city #actions { left: 56px; }
-    body.city #settings { top: calc(50px + var(--age)); left: 134px; right: auto; } body.city #settings .menu-list { left: 0; right: auto; } /* clear of the card, and of the bar of the phone itself, on the right */
+    body.city #settings { top: calc(50px + var(--age)); left: 134px; right: auto; } body.city #settings .menu-list { left: 0; right: auto; } body.city #helpBtn { top: calc(50px + var(--age)); left: 173px; right: auto; } /* clear of the card, and of the bar of the phone itself, on the right */
     body.city #cellSide { top: calc(6px + var(--age)); width: 290px; }
-    body.city #cellMsg { top: calc(50px + var(--age)); left: 176px; right: 318px; width: fit-content; margin-left: auto; white-space: normal; text-align: center; }
-    #cvClose { right: auto; left: -7px; }
+    body.city #cellMsg { top: calc(50px + var(--age)); left: 215px; right: 318px; width: fit-content; margin-left: auto; white-space: normal; text-align: center; }
     .hist-open #cvHist, .hist-open #cellView.market ~ #histCard #cvHist { max-height: calc(100vh - 165px); }
     #cellView.market .cv-head { margin-bottom: 4px; } #cvSectors div { height: 32px; } #cvChart { height: 128px; }
     #cellView.market #cvSeals { position: absolute; top: 44px; right: calc(100% + 8px); width: 92px; margin: 0; padding: 10px 12px 6px; background: var(--glass); border-radius: 12px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); } /* beside the chart, which fills the height */
   }
-  @media (max-height: 460px) { body:not(.city) #cvSectors div { height: 26px; } body:not(.city) #cvChart { height: 104px; } body:not(.city) #cellSide { top: calc(50px + var(--age)); } body:not(.city) #settings { top: calc(10px + var(--age)); } } /* the builder's card starts lower */
+  @media (max-height: 460px) { body:not(.city) #cvSectors div { height: 26px; } body:not(.city) #cvChart { height: 104px; } body:not(.city) #cellSide { top: calc(50px + var(--age)); } body:not(.city) #settings { top: calc(10px + var(--age)); } body:not(.city) #helpBtn { top: calc(10px + var(--age)); right: 53px; } } /* the builder's card starts lower */
   @media (max-height: 460px) and (min-width: 820px) { body.city #urban { flex-direction: row; } }
-  @media (max-height: 460px) and (max-width: 739px) { body.city #cellSide { top: calc(48px + var(--age)); } .hist-open #cvHist, .hist-open #cellView.market ~ #histCard #cvHist { max-height: calc(100vh - 205px); } } /* no room for it beside the counters */
+  @media (max-height: 460px) and (max-width: 739px) { body.city #cellSide { top: calc(48px + var(--age)); } body.city #cellMsg { top: calc(90px + var(--age)); left: 95px; } .hist-open #cvHist, .hist-open #cellView.market ~ #histCard #cvHist { max-height: calc(100vh - 205px); } } /* no room for it beside the counters */
   @media (max-height: 350px), (max-height: 460px) and (max-width: 739px) { #cvSectors div { height: 26px; } #cvChart { height: 104px; } }
-  @media (max-height: 320px) { body.city #cityTools { display: grid !important; grid-template-columns: 34px 34px; } body.city #actions { left: 95px; } body.city #settings { left: 173px; } }
+  @media (max-height: 320px) { body.city #cityTools { display: grid !important; grid-template-columns: 34px 34px; } body.city #actions { left: 95px; } body.city #settings { left: 173px; } body.city #helpBtn { left: 212px; } body.city #cellMsg { left: 254px; } }
 </style>
 <script src="vendor/three-0.187.0.js"></script>
 </head>
@@ -902,9 +915,22 @@
       <button data-flow="selected" aria-pressed="false" title="Nothing until a cell is selected, then its richness flow">Selected cell only</button>
       <button data-flow="never" aria-pressed="false" title="No richness flow, selected or not">Never</button>
     </div>
-    <div class="set-version" id="brand">City Builder v1.07</div>
+    <div class="set-version" id="brand">City Builder v1.08</div>
   </div>
 </div>
+
+<button id="helpBtn" aria-haspopup="dialog" aria-label="Help" title="Help: how to move the camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.800a4 4 0 1 1 6.300 3.300c-1.500 1-2.300 1.700-2.300 3.400"/><path d="M12 19.800v.1"/></svg></button>
+<dialog id="helpDlg" aria-labelledby="helpTitle"><div class="help-in">
+  <div class="help-head"><h2 id="helpTitle">Move the camera</h2><button id="helpClose" aria-label="Close the help"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8"/></svg></button></div>
+  <table>
+    <thead><tr><th scope="col">Move</th><th scope="col">Mouse</th><th scope="col">Keyboard or trackpad</th><th scope="col">Phone or tablet</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Rotate</th><td>Hold the middle button and drag</td><td>Hold <b>Alt</b> and move the pointer, no click needed</td><td>Drag with one finger</td></tr>
+      <tr><th scope="row">Move across the land</th><td><b>Shift</b> + middle button and drag</td><td><b>W A S D</b></td><td>Drag with two fingers</td></tr>
+      <tr><th scope="row">Zoom</th><td>Wheel</td><td><b>Z</b> closer, <b>X</b> farther</td><td>Pinch</td></tr>
+    </tbody>
+  </table>
+</div></dialog>
 
 <div id="critterBubbles"></div>
 <div id="ageRow" role="status" hidden></div>
@@ -7941,8 +7967,16 @@ $('devIn').addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); devAt = Math.max(0, Math.min(devPast.length, devAt + (e.key === 'ArrowUp' ? -1 : 1))); e.target.value = devPast[devAt] || ''; }
 });
 
+// Help (1.08): the game waits while it is open, and goes on when it closes, unless the player had paused it before.
+const helpDlg = $('helpDlg');
+let helpPaused = false; // it was paused before the help
+$('helpBtn').addEventListener('click', () => { if (helpDlg.open) return; helpPaused = paused; setPaused(true); helpDlg.showModal(); });
+$('helpClose').addEventListener('click', () => helpDlg.close());
+helpDlg.addEventListener('click', (e) => { if (e.target === helpDlg) helpDlg.close(); }); // beside it
+helpDlg.addEventListener('close', () => { setPaused(helpPaused); $('helpBtn').blur(); });
 $('playPause').addEventListener('click', (e) => { setPaused(!paused); e.currentTarget.blur(); });
 window.addEventListener('keydown', (e) => {
+  if (helpDlg.open) return; // no key reaches the game
   const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
   const typing = (sel) => e.target instanceof Element && e.target.matches(sel);
   if (ctrl && key === 's') { e.preventDefault(); if (!CITY && !savesDlg.open) quickSave(); return; }
