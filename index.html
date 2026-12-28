@@ -227,6 +227,20 @@
   #cvCoord { margin: 6px 0 0 auto; padding-left: 8px; font-size: 11.5px; line-height: 14px; color: var(--muted); opacity: 0.75; white-space: nowrap; font-variant-numeric: tabular-nums; } /* the cell, as the activity log writes it (0.88) */
   #cvActs { display: flex; gap: 8px; margin-top: 10px; }
   #cvActs[hidden] { display: none; }
+  /* Seals (1.05): medallions in four quarters, gray while not owned, with their price under them */
+  #cvSeals { display: flex; flex-wrap: wrap; gap: 6px 5px; margin-top: 10px; }
+  #cvSeals[hidden] { display: none; }
+  .seal-slot { width: 34px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; touch-action: manipulation; }
+  .seal-slot:hover { background: none; } .seal-slot.own { cursor: default; }
+  @media (max-height: 460px) { #cellView.market #cvSeals { position: absolute; top: 0; right: calc(100% + 8px); width: 97px; margin: 0; padding: 10px 12px 6px; background: rgba(255, 255, 255, 0.95); border-radius: 12px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); } } /* a phone on its side: beside the chart, which fills the height */
+  .seal-disc { position: relative; display: block; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: conic-gradient(var(--seal) calc(var(--n) * 90deg), #d5dce3 0); }
+  .seal-disc::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#fff, #fff) 50% 0 / 1.5px 100% no-repeat, linear-gradient(#fff, #fff) 0 50% / 100% 1.5px no-repeat; } /* the four quarters */
+  .seal-disc i { position: absolute; inset: 6px; border-radius: 50%; background: #d5dce3; display: grid; place-items: center; color: #8593a1; }
+  .seal-disc svg { width: 17px; height: 17px; display: block; }
+  .own .seal-disc i, .seal-up .seal-disc i { background: var(--seal); color: var(--glyph, #fff); }
+  .own.white .seal-disc, .seal-up.white .seal-disc { box-shadow: inset 0 0 0 1.5px #d92020; }
+  .seal-slot b { display: block; height: 14px; font-size: 11.5px; line-height: 14px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+  .seal-up { position: absolute; left: 0; top: 0; margin: -17px 0 0 -17px; filter: drop-shadow(0 2px 4px rgba(23, 64, 107, 0.35)); } /* a used one flies up from its settle */
   .cv-rich-line { display: flex; align-items: center; gap: 5px; }
   .cv-rich-line .cv-pill { padding: 2px 7px; gap: 4px; } /* room for a long title beside Poor (Heal) (Richness) */
   #cvPoor { font-size: 13px; font-weight: 700; color: #8a6236; }
@@ -752,7 +766,7 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v1.04</div>
+<div class="ui" id="brand">City Builder v1.05</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -904,6 +918,7 @@
     <button id="cvLock" aria-label="Lock the Investment Chart" aria-pressed="" hidden></button>
   </div>
   <div class="cv-foot"><div id="cvActs" hidden><button class="cv-pill" id="cvAct" hidden></button><button class="cv-pill military" id="cvMil" hidden></button><button class="cv-pill reservoir" id="cvRes" hidden></button></div><span class="builder-only" id="cvCoord"></span></div>
+  <div id="cvSeals" role="group" aria-label="Seals" hidden></div>
 </section>
 <section class="card folded" id="histCard" aria-label="History">
   <div class="card-head"><h2>History</h2><button class="fold" aria-expanded="false" aria-label="Unfold History">▲</button></div>
@@ -1412,6 +1427,112 @@ let addType = 'settle';
 // Pinkors never hunt it: they stop a tick to look (gaze). But the soldier of a Protected shoots at them, as a Watch Tower does, and then they turn on it
 // until it is a Provider again (grudge).
 const RES_PRICE = [0, 50, 100]; // by the age it becomes
+// ---------- Seals (1.05, docs/DESIGN.md "Seals") ----------
+// A Seal is bought with points of the vault, on the card, and stops one kind of trouble SEAL_USES times: the trouble is still seen, without its
+// effect. It belongs to the cell and stays there, whatever is built on it, until it is used up; a badland loses all of its own. An owned one
+// is always shown; only what is for sale depends on what stands there (sealsFor).
+//   fire, quake, tornado, security: the settle's own fire and vandals, and the planet's. critter: a Pinkor's strike, whatever it brings, and
+//   Yelloot's flames (it still eats). badland: bare land rolls its richness again instead of becoming one. poverty: a settle that becomes poor
+//   gets SEAL_BACK of what the Seal cost. health: a fallen soldier stands up again. treatment: a Residential, or a poor Farm, takes nothing from the land.
+const SEAL_USES = 4, SEAL_BACK = 1 / 4;
+const SEAL_PRICE = { badland: 10, fire: 15, quake: 4, tornado: 4, security: 4, critter: 21, health: 40, treatment: 3 }; // poverty: by age (sealPrice)
+const SEAL_OF = { fire: 'fire', vandalism: 'security', earthquake: 'quake', tornado: 'tornado' }; // which one answers a disaster that no critter brings
+const SEALS = { // in the order of the card: [name, colour, icon]
+  badland: ['Badland Seal', '#7a5a3a', '<path d="M1.500 13.800h13M8 13.800V6.200M8 9.800 4.600 6.600M8 8 11.600 4.600M8 6.200 6.800 2.600M4.600 6.600V4.200M11.600 4.600l1.900.3"/>'],
+  fire: ['Fire Seal', '#e8590c', '<path fill="currentColor" stroke="none" d="M8.600 1c.4 2.500 3.900 4.200 3.900 8A4.500 4.500 0 0 1 8 14.500 4.500 4.500 0 0 1 3.500 10c0-1.900 1-3 1.900-4 .1 1 .5 1.700 1.200 2C6.200 5.400 7 2.600 8.600 1z"/>'],
+  quake: ['Quake Seal', '#a0622d', '<path d="M1 8.500h2.600L5.300 4l2.500 8.500L10.200 5l1.600 3.500H15"/>'],
+  tornado: ['Tornado Seal', '#3b82c4', '<path d="M2 3h12M3.500 5.800h9M5.300 8.600h6M7 11.400h3.200M8.200 14h.8"/>'],
+  security: ['Security Seal', '#2b4c9b', '<path fill="currentColor" stroke="none" d="M8 1.200 13.500 3v4.600c0 3.300-2.200 5.700-5.500 7.200-3.300-1.500-5.500-3.900-5.500-7.200V3z"/>'],
+  critter: ['Critter Seal', '#d6417f', '<path fill="currentColor" stroke="none" d="M8 7.600c2.200 0 4.200 2.200 4.200 4.200 0 1.400-1.100 2.200-2.400 2-.7-.1-1.100-.3-1.800-.3s-1.100.2-1.800.3c-1.300.2-2.400-.6-2.400-2 0-2 2-4.200 4.200-4.200z"/><g fill="currentColor" stroke="none"><ellipse cx="2.900" cy="7.400" rx="1.400" ry="1.900"/><ellipse cx="6" cy="4" rx="1.500" ry="2.100"/><ellipse cx="10" cy="4" rx="1.500" ry="2.100"/><ellipse cx="13.100" cy="7.400" rx="1.400" ry="1.900"/></g>'],
+  poverty: ['Poverty Seal', '#2f9e44', '<path d="M8 1.800 13.500 5v6L8 14.200 2.500 11V5zM2.500 5 8 8.200 13.500 5M8 8.200v6"/>'],
+  health: ['Health Seal', '#ffffff', '<path fill="currentColor" stroke="none" d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4z"/>', '#d92020'],
+  treatment: ['Treatment Plant', '#0c8599', '<path d="M8 1.500c2.500 3 4.300 5.200 4.300 7.800a4.300 4.300 0 0 1-8.600 0C3.700 6.700 5.500 4.500 8 1.500zM5.800 9.600c.8-.8 1.500-.8 2.200 0s1.400.8 2.200 0"/>'],
+};
+let seals = new Map(); // 'i,j' → { kind: { n: quarters left, paid } }
+const cloneSeals = (m) => new Map([...m].map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([kind, x]) => [kind, { ...x }]))]));
+const sealAt = (i, j, kind) => seals.get(`${i},${j}`)?.[kind] || null;
+// What is for sale: only what can happen there.
+function sealsFor(i, j) {
+  const e = settleOn(i, j);
+  if (!e) return isPoor(i, j) ? [] : ['badland', 'quake', 'tornado'];
+  const st = settleStage(e);
+  if (st >= CORP_STAGE) return ['critter']; // the planet does not touch a tower
+  if (st === 0) return ['quake', 'tornado', 'critter', ...(e.mil ? ['poverty'] : [])];
+  return ['fire', 'quake', 'tornado', 'security', 'critter', 'poverty', ...(e.mil && st === 1 ? ['health'] : []), ...(isUrban(e) && st <= 2 ? ['treatment'] : [])];
+}
+function sealPrice(i, j, kind) { // poverty: half of what the age costs, by quarters; a Reservoir counts what it holds
+  const e = settleOn(i, j);
+  if (kind !== 'poverty' || !e) return SEAL_PRICE[kind];
+  const st = settleStage(e), cost = e.res ? 4 * RES_FULL : e.mil ? MIL_PRICE[st] : naturalPrice(Math.max(0, st - 1));
+  return Math.max(4, 2 * Math.ceil(cost / 4));
+}
+function buySeal(i, j, kind) {
+  if (sealAt(i, j, kind) || !sealsFor(i, j).includes(kind)) return false;
+  const price = sealPrice(i, j, kind), key = `${i},${j}`, e = settleOn(i, j), [name] = SEALS[kind];
+  if (price > vault) { cellMsg(`${name}: ${price} richness points from the vault, it holds ${vault}`, 'err', [i, j]); return false; }
+  pushUndo({ ...investSnap([i, j]), seal: `${key}|${kind}` });
+  vault -= price;
+  seals.set(key, { ...seals.get(key), [kind]: { n: SEAL_USES, paid: price } });
+  if (e) logSettle(e, 'seal', { seal: kind, n: SEAL_USES });
+  afterInvest(name, [i, j]);
+  return true;
+}
+// One quarter is used, if there is one. True: it was, and the trouble has no effect. Undo never gives it back: its purchase stays.
+function useSeal(i, j, kind, now = performance.now(), told = true) {
+  const x = sealAt(i, j, kind);
+  if (!x) return false;
+  const key = `${i},${j}`, e = settleOn(i, j), tag = `${key}|${kind}`;
+  x.n--;
+  if (!x.n) dropSeal(seals, key, kind);
+  for (const list of [undoStack, redoStack]) {
+    for (let k = list.length - 1; k >= 0; k--) if (list[k].seal === tag) list.splice(k, 1);
+    for (const o of list) if (o.seals && o.N === N) {
+      const had = o.seals.get(key)?.[kind];
+      if (!had) { if (Number.isInteger(o.vault)) o.vault = Math.max(0, o.vault - x.paid); }
+      if (x.n) o.seals.set(key, { ...o.seals.get(key), [kind]: { ...x } }); else dropSeal(o.seals, key, kind);
+    }
+  }
+  syncUndoButtons();
+  if (e && told) logSettle(e, 'seal', { seal: kind, n: x.n }); else logEvent('seal used', [i, j], `${SEALS[kind][0]}, ${x.n} left`);
+  sealFlies([i, j], kind, x.n);
+  return true;
+}
+function dropSeal(map, key, kind) {
+  const o = map.get(key);
+  if (!o) return;
+  const { [kind]: _, ...rest } = o;
+  if (Object.keys(rest).length) map.set(key, rest); else map.delete(key);
+}
+// A disaster on a settle: true if its Seal stopped it. It plays all the same, with `sealed`: smoke without flames, dust without a shake.
+function sealStops(e, disaster, now, kind = SEAL_OF[disaster]) {
+  if (!useSeal(...e.cell, kind, now)) return false;
+  const prev = catastropheOf(e, now);
+  catastrophes.set(cellKey(e), { kind: disaster, t0: now, from: prev ? prev.from : settleStage(e), sealed: true });
+  if (tool === 'cell') cellMsg(`${CATASTROPHES[disaster]}! The ${SEALS[kind][0]} stopped it`, '', e.cell);
+  startGrowAnim(); // it draws the towns again while it plays
+  return true;
+}
+const sealDisc = (kind, n) => `<span class="seal-disc" style="--n:${n};--seal:${SEALS[kind][1]}${SEALS[kind][3] ? `;--glyph:${SEALS[kind][3]}` : ''}"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SEALS[kind][2]}</svg></i></span>`;
+function sealFlies(cell, kind, left) { // with the quarters it had when it was used, the last of them going out
+  if (document.hidden || !cellTool()) return;
+  const [x, y] = cellOnScreen(cell, 1.2), el = document.createElement('div'), n = [...document.querySelectorAll('.seal-up')].filter((o) => o.dataset.cell === `${cell}`).length;
+  el.className = `seal-up${SEALS[kind][3] ? ' white' : ''}`; el.dataset.cell = `${cell}`;
+  el.innerHTML = sealDisc(kind, left + 1);
+  $('richChain').appendChild(el);
+  const at = (up, k) => `translate(${x.toFixed(1)}px, ${(y - up).toFixed(1)}px) scale(${k})`, far = rageCalm.matches ? 0 : 1;
+  setTimeout(() => el.firstChild.style.setProperty('--n', left), 550 + n * 260);
+  el.animate([{ transform: at(0, 0.6), opacity: 0 }, { transform: at(26 * far, 1.15), opacity: 1, offset: 0.2 }, { transform: at(44 * far, 1.1), opacity: 1, offset: 0.7 }, { transform: at(86 * far, 0.9), opacity: 0 }], { duration: 1900, delay: n * 260, easing: 'ease-out', fill: 'both' }).onfinish = () => el.remove();
+}
+const sealsState = () => [...seals].flatMap(([key, o]) => Object.entries(o).map(([kind, x]) => [...key.split(',').map(Number), kind, x.n, x.paid]));
+function readSeals(list, n) { // from a save; broken entries are dropped. The land and its settles are already read
+  const out = new Map();
+  for (const x of Array.isArray(list) ? list : []) {
+    if (!Array.isArray(x) || ![x[0], x[1], x[3], x[4]].every(Number.isInteger) || !Object.hasOwn(SEALS, x[2]) || x[0] < 0 || x[1] < 0 || x[0] >= n || x[1] >= n || x[3] < 1 || x[3] > SEAL_USES || x[4] < 0 || x[4] > 9999 || bareBadland(x[0], x[1])) continue;
+    const key = `${x[0]},${x[1]}`;
+    out.set(key, { ...out.get(key), [x[2]]: { n: x[3], paid: x[4] } });
+  }
+  return out;
+}
 const RES_FULL = 8;
 const RES_LABELS = ['', 'Reservoir: Provider', 'Reservoir: Protected'];
 const FIRE_SPREAD = [0, 2, 1, 1, 0]; // protégés that burn, by a d4
@@ -1429,7 +1550,7 @@ const cloneEntities = (list) => (list || []).map((e) => ({ type: e.type, cell: [
 //   (a key of RICH_WHY, disaster with its `kind`, d4 causes with their `roll`); a settle
 //   founded on poor land has `poor` on its found entry. A settle that is swallowed or destroyed is gone, and its history
 //   with it.
-const HIST_EVENTS = ['took', 'bad', 'found', 'up', 'down', 'poll', 'critter', 'arrive', 'removed', 'poor', 'rich', 'invest', 'bless', 'convert', 'star', 'supply', 'market'];
+const HIST_EVENTS = ['took', 'bad', 'found', 'up', 'down', 'poll', 'critter', 'arrive', 'removed', 'poor', 'rich', 'invest', 'bless', 'convert', 'star', 'supply', 'market', 'seal'];
 // What changed a settle's land, as the story reads it (docs/DESIGN.md, "What the mechanics mean"); the mechanic behind
 // each shows on hover. The d4 rolls keep their face in `roll`.
 const RICH_WHY = {
@@ -1459,6 +1580,7 @@ const RICH_WHY = {
   collect: ['collected into the vault', 'The player collected all of this cell\'s richness into the vault'],
   invest: ['invested in its evolution', 'The player bought its evolution: the price came first from its own richness'],
   heal: ['healed from the vault', 'The player healed it with points from the vault: its richness was rolled again'],
+  sealed: ['Poverty Seal', 'Its Poverty Seal gave back a quarter of what it cost'],
   vault: ['from the vault', 'The player gave it points from the vault, one by one'],
   arm: ['spent on arming it', 'The player converted it into a military settle: the price came first from its own richness'],
   levy: ['taken by the military', 'Before v0.87: a military settle beside it took richness for itself'],
@@ -1732,15 +1854,17 @@ const shownStage = (e, now = performance.now()) => { const c = catastropheOf(e, 
 // An earthquake of the planet (1.02): the ground itself shakes, with all that stands on it, and a wave runs out from its centre to where it
 // reaches. Only the drawing moves, in the shaders, by the place of each point; nothing is rebuilt and taps stay where they were.
 const TREMOR = { seconds: 2.2, speed: 4.5, side: 0.075, up: 0.16, reach: [0, 1.15, 1.95, 2.25, 2.95], view: [0, 0.45, 0.65, 0.85, 1.1], long: [0, 0.9, 1.1, 1.3, 1.6] }; // speed, side, up and reach in cells; by size: how far, and the shake of the view
-let tremor = null; // { cell, size, t0 }
-const tremorU = { uTremor: { value: new THREE.Vector4() }, uTremorT: { value: 0 }, uTremorC: { value: 1 } }; // centre x and z, reach, how strong · seconds · a cell
+let tremor = null; // { cell, size, t0, still: the cells whose Quake Seal stopped it }
+const STILL = 13; // the most cells an earthquake reaches
+const tremorU = { uStill: { value: Array.from({ length: STILL }, () => new THREE.Vector2()) }, uStillN: { value: 0 }, uTremor: { value: new THREE.Vector4() }, uTremorT: { value: 0 }, uTremorC: { value: 1 } }; // centre x and z, reach, how strong · seconds · a cell
 // Inside a cell every point moves as its four corners do: what stands on a block goes with it, and never sinks into it. `lift`: a little higher
 // meanwhile, for the thin things that lie on the ground.
 function trembles(mat, lift = 0) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, tremorU);
-    sh.vertexShader = `uniform vec4 uTremor; uniform float uTremorT, uTremorC;
+    sh.vertexShader = `uniform vec4 uTremor; uniform float uTremorT, uTremorC; uniform vec2 uStill[%STILL%]; uniform int uStillN;
 vec3 tremorOf(vec2 p) {
+  for (int k = 0; k < %STILL%; k++) { if (k >= uStillN) break; vec2 o = abs(p - uStill[k]); if (max(o.x, o.y) < 0.51 * uTremorC) return vec3(0.0); } // a corner of a cell that its Seal keeps still
   float d = distance(p, uTremor.xy), s = uTremorT - d / (%SPEED% * uTremorC);
   if (s <= 0.0 || d >= uTremor.z) return vec3(0.0);
   float edge = 1.0 - smoothstep(uTremor.z * 0.7, uTremor.z, d), k = uTremor.w * edge * uTremorC, ring = (s - 0.13) / 0.09;
@@ -1754,7 +1878,7 @@ vec3 tremorAt(vec2 p) {
   m.y += %LIFT% * uTremorC * min(1.0, length(m) / (0.02 * uTremorC));
   return m;
 }
-`.replaceAll('%HALF%', (SIZE / 2).toFixed(4)).replace('%LIFT%', lift.toFixed(4)).replace('%SPEED%', TREMOR.speed.toFixed(2)).replace('%SIDE%', TREMOR.side.toFixed(3)).replace('%SECONDS%', TREMOR.seconds.toFixed(2)).replace('%UP%', TREMOR.up.toFixed(3)) + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+`.replaceAll('%STILL%', String(STILL)).replaceAll('%HALF%', (SIZE / 2).toFixed(4)).replace('%LIFT%', lift.toFixed(4)).replace('%SPEED%', TREMOR.speed.toFixed(2)).replace('%SIDE%', TREMOR.side.toFixed(3)).replace('%SECONDS%', TREMOR.seconds.toFixed(2)).replace('%UP%', TREMOR.up.toFixed(3)) + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
   if (uTremor.w > 0.0) { mvPosition.xyz += mat3(viewMatrix) * tremorAt((modelMatrix * vec4(transformed, 1.0)).xz); gl_Position = projectionMatrix * mvPosition; }`);
   };
   mat.customProgramCacheKey = () => `tremor ${lift}`;
@@ -1766,6 +1890,7 @@ function tremorNow(now) { // before each picture; true while it lasts
   if (on) {
     const u = SIZE / N, [i, j] = tremor.cell;
     tremorU.uTremor.value.set(coord(i) + u / 2, coord(j) + u / 2, TREMOR.reach[tremor.size] * u, tremorU.uTremor.value.w); tremorU.uTremorT.value = t; tremorU.uTremorC.value = u;
+    const still = tremor.still || []; tremorU.uStillN.value = still.length; still.forEach(([a, b], k) => tremorU.uStill.value[k].set(coord(a) + u / 2, coord(b) + u / 2));
   }
   return !!tremor;
 }
@@ -1773,7 +1898,7 @@ const planetFx = []; // { kind: 'tornado' | 'earthquake' | 'fire', cell, t0 }: t
 const catProgress = (c, now) => Math.min(1, Math.max(0, (now - c.t0) / ((c.t1 || c.t0 + CATASTROPHE_SECONDS * 1000) - c.t0)));
 function quakeOffset(e, now) {
   const c = catastropheOf(e, now);
-  if (!c || c.kind !== 'earthquake' || (tremor && c.t0 === tremor.t0)) return 0; // in the planet's the ground moves it; a critter's makes the block jump
+  if (!c || c.kind !== 'earthquake' || c.sealed || (tremor && c.t0 === tremor.t0)) return 0; // in the planet's the ground moves it; a critter's makes the block jump
   const k = catProgress(c, now), t = (now - c.t0) / 1000;
   return 0.07 * (SIZE / N) * Math.sin(t * 42) * Math.sin(Math.PI * k); // about a quarter unit at the default density
 }
@@ -1959,14 +2084,14 @@ function drawPollution(F, p, now) {
 function drawFire(F, sites, c, now) {
   const t = (now - c.t0) / 1000, env = Math.sin(Math.PI * catProgress(c, now)), tmp = new THREE.Color();
   sites.forEach(({ x, z, top, sub }, s) => {
-    for (let p = 0; p < 18; p++) { // flames: rise, shrink, cool from yellow to red
+    if (!c.sealed) for (let p = 0; p < 18; p++) { // flames: rise, shrink, cool from yellow to red
       const h = (n) => hash01(s * 13.1 + p * 7.7 + n * 3.3), ph = (t * 1.6 + h(1)) % 1, a = h(2) * Math.PI * 2, rad = sub * 0.3 * (1 - ph * 0.6) * h(3);
       const size = sub * (0.2 * (1 - ph) + 0.06) * env * (0.8 + 0.4 * h(4));
       F.box(x + Math.cos(a) * rad, z + Math.sin(a) * rad, size, size, top - sub * 0.1 + ph * sub * 1.1 * env, size, FX.flame[ph < 0.3 ? 0 : ph < 0.65 ? 1 : 2]);
     }
-    for (let p = 0; p < 9; p++) { // smoke: rises higher, grows, drifts, lightens
+    for (let p = 0; p < (c.sealed ? 22 : 9); p++) { // smoke: rises higher, grows, drifts, lightens; a Seal leaves only a thick column of it
       const h = (n) => hash01(s * 5.3 + p * 11.9 + n * 2.1), ph = (t * 0.55 + h(1)) % 1, size = sub * (0.14 + ph * 0.4) * env;
-      F.box(x + (h(2) - 0.5) * sub * 0.3 + ph * sub * 0.5, z + (h(3) - 0.5) * sub * 0.3, size, size, top + sub * 0.6 + ph * sub * 2.6 * env, size, tmp.copy(FX.smoke[0]).lerp(FX.smoke[1], ph));
+      F.box(x + (h(2) - 0.5) * sub * 0.3 + ph * sub * 0.5, z + (h(3) - 0.5) * sub * 0.3, size, size, top + sub * (c.sealed ? 0 : 0.6) + ph * sub * (c.sealed ? 3.6 : 2.6) * env, size, tmp.copy(FX.smoke[0]).lerp(FX.smoke[1], ph));
     }
   });
 }
@@ -2524,13 +2649,34 @@ function noteLand(i, j, was, d, why) {
   landHist.set(`${i},${j}`, { left, list: [...(same ? list.slice(0, -1) : list), { ev: left > 0 ? 'took' : 'bad', d: d + (same ? last.d : 0), ...(why ? { why } : {}) }] });
 }
 // A settle died and its land is not rolled again: its history stays with the badland.
-function buryIn(e, why) { landHist.set(cellKey(e), { left: richAt(...e.cell), list: [...(e.hist || []), { ...clockNow(e), ev: 'bad', why }] }); }
+function buryIn(e, why) {
+  if (why !== 'razed' && why !== 'missile' && sealsLand(...e.cell)) return; // the Badland Seal of the land it stood on; not against the player's own hand or missile
+  seals.delete(cellKey(e));
+  landHist.set(cellKey(e), { left: richAt(...e.cell), list: [...(e.hist || []), { ...clockNow(e), ev: 'bad', why }] });
+}
 const addRichness = (i, j, d, why = null) => { // index first: richIndex may replace the array
   const k = richIndex(i, j), was = richness[k];
   richness[k] += d;
   if (d < 0 && !hasEntity(i, j)) noteLand(i, j, was, d, why?.why);
   if (why && (was > 0) !== (richness[k] > 0)) richPending.push({ cell: [i, j], d, ...why });
+  if (was > 0 && richness[k] <= 0) becamePoor(i, j, why);
 };
+// The land or the settle on it has just run out: the Badland Seal, the Poverty Seal. Not by the player's own tap.
+const OWN_TAP = ['collect', 'invest', 'arm'];
+function becamePoor(i, j, why) {
+  const own = !why || OWN_TAP.includes(why.why), e = settleOn(i, j);
+  if (!e) { if (own || !sealsLand(i, j)) seals.delete(`${i},${j}`); return; } // a badland keeps no Seal
+  const paid = sealAt(i, j, 'poverty')?.paid;
+  if (own || why.dying || !useSeal(i, j, 'poverty', performance.now(), false)) return;
+  addRichness(i, j, Math.ceil(paid * SEAL_BACK), { why: 'sealed' });
+  showGain([i, j]);
+}
+function sealsLand(i, j) { // true: its Seal rolled it again instead of leaving a badland
+  if (!useSeal(i, j, 'badland', performance.now(), false)) return false;
+  rerollCell(i, j);
+  critterFx.push({ kind: 'heal', cell: [i, j], t0: performance.now() }); startCritterLoop();
+  return true;
+}
 function flushRich() {
   for (const p of richPending.splice(0)) {
     const e = entities.find((o) => o.type === 'settle' && o.cell[0] === p.cell[0] && o.cell[1] === p.cell[1]);
@@ -2688,6 +2834,7 @@ function growSettles(dt, now = performance.now()) {
       return CORP_STAGE;
     }
     const kind = roll === 1 && st > 0 && naturalDisasters ? pickCatastrophe(e) : null; // its own disasters: fire or vandals, if they come (0.92)
+    if (kind && sealStops(e, kind, now)) return st;
     if (kind) { // it takes all the richness of its cell (0.79; 1 before) and an age; the old age shows while it plays
       const all = Math.max(0, richAt(e.cell[0], e.cell[1])), rich = richAt(e.cell[0], e.cell[1]);
       if (all) addRichness(e.cell[0], e.cell[1], -all, { why: 'disaster', kind });
@@ -2723,7 +2870,7 @@ function growSettles(dt, now = performance.now()) {
     if (st === 2) { // a Residential: 1 consumes 1 from a side cell that is not poor, at random; while a supplier opens the gate (0.50), 2-3 its people work next door and 4 it earns 1 for itself, nothing for them (0.77)
       if (reach === 1) {
         const rich = sideCells(i, j).filter(([a, b]) => { const o = settleOn(a, b); return !isPoor(a, b) && (!o || (isUrban(o) && [1, 2].includes(settleStage(o)))); }); // never below 0; only from land, a Farm or a Residential (0.77; towers safe too since 0.78)
-        if (rich.length) { const q = rich[pickSide(rich.length)]; addRichness(...q, -1, { why: 'demand', roll }); showFlow(q, [i, j], 'drain', now); }
+        if (rich.length) { const q = rich[pickSide(rich.length)]; if (settleOn(...q) || !useSeal(i, j, 'treatment', now)) { addRichness(...q, -1, { why: 'demand', roll }); showFlow(q, [i, j], 'drain', now); } } // its Treatment Plant is for the land only
         else if (!isPoor(i, j)) { addRichness(i, j, -1, { why: 'needs', roll }); showLoss([i, j], now); } // nothing left around it to take: it lives off its own (0.82)
       } else if (!isPoor(i, j) && besideRich(i, j, SUPPLIES_CITY)) {
         if (reach === 3) { addRichness(i, j, 1, { why: 'wages', roll }); showGain([i, j], now); }
@@ -2808,21 +2955,25 @@ function planetStrikes(kind, [ci, cj], size = 1, now = performance.now()) {
   const cells = [], hit = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (QUAKE_REACH[size](Math.abs(i - ci), Math.abs(j - cj))) cells.push([i, j]);
   const on = cells.map(([i, j]) => settleOn(i, j)); // as they were before it
+  const still = [], seal = SEAL_OF[kind];
   logEvent(kind === 'tornado' ? 'TORNADO' : 'EARTHQUAKE', [ci, cj], `${kind === 'tornado' ? '' : `d4: ${size}, `}settles in its way: ${on.filter(Boolean).length} of ${cells.length} cells`);
   cells.forEach(([i, j], k) => {
     const e = on[k];
-    if (e) { if (settleStage(e) < CORP_STAGE) { if (!e.res) hit.push(e); planetHits(e, kind, now); } return; }
+    if (e) { if (settleStage(e) >= CORP_STAGE) return; if (sealStops(e, kind, now)) still.push([i, j]); else { if (!e.res) hit.push(e); planetHits(e, kind, now); } return; }
+    const sealed = useSeal(i, j, seal, now);
+    if (sealed) still.push([i, j]);
     planetFx.push({ kind, cell: [i, j], t0: now + (kind === 'earthquake' ? 1000 * Math.hypot(i - ci, j - cj) / TREMOR.speed : 0) }); // the dust follows the wave
+    if (sealed) return;
     if (kind === 'tornado') { const r = richAt(i, j), left = isPoor(i, j) ? r : tornadoLeaves(r); if (left < r) addRichness(i, j, left - r, { why: 'tornado' }); }
     else { if (isPoor(i, j)) critterFx.push({ kind: 'heal', cell: [i, j], t0: now }); rerollCell(i, j); }
   });
-  if (kind === 'earthquake') { tremor = { cell: [ci, cj], size, t0: now }; shakeAt = now; shakeSize = TREMOR.view[size]; shakeLong = TREMOR.long[size]; }
+  if (kind === 'earthquake') { tremor = { cell: [ci, cj], size, t0: now, still }; shakeAt = now; shakeSize = TREMOR.view[size]; shakeLong = TREMOR.long[size]; }
   flushRich();
   if (hit.length && tool === 'cell') {
     const gone = hit.filter((e) => !entities.includes(e)).length, one = hit.length === 1;
     cellMsg(`${CATASTROPHES[kind]}! ${!one ? `${hit.length} settles were hit` : gone ? 'An empty settle is gone' : 'A settle lost an age'}`, 'err', one && !gone ? hit[0].cell : null);
-  } else if (tool === 'cell' && on.some(isReservoir)) cellMsg(`${CATASTROPHES[kind]}! A Reservoir was hit`, 'err', null);
-  else if (kind === 'earthquake' && tool === 'cell') cellMsg('Earthquake!', '', null); // far from the town it went unseen (0.99)
+  } else if (tool === 'cell' && on.some((e, k) => isReservoir(e) && !still.some((q) => `${q}` === `${cells[k]}`))) cellMsg(`${CATASTROPHES[kind]}! A Reservoir was hit`, 'err', null);
+  else if (kind === 'earthquake' && tool === 'cell' && !still.some((q) => settleOn(...q))) cellMsg('Earthquake!', '', null); // far from the town it went unseen (0.99)
   rebuildSettles(); requestRender(); startGrowAnim(); save(false);
   return { kind, cell: [ci, cj], cells, hit };
 }
@@ -2847,7 +2998,7 @@ function planetHits(e, kind, now, ev = 'down') { // also Yelloot's flames (0.93)
 const protegesOf = (e) => sideCells(...e.cell).filter((q) => !hasEntity(...q));
 function reservoirClock(e, d20, now) { // true: a disaster took an age
   const [i, j] = e.cell, st = settleStage(e), kind = d20 === 1 && naturalDisasters ? pickCatastrophe(e) : null;
-  if (kind) {
+  if (kind && !sealStops(e, kind, now)) { // stopped, it does its work as on any other clock
     reservoirFalls(e, kind, now);
     if (tool === 'cell') cellMsg(`${CATASTROPHES[kind]}! A Reservoir ${st === 2 ? 'lost an age' : 'is gone'}`, 'err', st === 2 ? e.cell : null);
     return true;
@@ -2874,7 +3025,7 @@ function reservoirClock(e, d20, now) { // true: a disaster took an age
 function reservoirFalls(e, kind, now, ev = 'down') {
   const [i, j] = e.cell, st = settleStage(e), key = cellKey(e), rich = richAt(i, j), prev = catastropheOf(e, now);
   catastrophes.set(key, { kind, t0: now, from: prev ? prev.from : st, rich: prev && prev.rich !== undefined ? prev.rich : rich });
-  if (rich > 0) { addRichness(i, j, -rich, { why: 'disaster', kind }); showLoss(e.cell, now); }
+  if (rich > 0) { addRichness(i, j, -rich, { why: 'disaster', kind, ...(st === 1 ? { dying: true } : {}) }); showLoss(e.cell, now); }
   if (kind === 'fire') { // it spreads
     const near = protegesOf(e).filter((q) => !isPoor(...q) && !cellUnderWater(...q));
     for (let n = FIRE_SPREAD[rollD4()]; n > 0 && near.length; n--) {
@@ -2922,6 +3073,7 @@ function farmTick(e, roll, now, stays = true) {
     const land = roll === 4 ? sides.filter(([a, b]) => !hasEntity(a, b) && !isPoor(a, b)) : [];
     if (!land.length) return false;
     const q = land[pickSide(land.length)];
+    if (useSeal(i, j, 'treatment', now)) return false;
     addRichness(...q, -1, { why: 'fed' });
     addRichness(i, j, 1, { why: 'forage', roll });
     showFlow(q, [i, j], 'drain', now);
@@ -3115,7 +3267,7 @@ function selectSettle(key) {
   requestRender();
 }
 let cvHistKey = '';
-const HIST_TONE = { up: 'good', down: 'bad', poll: 'bad', critter: 'bad', removed: 'good', poor: 'poor', rich: 'good', invest: 'good', bless: 'good', star: 'good', supply: 'good', bad: 'poor' };
+const HIST_TONE = { up: 'good', down: 'bad', poll: 'bad', critter: 'bad', removed: 'good', poor: 'poor', rich: 'good', invest: 'good', bless: 'good', star: 'good', supply: 'good', seal: 'good', bad: 'poor' };
 const histTone = (x) => x.ev === 'market' ? (x.n > 0 ? 'good' : x.n < 0 ? 'bad' : '') : HIST_TONE[x.ev] || '';
 const richWhy = (x) => x.why === 'disaster' ? (CATASTROPHES[x.kind] || 'disaster') : (RICH_WHY[x.why] || [''])[0];
 const withWhy = (head, x) => richWhy(x) ? `${head} · ${richWhy(x)}` : head;
@@ -3127,6 +3279,7 @@ const histText = (x) => x.ev === 'found' ? (x.poor ? 'Founded · poor land' : 'F
   : x.ev === 'up' ? `↑ ${ageLabel(x.to, x.mil, x.res)}`
   : x.ev === 'star' ? `★ Star ${x.n} of ${MIL_STARS}`
   : x.ev === 'supply' ? `+${x.n} · from the vault`
+  : x.ev === 'seal' ? `${SEALS[x.seal]?.[0] || 'Seal'} · ${x.n === SEAL_USES ? 'bought' : x.n ? `used, ${x.n} left` : 'used up'}`
   : x.ev === 'market' ? `Investments · ${x.n > 0 ? '+' : x.n < 0 ? '−' : ''}${Math.abs(x.n)}`
   : x.ev === 'invest' ? `↑ ${ageLabel(x.to, x.mil, x.res)} · invested`
   : x.ev === 'bless' ? (x.n ? `Apex blessing ↑ ${AGE_LABELS[x.to]}` : 'Apex blessing · no change')
@@ -3203,6 +3356,31 @@ function cvStars(e) {
   box.innerHTML = Array.from({ length: MIL_STARS }, (_, k) => `<svg viewBox="0 0 16 16"${k < n ? ' class="on"' : ''} aria-hidden="true"><path d="M8 1l2.100 4.500 4.900.6-3.600 3.400.9 4.900L8 12l-4.300 2.400.9-4.900L1 6.100l4.900-.6z"/></svg>`).join('');
   box.setAttribute('aria-label', `Stars: ${n} of ${MIL_STARS}`);
 }
+// The Seals of a cell: what it owns, always, and what is for sale there.
+function cvSeals(cell) {
+  const box = $('cvSeals'), own = cell ? seals.get(`${cell[0]},${cell[1]}`) || {} : {}, sale = cell ? sealsFor(...cell) : [];
+  const list = Object.keys(SEALS).filter((k) => own[k] || sale.includes(k)).map((k) => [k, own[k] ? own[k].n : 0, own[k] ? '' : sealPrice(...cell, k)]);
+  const key = JSON.stringify(list);
+  box.hidden = !list.length;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.replaceChildren(...list.map(([k, n, price]) => {
+    const b = document.createElement('button'), [name, , , glyph] = SEALS[k];
+    b.className = `seal-slot${n ? ' own' : ''}${n && glyph ? ' white' : ''}`; b.dataset.seal = k;
+    b.setAttribute('aria-label', n ? `${name}: ${n} of ${SEAL_USES} left` : `${name}: ${price} richness points from the vault`);
+    b.innerHTML = `${sealDisc(k, n)}<b>${price}</b>`;
+    return b;
+  }));
+}
+function tapSeal(kind) {
+  const c = cardCell(), b = $('cvSeals').querySelector(`[data-seal="${kind}"]`);
+  if (!c || !b || sealAt(...c, kind)) return;
+  const price = sealPrice(...c, kind);
+  if (buySeal(...c, kind)) { if (!document.hidden) flyFromVault(price, c, 3, '', $('cvSeals').querySelector(`[data-seal="${kind}"]`)); return; }
+  if (price <= vault) return;
+  $('vault').animate([{ color: '#e03131', transform: 'scale(1)' }, { color: '#e03131', transform: 'scale(1.18)' }, { color: '#e03131', transform: 'scale(1)' }], { duration: 420, iterations: 2 }); // it cannot be paid
+  b.animate([{ opacity: 1 }, { opacity: 0.15 }, { opacity: 1 }], { duration: 280, iterations: 3 });
+}
 // What a military settle lacks to do its work (0.94): ammunition for a Watch Tower, a platoon or a helicopter for a facility with none out.
 const UNIT_NAMES = { soldiers: 'platoon', heli: 'helicopter' };
 function milLacks(e) { // { n, what } or null
@@ -3254,6 +3432,7 @@ function updateCellView() {
   cvNext(e);
   cvStars(e);
   cvGive(e);
+  cvSeals(cell);
   cvBoard(e);
   cvClocks(isDistrict(e) ? market.clock : e ? e.clocks || 0 : null); // a district shows the market's clock
   const actsRow = () => { $('cvActs').hidden = $('cvAct').hidden && $('cvMil').hidden && $('cvRes').hidden; };
@@ -4130,6 +4309,7 @@ function spawnCritter(cell = null, now = performance.now(), why = '') {
 function critterStrike(e, now = performance.now()) {
   if (e.res && settleStage(e) < 2) return false; // a Provider is left alone
   const st = settleStage(e), key = cellKey(e), kind = st === 0 || critterRand() < 0.5 ? 'earthquake' : 'fire';
+  if (sealStops(e, kind, now, 'critter')) return true; // nothing is wrecked, so no ruins go back to the land
   const prev = catastrophes.get(key);
   catastrophes.set(key, { kind, t0: now, from: prev && now < (prev.t1 || prev.t0 + CATASTROPHE_SECONDS * 1000) ? prev.from : st });
   if (!e.res || richAt(...e.cell) < RES_FULL) addRichness(e.cell[0], e.cell[1], 1, { why: 'ruins' });
@@ -4497,6 +4677,7 @@ function yellowScare(c, now, by) {
 function yellowBurns(c, now) {
   const e = settleOn(...c.cell);
   if (!yellowPrey(e)) return false;
+  if (sealStops(e, 'fire', now, 'critter')) { c.hits++; return true; } // it counts as one of its hits
   planetHits(e, 'fire', now, 'critter');
   flushRich();
   c.hits++;
@@ -5286,6 +5467,7 @@ function combat(u, c, now) {
   if (base) { addRichness(...base.cell, -1, { why: 'battle' }); showLoss(base.cell, now); } // each d4 costs its Garrison 1, below 0 too (0.87)
   if (roll === 1) {
     if (held) return false;
+    if (base && useSeal(...base.cell, 'health', now)) { critterFx.push({ kind: 'heal', cell: [...u.cell], t0: now }); return false; } // he stands up again
     if (!heli && --u.n > 0) { critterFx.push({ kind: 'blood', cell: [...u.cell], t0: now }); return false; } // one soldier falls (0.87)
     loseUnit(u, now);
     logEvent(heli ? 'helicopter lost' : 'platoon lost', u.home);
@@ -5330,6 +5512,7 @@ function missileStrike([i, j], now = performance.now()) {
     if (dead.length) { entities = entities.filter((e) => !dead.includes(e)); growing.delete(`${a},${b}`); catastrophes.delete(`${a},${b}`); }
     const k = richIndex(a, b), was = richness[k];
     richness[k] = dead.length ? 0 : Math.min(0, was);
+    if (!dead.length && was > 0) seals.delete(`${a},${b}`);
     if (dead.length) buryIn(dead[0], 'missile'); else if (was > 0) noteLand(a, b, was, -was, 'missile');
   }
   for (const q of fallen) corporateCollapse(q);
@@ -5824,7 +6007,7 @@ function giveRichness(e) {
 function rebirth() {
   pushUndo({ ...snapshot(), pollution, broker });
   entities = entities.filter((e) => e.type !== 'settle');
-  rollAllRichness(); // also ends the re-roll timers
+  rollAllRichness(); seals.clear(); // also ends the re-roll timers
   cutChain(); vault = 0; broker = 0; pollution = 0; market = newMarket(); chartLock = null;
   updatePopulationUI();
   growing.clear(); catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0;
@@ -7257,7 +7440,7 @@ function loadBrush() {
 const undoStack = [], redoStack = [];
 function snapshot() {
   if (richness.length !== N * N) rollAllRichness();
-  return { N, H: H.slice(), groups: cloneGroups(groups), tags: tags.slice(), properties: cloneProps(properties), entities: cloneEntities(entities), richness: richness.slice(), richRecover: [...richRecover], landHist: new Map(landHist), vault };
+  return { N, H: H.slice(), groups: cloneGroups(groups), tags: tags.slice(), properties: cloneProps(properties), entities: cloneEntities(entities), richness: richness.slice(), richRecover: [...richRecover], landHist: new Map(landHist), seals: cloneSeals(seals), vault };
 }
 function pushUndo(s) {
   undoStack.push(s);
@@ -7292,6 +7475,7 @@ function applySnapshot(s) {
   }
   if (s.exact) units = units.filter((u) => ![].concat(s.exact).includes(`${u.home[0]},${u.home[1]}`) || facilityOn(u.home, u.kind)); // a facility undone takes its unit with it (0.99)
   if (s.richness) { richness = s.richness.slice(); richRecover = new Map(s.richRecover || []); landHist = new Map(s.landHist || []); } // Undo / Redo restore richness
+  if (s.seals) seals = cloneSeals(s.seals); // without the quarters used since (useSeal)
   if (Number.isInteger(s.pollution)) pollution = s.pollution; // only Rebirth and Load carry it
   if (Number.isInteger(s.broker)) broker = s.broker; // the same
   if (Number.isInteger(s.vault)) { cutChain(); vault = s.vault; updatePopulationUI(); }
@@ -7311,6 +7495,7 @@ function undo() {
   logEvent('undo');
   const s = undoStack.pop(), back = snapshotLike(s);
   if (s.exact) back.exact = s.exact;
+  if (s.seal) back.seal = s.seal;
   redoStack.push(back);
   applySnapshot(s);
   syncUndoButtons();
@@ -7320,6 +7505,7 @@ function redo() {
   logEvent('redo');
   const s = redoStack.pop(), back = snapshotLike(s);
   if (s.exact) back.exact = s.exact;
+  if (s.seal) back.seal = s.seal;
   undoStack.push(back);
   applySnapshot(s);
   syncUndoButtons();
@@ -7348,6 +7534,7 @@ $('cvRichBtn').addEventListener('click', () => {
 });
 $('broker').addEventListener('click', emptyBroker);
 $('cvLock').addEventListener('click', toggleChartLock);
+$('cvSeals').addEventListener('click', (ev) => { const b = ev.target.closest('.seal-slot'); if (b) tapSeal(b.dataset.seal); });
 $('cvHeal').addEventListener('click', () => { const c = cardCell(); if (c && isPoor(c[0], c[1])) healCell(c[0], c[1]); });
 $('cvGive').addEventListener('click', () => giveRichness(cardSettle()));
 buildBoard();
@@ -7369,8 +7556,8 @@ densityInput.addEventListener('input', () => {
   groups = cloneGroups(src.groups);
   entities = n === src.N ? cloneEntities(src.entities) : resampleEntities(src.entities, src.N, n);
   if (n !== src.N) { critters = []; critterFx = []; flows = []; clearUnits(); critterFlags = null; } // critters do not survive a density change
-  if (n === src.N) { richness = src.richness.slice(); richRecover = new Map(src.richRecover); landHist = new Map(src.landHist); }
-  else { N = n; rollAllRichness(); catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0; } // the cells changed size: every cell is rolled again
+  if (n === src.N) { richness = src.richness.slice(); richRecover = new Map(src.richRecover); landHist = new Map(src.landHist); seals = cloneSeals(src.seals); }
+  else { N = n; rollAllRichness(); seals.clear(); catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0; } // the cells changed size: every cell is rolled again
   if (n !== src.N) {
     for (const g of groups) g.vertices = resampleSet(g.vertices.map(([i, j]) => j * (src.N + 1) + i), src.N, n).map((v) => [v % (n + 1), Math.floor(v / (n + 1))]);
   }
@@ -8231,6 +8418,7 @@ function editorState() {
     richness: Array.from(richness.length === N * N ? richness : (rollAllRichness(), richness)),
     richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), // [[i, j, seconds left]]
     landHist: landStories(),
+    seals: sealsState(),
     budget: +budget.toFixed(3),
     vault,
     broker,
@@ -8243,7 +8431,7 @@ function editorState() {
 // budget, groups, tags or properties (each player starts empty, with richness rolled on their device).
 function landState() {
   const s = editorState();
-  for (const k of ['richness', 'richRecover', 'budget', 'vault', 'broker', 'pollution', 'actors']) delete s[k];
+  for (const k of ['richness', 'richRecover', 'seals', 'budget', 'vault', 'broker', 'pollution', 'actors']) delete s[k];
   return { ...s, entities: [], tags: [], properties: {}, groups: [], publishedAt: new Date().toISOString() };
 }
 function exportGlb({ landOnly = false } = {}) {
@@ -8325,7 +8513,7 @@ function validDef(n, p) {
 function readHist(h) {
   const age = (v) => Number.isInteger(v) && v >= 0 && v <= APEX_STAGE;
   return (Array.isArray(h) ? h : []).filter((x) => x && HIST_EVENTS.includes(x.ev) && ((Number.isInteger(x.c) && x.c >= 0 && Number.isInteger(x.t) && x.t >= 0 && x.t < SETTLE_TICKS) || (x.c === undefined && ['took', 'bad'].includes(x.ev))))
-    .map((x) => ({ ...(x.c === undefined ? {} : { c: x.c, t: x.t }), ev: x.ev, ...(typeof x.kind === 'string' && (x.kind in CATASTROPHES) ? { kind: x.kind } : {}), ...(age(x.to) ? { to: x.to } : {}), ...(Number.isInteger(x.n) && x.n >= (x.ev === 'market' ? -9999 : 0) && x.n <= (['supply', 'market'].includes(x.ev) ? 9999 : 3) ? { n: x.n } : {}),
+    .map((x) => ({ ...(x.c === undefined ? {} : { c: x.c, t: x.t }), ev: x.ev, ...(typeof x.kind === 'string' && (x.kind in CATASTROPHES) ? { kind: x.kind } : {}), ...(age(x.to) ? { to: x.to } : {}), ...(Number.isInteger(x.n) && x.n >= (x.ev === 'market' ? -9999 : 0) && x.n <= (['supply', 'market'].includes(x.ev) ? 9999 : x.ev === 'seal' ? SEAL_USES : 3) ? { n: x.n } : {}), ...(typeof x.seal === 'string' && Object.hasOwn(SEALS, x.seal) ? { seal: x.seal } : {}),
       ...(Number.isInteger(x.d) && x.d && Math.abs(x.d) <= 9999 ? { d: x.d } : {}), ...(x.why in RICH_WHY ? { why: x.why } : {}),
       ...(Number.isInteger(x.roll) && x.roll >= 1 && x.roll <= 4 ? { roll: x.roll } : {}), ...(x.poor === true ? { poor: true } : {}), ...(x.res === true && x.to <= 2 ? { res: true } : x.mil === true && x.to <= SETTLE_MAX_STAGE ? { mil: true } : {}) }));
 }
@@ -8409,6 +8597,7 @@ function applyState(s) {
   }
   landHist = new Map();
   for (const r of Array.isArray(s.landHist) ? s.landHist : []) if (Array.isArray(r) && r.slice(0, 3).every(Number.isInteger) && r[0] >= 0 && r[1] >= 0 && r[0] < s.N && r[1] < s.N) landHist.set(`${r[0]},${r[1]}`, { left: r[2], list: readHist(r[3]) });
+  seals = readSeals(s.seals, s.N);
   budget = Number.isFinite(s.budget) ? Math.min(BUDGET_MAX, Math.max(0, s.budget)) : 0; // files without it start empty
   cutChain();
   vault = Number.isInteger(s.vault) && s.vault > 0 ? s.vault : 0;
@@ -8663,7 +8852,7 @@ function save(edit = true) {
   if (edit && !dirty) { dirty = true; updateDocName(); }
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({ N, H: Array.from(H, (h) => +h.toFixed(3)), water, strata, tags, properties, groups, entities,
-      richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), landHist: landStories(), budget: +budget.toFixed(3), vault, broker, pollution, market: marketState(), actors: actorsState(), name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
+      richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), landHist: landStories(), seals: sealsState(), budget: +budget.toFixed(3), vault, broker, pollution, market: marketState(), actors: actorsState(), name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
   } catch { /* storage full or blocked */ }
 }
 function load() {
@@ -8775,6 +8964,7 @@ resize();
 
 // Small handle for automated checks.
 window.terrainBuilder = {
+  get seals() { return seals; }, SEALS, SEAL_USES, SEAL_BACK, SEAL_PRICE, sealsFor, sealPrice, sealAt, buySeal, useSeal, tapSeal, sealsState, buryIn, combat, yellowBurns, addRichness, undo, redo,
   RES_PRICE, RES_FULL, RES_LABELS, FIRE_SPREAD, reserveSettle, canReserve, isReservoir, isPosted, reservoirClock, reservoirFalls, protegesOf, critterGrudge, critterGaze, provoke, setFill(fn) { rollFill = fn || (() => RES_FULL - (Math.random() < 0.5 ? 1 : 0)); }, setTornado(fn) { rollTornado = fn || (() => 1 + Math.floor(planetRand() * 4)); }, HERO_SIZE,
   earnStar, towerAttack, TOWER_SAYS, towerShots, ageOpen, setAgesOpen(on) { agesOpen = on; urbanKey = ''; updateUrbanUI(); updateCellView(); },
   get N() { return N; }, SIZE, get H() { return H; }, camera, canvas, brush, get projection() { return projection; }, viewCam,
