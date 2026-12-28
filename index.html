@@ -35,13 +35,11 @@
   .ui { position: fixed; z-index: 2; user-select: none; }
   /* the Age Level (1.06): a row over everything else; --age is the room it takes, only while playing */
   body { --age: 0px; } body.cell-mode { --age: 30px; }
-  @media (max-width: 640px) { body.cell-mode { --age: 26px; } } @media (max-height: 460px) { body.cell-mode { --age: 14px; } }
   #ageRow { position: fixed; z-index: 3; top: 4px; left: 0; right: 0; height: 28px; overflow: hidden; pointer-events: none; color: var(--ink);
     background: linear-gradient(90deg, rgba(255, 255, 255, 0) max(0px, 50% - 430px), rgba(255, 255, 255, 0.85) max(24%, 50% - 230px), rgba(255, 255, 255, 0.85) min(76%, 50% + 230px), rgba(255, 255, 255, 0) min(100%, 50% + 430px)); }
   #ageRow[hidden] { display: none; }
   #ageRow span, #ageRow i { position: absolute; left: 50%; top: 50%; white-space: nowrap; line-height: 1; }
   #ageRow span { font-weight: 500; } #ageRow span.now { font-weight: 700; } #ageRow i { width: 1.5px; height: 9px; background: currentColor; }
-  @media (max-width: 640px) { #ageRow { top: 5px; height: 24px; } } @media (max-height: 460px) { #ageRow { top: 1px; height: 21px; } }
   #leftCol { top: calc(14px + var(--age)); left: 14px; width: 290px; display: flex; flex-direction: column; gap: 14px; }
   #rightCol {
     top: 56px; right: 14px; width: 300px; display: flex; flex-direction: column; gap: 12px;
@@ -79,8 +77,13 @@
   #settings .menu-list button { min-height: 36px; padding: 4px 8px; font-weight: 600; cursor: pointer; }
   #settings .set-title { padding: 4px 8px 5px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); }
   #settings .menu-list button + button { margin-top: 2px; }
+  #settings .set-version { margin-top: 5px; padding: 7px 8px 3px; border-top: 1px solid #eef2f6; font-size: 12px; color: #6f8799; } /* the version (1.07): it was at the bottom right */
   #cellSide { top: calc(62px + var(--age)); right: 14px; width: 300px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-  #cellSide > .card { pointer-events: auto; }
+  :root { --glass: rgba(255, 255, 255, 0.8); }
+  #cellSide > .card { pointer-events: auto; background: var(--glass); }
+  /* X (1.07): closes the card, and the cell stays selected; on its corner, clear of the pills */
+  #cvClose { position: absolute; z-index: 1; top: -7px; right: -7px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; color: var(--muted); box-shadow: 0 1px 5px rgba(23, 64, 107, 0.3); cursor: pointer; touch-action: manipulation; }
+  #cvClose::after { content: ''; position: absolute; inset: -8px; } #cvClose:hover { color: var(--ink); } #cvClose svg { width: 10px; height: 10px; display: block; }
   /* City Builder (the public, play-only edition): the editing controls are gone */
   body.city .builder-only { display: none !important; }
   /* City Builder layout (every device): the budget, Play | Pause and population top left; under them a column of
@@ -95,12 +98,11 @@
   #cityTools button:hover { background: #fff; color: var(--ink); }
   #cityTools button[aria-pressed='true'] { color: var(--accent); background: #fff; box-shadow: 0 0 0 2px var(--accent), 0 2px 10px rgba(23, 64, 107, 0.12); }
   #cityTools button[hidden] { display: none; }
-  @media (max-height: 460px) { body.city #cityTools { display: grid !important; grid-template-columns: 40px 40px; } } /* a phone on its side: two columns, clear of the settle spots */
   #cityTools svg { width: 20px; height: 20px; display: block; }
   #fullscreenBtn .fs-exit { display: none; }
   #fullscreenBtn[aria-pressed='true'] .fs-exit { display: block; }
   #fullscreenBtn[aria-pressed='true'] .fs-enter { display: none; }
-  #actions button[hidden] { display: none; }
+  #actions button[hidden] { display: none; } #actions svg { width: 17px; height: 17px; display: none; } /* the icons are for phones */
   #cellSide[hidden] { display: none; }
   #cellView dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; margin: 0; align-items: center; font-size: 13px; }
   #cellView dt { color: var(--muted); }
@@ -196,7 +198,7 @@
   #cvSectors div { height: 44px; display: flex; align-items: center; padding: 0 0 0 4px; color: var(--ink); }
   #cvSectors svg { width: 24px; height: 24px; display: block; }
   #cvSectors .risky { color: #e03131; } #cvSectors .closed { color: #c3ccd5; }
-  #cvChart { grid-column: 2; grid-row: 3; position: relative; height: 176px; box-shadow: inset 0 0 0 1px #cfe0ec; border-radius: 6px; }
+  #cvChart { grid-column: 2; grid-row: 3; position: relative; height: 176px; background: rgba(255, 255, 255, 0.45); box-shadow: inset 0 0 0 1px #bcd0de; border-radius: 6px; }
   #cvSlots button { position: absolute; width: 25%; height: 25%; padding: 0; border: 0; border-radius: 0; background: none; cursor: default; touch-action: manipulation; }
   #cvSlots .now { background: #f0f7fb; } #cvSlots .open { cursor: pointer; } #cvSlots .open:active { background: #d3dbe2; } @media (hover: hover) { #cvSlots .open:hover { background: #dfe5ea; } #cvSlots .open:active { background: #cbd4dc; } } /* the running tick; gray: the slot that is chosen */
   #cvChart > svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; } #cvChart > svg, #cvDots { pointer-events: none; }
@@ -221,30 +223,28 @@
   @keyframes betWon { 40% { transform: scale(1.18); } } @keyframes betLost { to { background: #f08a8a; } }
   @media (prefers-reduced-motion: reduce) { #cvDots .bet, #cvDots .bet em { animation: none !important; } }
   #cellView.market #cvClocks { min-width: 40px; }
-  /* The lock of the chart (1.04), at its bottom left; the pills share its row */
-  #cvLock { grid-column: 1; grid-row: 4; width: 36px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  /* The lock of the chart (1.04), at its bottom right (1.07); the pills share its row */
+  #cvLock { grid-column: 2; grid-row: 4; justify-self: end; z-index: 1; width: 36px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   #cvLock[hidden] { display: none; } #cvLock svg { width: 18px; height: 18px; } #cvLock:hover { background: #eef3f7; } #cvLock[aria-pressed='true'] { background: var(--accent); color: #fff; }
-  #cellView.market .cv-foot { margin-top: -32px; min-height: 32px; padding-left: 48px; pointer-events: none; } #cellView.market .cv-foot > * { pointer-events: auto; } #cellView.market #cvActs { margin-top: 0; }
-  @media (max-height: 460px) { #cellView.market .cv-head { margin-bottom: 4px; } #cvSectors div { height: 32px; } #cvChart { height: 128px; } #cellView.market .cv-foot { display: none; } #cvLock { grid-row: 2; height: 24px; margin: -3px 0; z-index: 1; } } /* a phone on its side: the four rows fit */
+  #cellView.market .cv-foot { margin-top: -32px; min-height: 32px; padding-right: 44px; pointer-events: none; } #cellView.market .cv-foot > * { pointer-events: auto; } #cellView.market #cvActs { margin-top: 0; }
   #cellView.market ~ #histCard #cvHist { max-height: max(90px, min(240px, calc(100vh - 560px - var(--age)))); }
   .cv-foot { display: flex; align-items: flex-end; }
   #cvCoord { margin: 6px 0 0 auto; padding-left: 8px; font-size: 11.5px; line-height: 14px; color: var(--muted); opacity: 0.75; white-space: nowrap; font-variant-numeric: tabular-nums; } /* the cell, as the activity log writes it (0.88) */
   #cvActs { display: flex; gap: 8px; margin-top: 10px; }
   #cvActs[hidden] { display: none; }
   /* Seals (1.05): medallions in four quarters, gray while not owned, with their price under them */
-  #cvSeals { display: flex; flex-wrap: wrap; gap: 6px 5px; margin-top: 10px; }
+  #cvSeals { display: flex; flex-wrap: wrap; gap: 5px 4px; margin-top: 9px; }
   #cvSeals[hidden] { display: none; }
-  .seal-slot { width: 34px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; touch-action: manipulation; }
+  .seal-slot { width: 32px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; touch-action: manipulation; }
   .seal-slot:hover { background: none; } .seal-slot.own { cursor: default; }
-  @media (max-height: 460px) { #cellView.market #cvSeals { position: absolute; top: 0; right: calc(100% + 8px); width: 97px; margin: 0; padding: 10px 12px 6px; background: rgba(255, 255, 255, 0.95); border-radius: 12px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); } } /* a phone on its side: beside the chart, which fills the height */
-  .seal-disc { position: relative; display: block; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: conic-gradient(var(--seal) calc(var(--n) * 90deg), #d5dce3 0); }
+  .seal-disc { position: relative; display: block; width: 30px; height: 30px; margin: 0 auto; border-radius: 50%; overflow: hidden; background: conic-gradient(var(--seal) calc(var(--n) * 90deg), #c3cdd6 0); }
   .seal-disc::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#fff, #fff) 50% 0 / 1.5px 100% no-repeat, linear-gradient(#fff, #fff) 0 50% / 100% 1.5px no-repeat; } /* the four quarters */
-  .seal-disc i { position: absolute; inset: 6px; border-radius: 50%; background: #d5dce3; display: grid; place-items: center; color: #8593a1; }
-  .seal-disc svg { width: 17px; height: 17px; display: block; }
+  .seal-disc i { position: absolute; inset: 5px; border-radius: 50%; background: #c3cdd6; display: grid; place-items: center; color: #6c7b8a; }
+  .seal-disc svg { width: 15px; height: 15px; display: block; }
   .own .seal-disc i, .seal-up .seal-disc i { background: var(--seal); color: var(--glyph, #fff); }
   .own.white .seal-disc, .seal-up.white .seal-disc { box-shadow: inset 0 0 0 1.5px #d92020; }
   .seal-slot b { display: block; height: 14px; font-size: 11.5px; line-height: 14px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-  .seal-up { position: absolute; left: 0; top: 0; margin: -17px 0 0 -17px; filter: drop-shadow(0 2px 4px rgba(23, 64, 107, 0.35)); } /* a used one flies up from its settle */
+  .seal-up { position: absolute; left: 0; top: 0; margin: -15px 0 0 -15px; filter: drop-shadow(0 2px 4px rgba(23, 64, 107, 0.35)); } /* a used one flies up from its settle */
   .cv-rich-line { display: flex; align-items: center; gap: 5px; }
   .cv-rich-line .cv-pill { padding: 2px 7px; gap: 4px; } /* room for a long title beside Poor (Heal) (Richness) */
   #cvPoor { font-size: 13px; font-weight: 700; color: #8a6236; }
@@ -287,16 +287,15 @@
   .bd-seg.full .bd-fill { background: var(--accent); }
   #budget.snap .bd-fill { transition: none; }
   /* four divisions, one a tick (back in 0.74): 3 px gaps cut out of the bar */
-  #cvClock { height: 14px; border-radius: 7px; background: #e8edf2; overflow: hidden;
+  #cvClock { height: 14px; border-radius: 7px; background: rgba(23, 64, 107, 0.13); overflow: hidden;
     -webkit-mask: linear-gradient(90deg, #000 calc(100% - 3px), transparent 0) 0 0 / calc((100% + 3px) / 4) 100%; mask: linear-gradient(90deg, #000 calc(100% - 3px), transparent 0) 0 0 / calc((100% + 3px) / 4) 100%; }
   #cvClockFill { height: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
   #cvClockFill.snap { transition: none; }
   .menu .menu-title:disabled, .menu .menu-title:disabled:hover { opacity: 0.4; cursor: default; background: transparent; }
   .menu-title:disabled .menu-value { color: var(--muted); }
   /* bottom right, from the bottom up: title and version, the action buttons, the save name */
-  #brand { bottom: 9px; right: 16px; font-size: 12px; color: #6f8799; pointer-events: none; }
   #docName {
-    bottom: 76px; right: 16px; font-size: 12px; color: var(--muted); text-align: right; pointer-events: none;
+    bottom: 58px; right: 16px; font-size: 12px; color: var(--muted); text-align: right; pointer-events: none;
     white-space: nowrap; max-width: 420px; overflow: hidden; text-overflow: ellipsis;
   }
   #docName b { color: var(--muted); font-weight: 600; }
@@ -493,10 +492,10 @@
   .urban-spot.none { opacity: 0.45; }
   .urban-spot svg { width: 17px; height: 17px; flex: none; }
   @media (hover: hover) { .urban-spot { pointer-events: auto; cursor: default; } } /* with a mouse, the name shows on hover */
-  @media (max-width: 860px) { #urban { bottom: 100px; } body.city #urban { bottom: 74px; } } /* over the action buttons (and the save name) */
+  @media (max-width: 860px) { #urban { bottom: 82px; } body.city #urban { bottom: 56px; } } /* over the action buttons (and the save name) */
 
   /* Undo / Redo / Save / Load / Export */
-  #actions { right: 14px; bottom: 32px; display: flex; gap: 8px; }
+  #actions { right: 14px; bottom: 14px; display: flex; gap: 8px; }
   #actions button {
     background: #fff; border: 0; padding: 6px 11px; border-radius: 7px; font-size: 14px;
     box-shadow: 0 2px 8px rgba(23, 64, 107, 0.14);
@@ -624,25 +623,68 @@
   /* phones (narrow screens): the menus stay top left, the Play | Pause, budget and population go under them, scaled
      to fit; the Cell View sits at the bottom; the City Builder hides the Add card (Settle is the only thing to add) */
   @media (max-width: 640px) {
-    #counts { display: grid; grid-template-columns: auto auto auto; gap: 1px 4px; padding: 2px 7px; justify-content: start; align-content: center; }
-    #counts > div { gap: 4px; } #broker { grid-area: 2 / 2; padding: 0 3px; gap: 2px; border-width: 1px; } #broker svg { width: 11px; height: 11px; } #popValue, #vaultValue, #brokerValue, #pollutionValue { font-size: 13px; } #pollution svg { width: 16px; height: 16px; } /* two lines: the population and the Urban Level, then the vault, the Broker and the pollution */
-    #population { grid-area: 1 / 1 / 2 / 4; } #vault { grid-area: 2 / 1; } #pollution { grid-area: 2 / 3; }
     #hud { top: calc(58px + var(--age)); left: 50%; transform: translateX(-50%) scale(0.8); transform-origin: top center; }
     #cellSide { top: auto; left: 10px; right: 10px; width: auto; }
-    #cvHist { max-height: 20vh; }
     #urban { left: 10px; right: 10px; }
     .urban-row { padding: 4px; }
     .urban-spot { min-width: 46px; padding: 0 3px; gap: 4px; }
-    #cellSide { bottom: 164px; } body.city #cellSide { bottom: 138px; } /* above the urban spots */
+    #cellSide { bottom: 146px; } /* above the urban spots */
     #cellMsg { top: calc(122px + var(--age)); left: 10px; right: 10px; white-space: normal; text-align: center; }
     body.city #addCard { display: none !important; }
     #leftCol { width: auto; max-width: calc(100vw - 28px); }
-    body.city #hud { top: calc(10px + var(--age)); left: 10px; gap: 6px; transform: scale(0.8); transform-origin: top left; }
-    body.city #cityTools { top: calc(58px + var(--age)); left: 10px; }
-    body.city #cellMsg { top: calc(58px + var(--age)); left: 62px; right: 62px; }
-    #settings { top: calc(10px + var(--age)); right: 10px; } body.city #settings { top: calc(58px + var(--age)); }
+    #settings { top: calc(10px + var(--age)); right: 10px; }
   }
-  @media (max-width: 380px) { body.city #hud { transform: scale(0.75); } } /* a million people still fits (0.75) */
+  /* Phones, upright or on their side (1.07): the row of the Age Level is light, the buttons are smaller and in one column, Undo and
+     Redo stand under the budget as icons (they and the version took the bottom of the screen, and pushed everything up) */
+  @media (max-width: 640px), (max-height: 460px) {
+    body.cell-mode { --age: 16px; }
+    #ageRow { top: 2px; height: 18px; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, 0.38) 32%, rgba(255, 255, 255, 0.38) 68%, rgba(255, 255, 255, 0) 88%); }
+    #ageRow span { text-shadow: 0 0 3px rgba(255, 255, 255, 0.9), 0 0 6px rgba(255, 255, 255, 0.7); }
+    #counts { display: grid; grid-template-columns: auto auto auto; gap: 1px 4px; padding: 2px 7px; justify-content: start; align-content: center; }
+    #counts > div { gap: 4px; } #broker { grid-area: 2 / 2; padding: 0 3px; gap: 2px; border-width: 1px; } #broker svg { width: 11px; height: 11px; } #popValue, #vaultValue, #brokerValue, #pollutionValue { font-size: 13px; } #pollution svg { width: 16px; height: 16px; } /* two lines: the population and the Urban Level, then the vault, the Broker and the pollution */
+    #population { grid-area: 1 / 1 / 2 / 4; } #vault { grid-area: 2 / 1; } #pollution { grid-area: 2 / 3; }
+    #cityTools button, #settings .menu-title { width: 34px; height: 34px; border-radius: 9px; } #cityTools svg, #settings .menu-title svg { width: 17px; height: 17px; }
+    body.city #cityTools { top: calc(50px + var(--age)); gap: 5px; }
+    #cityTools button, body.city #actions button { position: relative; } #cityTools button::after, body.city #actions button::after { content: ''; position: absolute; inset: -2.5px; } /* the gaps take taps too */
+    body.city #hud { top: calc(6px + var(--age)); gap: 6px; transform: scale(var(--hud-fit, 0.78)); transform-origin: top left; } /* fitHud */
+    body.city #actions { top: calc(50px + var(--age)); bottom: auto; left: 52px; right: auto; gap: 5px; }
+    body.city #actions button { width: 34px; height: 34px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: rgba(255, 255, 255, 0.9); color: var(--muted); }
+    body.city #actions .builder-only { display: none !important; }
+    body.city #actions svg { display: block; } body.city #actions span { display: none; }
+    body.city #urban { bottom: 10px; }
+    #settings .menu-list { max-height: calc(100vh - 116px); overflow-y: auto; }
+    #cellSide { gap: 6px; } #cvHist { padding-right: 9px; } /* the bar that scrolls lies over the list */
+    .hist-open #cellView > :is(.cv-row, .cv-foot, #cvSeals), .hist-open #cellView.market > .cv-row { display: none; } .hist-open #cellView .cv-head { margin-bottom: 0; } /* the History takes the place of what the card shows */
+  }
+  @media (max-width: 640px) {
+    body.city #cityTools { left: 10px; }
+    body.city #settings { top: calc(50px + var(--age)); }
+    body.city #cellMsg { top: calc(90px + var(--age)); left: 52px; right: 52px; }
+    body.city #cellSide { bottom: 80px; }
+    .hist-open #cvHist, .hist-open #cellView.market ~ #histCard #cvHist { max-height: min(34vh, calc(100vh - 465px)); }
+    #cvSectors div { height: 40px; } #cvChart { height: 160px; }
+    #cellView.market .cv-head { margin-bottom: 6px; }
+  }
+  @media (max-width: 640px) and (max-height: 755px) { /* a short one: with the chart open, the settle spots give it their place */
+    body.city.chart-open #urban { display: none; } body.city.chart-open #cellSide { bottom: 10px; }
+    #cvSectors div { height: 36px; } #cvChart { height: 144px; }
+  }
+  @media (max-width: 380px) { body.city #hud { left: 8px; } }
+  @media (max-height: 460px) {
+    body.city #actions { left: 56px; }
+    body.city #settings { top: calc(50px + var(--age)); left: 134px; right: auto; } body.city #settings .menu-list { left: 0; right: auto; } /* clear of the card, and of the bar of the phone itself, on the right */
+    body.city #cellSide { top: calc(6px + var(--age)); width: 290px; }
+    body.city #cellMsg { top: calc(50px + var(--age)); left: 176px; right: 318px; width: fit-content; margin-left: auto; white-space: normal; text-align: center; }
+    #cvClose { right: auto; left: -7px; }
+    .hist-open #cvHist, .hist-open #cellView.market ~ #histCard #cvHist { max-height: calc(100vh - 165px); }
+    #cellView.market .cv-head { margin-bottom: 4px; } #cvSectors div { height: 32px; } #cvChart { height: 128px; }
+    #cellView.market #cvSeals { position: absolute; top: 44px; right: calc(100% + 8px); width: 92px; margin: 0; padding: 10px 12px 6px; background: var(--glass); border-radius: 12px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); } /* beside the chart, which fills the height */
+  }
+  @media (max-height: 460px) { body:not(.city) #cvSectors div { height: 26px; } body:not(.city) #cvChart { height: 104px; } body:not(.city) #cellSide { top: calc(50px + var(--age)); } body:not(.city) #settings { top: calc(10px + var(--age)); } } /* the builder's card starts lower */
+  @media (max-height: 460px) and (min-width: 820px) { body.city #urban { flex-direction: row; } }
+  @media (max-height: 460px) and (max-width: 739px) { body.city #cellSide { top: calc(48px + var(--age)); } .hist-open #cvHist, .hist-open #cellView.market ~ #histCard #cvHist { max-height: calc(100vh - 205px); } } /* no room for it beside the counters */
+  @media (max-height: 350px), (max-height: 460px) and (max-width: 739px) { #cvSectors div { height: 26px; } #cvChart { height: 104px; } }
+  @media (max-height: 320px) { body.city #cityTools { display: grid !important; grid-template-columns: 34px 34px; } body.city #actions { left: 95px; } body.city #settings { left: 173px; } }
 </style>
 <script src="vendor/three-0.187.0.js"></script>
 </head>
@@ -770,7 +812,6 @@
 </div>
 
 <div class="ui builder-only" id="docName"></div>
-<div class="ui" id="brand">City Builder v1.06</div>
 
 <div class="ui" id="rightCol">
   <section class="card" id="meshCard">
@@ -861,6 +902,7 @@
       <button data-flow="selected" aria-pressed="false" title="Nothing until a cell is selected, then its richness flow">Selected cell only</button>
       <button data-flow="never" aria-pressed="false" title="No richness flow, selected or not">Never</button>
     </div>
+    <div class="set-version" id="brand">City Builder v1.07</div>
   </div>
 </div>
 
@@ -902,6 +944,7 @@
 
 <div class="ui" id="cellSide" hidden>
 <section class="card" id="cellView" hidden aria-label="Cell View">
+  <button id="cvClose" aria-label="Close the card (the cell stays selected)"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.500 1.500l7 7M8.500 1.500l-7 7"/></svg></button>
   <div class="cv-head">
     <div class="cv-name"><h2 id="cvAge"></h2><div id="cvStars" role="img" hidden></div></div>
     <div class="cv-rich-wrap">
@@ -931,8 +974,8 @@
 <div class="ui" id="urban" hidden role="group" aria-label="Urban spots"></div>
 
 <div class="ui" id="actions">
-  <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
-  <button id="redoBtn" title="Redo (Ctrl+Y or Ctrl+Shift+Z)">Redo</button>
+  <button id="undoBtn" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.500 3l-3 3 3 3M2.500 6h7a3.500 3.500 0 0 1 0 7H6"/></svg><span>Undo</span></button>
+  <button id="redoBtn" aria-label="Redo" title="Redo (Ctrl+Y or Ctrl+Shift+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.500 3l3 3-3 3M13.500 6h-7a3.500 3.500 0 0 0 0 7H10"/></svg><span>Redo</span></button>
   <button class="builder-only" id="saveBtn" title="Save to the saves folder (Ctrl+S)">Save</button>
   <button class="builder-only" id="openBtn" title="Load a save (Ctrl+O)">Load</button>
   <button class="builder-only" id="exportBtn" title="Download the terrain, base and water as a .glb model (it can be loaded again)">Export</button>
@@ -3236,6 +3279,12 @@ let chartLock = null; // 'i,j' of that district, or null
 const cardKey = () => chartLock || selSettle;
 const cardCell = () => chartLock ? chartLock.split(',').map(Number) : selectedCell();
 const cardSettle = () => { const c = cardCell(); return c ? settleOn(...c) : null; };
+let cardShut = false; // its X (1.07): the card is closed and the cell stays selected, until another one is, or this one is tapped again
+const phoneUi = window.matchMedia('(max-width: 640px), (max-height: 460px)');
+function shutCard() { // a locked chart is let go
+  chartLock = null; cardShut = true;
+  updateCellView();
+}
 function toggleChartLock() {
   const key = chartLock;
   chartLock = key ? null : selSettle;
@@ -3260,8 +3309,9 @@ function placeSelSettle() {
   setPositions(selSettleLine, new Float32Array([x0, y, z0, x1, y, z0, x1, y, z0, x1, y, z1, x1, y, z1, x0, y, z1, x0, y, z1, x0, y, z0]));
 }
 function selectSettle(key) {
-  if (key === selSettle) return;
-  selSettle = key;
+  if (key === selSettle) { if (cardShut && key) { cardShut = false; updateCellView(); } return; }
+  selSettle = key; cardShut = false;
+  if (key && phoneUi.matches && !chartLock) setFolded($('histCard'), true); // there the open History hides the rest of the card
   selTried = false;
   placeSelSettle();
   updateCellView();
@@ -3424,7 +3474,8 @@ function updateCellView() {
   const box = $('cellView');
   if (chartLock && !isDistrict(cardSettle())) chartLock = null; // the district is gone: there is no chart to keep
   if (selSettle && (tool !== 'cell' || !selectedCell())) { selSettle = null; placeSelSettle(); requestRender(); } // another mode, or the cell left the grid (density)
-  const cell = tool === 'cell' ? cardCell() : null;
+  const cell = tool === 'cell' && !cardShut ? cardCell() : null;
+  document.body.classList.toggle('chart-open', !!cell && isDistrict(cardSettle()));
   box.hidden = $('cellSide').hidden = !cell;
   if (!cell) { cvShown = { key: '', frac: 0 }; cvHistKey = ''; return; }
   $('cvCoord').textContent = `${cell[0]}, ${cell[1]}`;
@@ -3932,7 +3983,7 @@ function turnAgeRow(now) {
   if (ageMoving) requestAnimationFrame(turnAgeRow);
 }
 function drawAgeRow() {
-  const row = $('ageRow'), narrow = innerWidth <= 640, side = narrow ? 1 : 2, size = narrow ? 0.88 : innerHeight <= 460 ? 0.85 : 1;
+  const row = $('ageRow'), narrow = innerWidth <= 640, side = narrow ? 1 : 2, size = narrow ? 0.78 : innerHeight <= 460 ? 0.74 : 1;
   const R = (narrow ? Math.min(145, 0.36 * innerWidth) : Math.min(370, 0.45 * innerWidth)) / (narrow ? Math.sin(AGE_STEP) : 1);
   const mix = (d, l) => { const q = Math.min(l.length - 1.001, d), k = Math.floor(q); return l[k] + (l[k + 1] - l[k]) * (q - k); };
   const items = [];
@@ -3940,7 +3991,7 @@ function drawAgeRow() {
     const d = Math.abs(k - ageAt), here = k === ageShown[0], el = document.createElement('span');
     el.textContent = k > AGE_KNOWN && !(here && AGE_LEVELS[k]) ? '?' : AGE_LEVELS[k] + (here && ageShown[1] ? `: ${ageShown[1]}` : '');
     if (d < 0.5) el.className = 'now';
-    el.style.fontSize = `${(size * (narrow && here && ageShown[1] ? 0.85 : 1) * mix(d, [18, 14, 11, 9])).toFixed(2)}px`;
+    el.style.fontSize = `${Math.max(9, size * (narrow && here && ageShown[1] ? 0.85 : 1) * mix(d, [18, 14, 11, 9])).toFixed(2)}px`; // 9: smaller cannot be read
     el.style.opacity = (mix(d, [1, 0.72, 0.42, 0.2]) * Math.min(1, Math.max(0, (side + 0.5 - d) * 2))).toFixed(3);
     items.push({ el, x: R * Math.sin((k - ageAt) * AGE_STEP), lean: Math.cos((k - ageAt) * AGE_STEP * 0.6) });
   }
@@ -3954,6 +4005,13 @@ function drawAgeRow() {
   }
 }
 addEventListener('resize', () => { if (ageShown && !$('ageRow').hidden) drawAgeRow(); });
+// On a phone the bar is as wide as the screen allows (1.07), and on its side as far as the card: a million people fits.
+function fitHud() {
+  const hud = $('hud'), w = hud.offsetWidth;
+  if (!CITY || !phoneUi.matches || !w) return;
+  const room = innerWidth <= 640 ? innerWidth - 18 : innerWidth < 740 ? innerWidth - 28 : innerWidth - 332;
+  hud.style.setProperty('--hud-fit', Math.min(0.78, room / w).toFixed(3));
+}
 function updatePopulationUI() {
   updateUrbanUI();
   const box = $('population');
@@ -6755,7 +6813,7 @@ function startFaceDrag(e) {
     const c = p.list[0] >> 1, i = c % N, j = Math.floor(c / N), key = `${i},${j}`;
     if (key !== selSettle) selectSettle(key);
     else if (!hasEntity(i, j) && !selTried) { selTried = true; if (!isPoor(i, j)) addSettleAt(i, j); else if (!healCell(i, j)) blinkCells([[i, j]]); placeSelSettle(); updateCellView(); requestRender(); }
-    else selectSettle(null);
+    else selectSettle(cardShut ? key : null); // closed with its X: the tap opens it again
     hoverFaces = [];
     placeFaceOverlays();
     updateHover(e); // the cursor follows the next step
@@ -6764,7 +6822,7 @@ function startFaceDrag(e) {
   }
   if (tool === 'cell') {
     const c = p.list[0] >> 1, key = `${c % N},${Math.floor(c / N)}`;
-    if (key === selSettle) { selectSettle(null); idlePress = true; return; } // a second click on the selected settle closes the Cell View
+    if (key === selSettle) { selectSettle(cardShut ? key : null); idlePress = true; return; } // a second click on the selected settle closes the Cell View
     selectSettle(hasEntity(c % N, Math.floor(c / N)) ? key : null);
   }
   if (tool === 'cell' && selSettle) { idlePress = true; return; } // a click on a settle selects it (Cell View)
@@ -7313,9 +7371,41 @@ function touchZoom(f) { // at once (a pinch follows the fingers): same camera pl
   camera.position.copy(view.focus).addScaledVector(navF, -view.dist);
   cameraChanged();
 }
+// On a phone the card can open over the very cell that was tapped (1.07): the view slides until the cell is beside the card. Only when
+// its middle is covered: a second tap on the same place would touch the card, not the cell.
+let slideRun = 0;
+function uncoverCell() {
+  const side = $('cellSide'), cell = selectedCell();
+  if (!phoneUi.matches || !cell || side.hidden || chartLock) return;
+  const box = canvas.getBoundingClientRect(), cam = viewCam(), mid = new THREE.Vector3();
+  cam.updateMatrixWorld();
+  for (const v of settleCorners(...cell)) mid.addScaledVector(vertexPos(v, tmpC), 0.25);
+  const p = mid.clone().project(cam), x = box.left + ((p.x + 1) / 2) * box.width, y = box.top + ((1 - p.y) / 2) * box.height;
+  const cards = [...side.querySelectorAll('.card')].map((c) => c.getBoundingClientRect()).filter((r) => r.width);
+  const left = Math.min(...cards.map((r) => r.left)), top = Math.min(...cards.map((r) => r.top)), low = Math.max(...cards.map((r) => r.bottom));
+  if (x < left || y < top || y > low) return;
+  const upright = innerWidth <= 640, tx = upright ? x : left - 60, ty = upright ? Math.max(120, top - 45) : y;
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(((tx - box.left) / box.width) * 2 - 1, 1 - ((ty - box.top) / box.height) * 2), cam);
+  const q = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -mid.y), new THREE.Vector3());
+  if (!q) return;
+  const way = mid.sub(q), run = ++slideRun, t0 = performance.now(), ms = rageCalm.matches ? 1 : 260;
+  let done = 0;
+  requestAnimationFrame(function step() {
+    if (run !== slideRun || touches.size || nav) return; // the player's finger is in charge
+    const k = Math.min(1, (performance.now() - t0) / ms), part = k * k * (3 - 2 * k) - done;
+    done += part;
+    camera.position.addScaledVector(way, part);
+    view.focus.addScaledVector(way, part);
+    cameraChanged();
+    if (k < 1) requestAnimationFrame(step);
+  });
+}
 function touchTap(x, y, id) {
   const e = { clientX: x, clientY: y, button: 0, shiftKey: false, pointerId: id, pointerType: 'touch' };
+  const was = $('cellSide').hidden ? null : selSettle;
   startFaceDrag(e);
+  if (selSettle && selSettle !== was) uncoverCell();
   idlePress = false;
   hoverFaces = []; // no hover on a touch screen
   placeFaceOverlays();
@@ -7591,6 +7681,7 @@ $('cvRichBtn').addEventListener('click', () => {
 });
 $('broker').addEventListener('click', emptyBroker);
 $('cvLock').addEventListener('click', toggleChartLock);
+$('cvClose').addEventListener('click', shutCard);
 $('cvSeals').addEventListener('click', (ev) => { const b = ev.target.closest('.seal-slot'); if (b) tapSeal(b.dataset.seal); });
 $('cvHeal').addEventListener('click', () => { const c = cardCell(); if (c && isPoor(c[0], c[1])) healCell(c[0], c[1]); });
 $('cvGive').addEventListener('click', () => giveRichness(cardSettle()));
@@ -7694,6 +7785,7 @@ const loadFolds = () => loadUi().folded || [];
 function saveUi(part) { try { localStorage.setItem(UI_KEY, JSON.stringify({ ...loadUi(), ...part })); } catch { /* ignore */ } }
 function setFolded(card, folded) {
   card.classList.toggle('folded', folded);
+  if (card.id === 'histCard') $('cellSide').classList.toggle('hist-open', !folded);
   const btn = card.querySelector('.fold');
   btn.setAttribute('aria-expanded', String(!folded));
   btn.setAttribute('aria-label', `${folded ? 'Unfold' : 'Fold'} ${card.querySelector('h2').textContent}`);
@@ -7708,11 +7800,11 @@ for (const card of document.querySelectorAll('#rightCol .card')) {
   });
 }
 // The History card (0.41): folded until the player unfolds it, then it stays as they left it.
-setFolded($('histCard'), !loadUi().history);
+setFolded($('histCard'), phoneUi.matches || !loadUi().history);
 $('histCard').querySelector('.card-head').addEventListener('click', () => {
   const open = $('histCard').classList.contains('folded');
   setFolded($('histCard'), !open);
-  saveUi({ history: open });
+  if (!phoneUi.matches) saveUi({ history: open });
 });
 $('showWire').addEventListener('change', (e) => { wire.visible = e.target.checked; requestRender(); });
 $('showPoints').addEventListener('change', applyModeLook); // the dots stay hidden in Face / Cell
@@ -8999,6 +9091,8 @@ function resize() {
   requestRender();
 }
 new ResizeObserver(resize).observe(viewport);
+new ResizeObserver(fitHud).observe($('hud'));
+addEventListener('resize', fitHud);
 
 // ---------- start ----------
 for (const m of [faceMat, wireMat, wallMat, selSettleLine.material, settles.material]) trembles(m);
