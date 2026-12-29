@@ -191,10 +191,9 @@
   #cellView .cv-row { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; font-size: 13px; }
   #cellView #cvClocks { height: 18px; line-height: 18px; }
   /* Next (0.61): the richness of its own a settle needs to evolve by itself, under what it has. Plain text: only the pills are buttons */
-  #cvNext { display: flex; align-items: center; gap: 3px; font-size: 12.5px; color: var(--ink); padding-right: 9px; font-variant-numeric: tabular-nums; }
+  #cvNext { display: flex; justify-content: flex-end; width: 0; font-size: 12.5px; color: var(--ink); white-space: pre; font-variant-numeric: tabular-nums; } /* in words since 1.13; no width of its own: it runs under the title */
   #cvNext[hidden] { display: none; }
-  #cvNextCost { font-weight: 700; margin-left: 1px; }
-  #cvNext .rich-icon { width: 14px; height: 14px; } /* it is a cost, in richness (0.74) */
+  #cvNextCost { font-weight: 700; }
   #cvNextCost.short { color: #e03131; }
   #cvStars { display: flex; gap: 2px; margin-top: 4px; } /* under its name (0.94) */
   /* the military and the vault (0.94): a tap gives a point; red, and what is missing, while it cannot do its work */
@@ -269,6 +268,7 @@
   .seal-slot { --d: 28px; width: 34px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; touch-action: manipulation; }
   .seal-slot:hover { background: none; }
   .seal-disc { position: relative; display: block; width: var(--d); height: var(--d); margin: 0 auto; border-radius: 50%; overflow: hidden; background: conic-gradient(var(--seal) calc(var(--n) * 90deg), #c3cdd6 0); }
+  .seal-disc[data-n='0'] { background: #c3cdd6; } .seal-disc[data-n='4'] { background: var(--seal); } /* one colour: at the top, where a gradient begins and ends, the other one showed as a short line (1.13) */
   .seal-disc i { position: absolute; inset: calc(var(--d) / 7); border-radius: 50%; background: #c3cdd6; display: grid; place-items: center; color: #6c7b8a; }
   .seal-disc svg { width: calc(var(--d) / 2); height: calc(var(--d) / 2); display: block; }
   .own .seal-disc i, .seal-up .seal-disc i { background: var(--seal); color: var(--glyph, #fff); }
@@ -282,14 +282,16 @@
   #budget { display: flex; gap: 7px; align-items: flex-end;
     background: rgba(255, 255, 255, 0.9); border-radius: 10px; padding: 6px 10px 8px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); }
   #budget[hidden] { display: none; }
-  /* Play | Pause (Cell and Demolish modes), beside the budget: one button, both signs, and the one that is on is lit (1.10) */
-  #playPause { width: 64px; padding: 0; display: flex; align-items: stretch; color: #a3b1bd; overflow: hidden;
-    background: rgba(255, 255, 255, 0.9); border: 0; border-radius: 10px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); cursor: pointer; touch-action: manipulation; }
+  /* Play | Pause (Cell and Demolish modes), beside the budget: two buttons in one; the one that is on is lit and pulses, and a tap on it does nothing (1.13) */
+  #playPause { width: 76px; display: flex; align-items: stretch; overflow: hidden; background: rgba(255, 255, 255, 0.9); border-radius: 10px; box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); }
   #playPause[hidden] { display: none; }
-  #playPause:hover { background: #fff; }
-  #playPause span { flex: 1; display: grid; place-items: center; } #playPause .pp-pause { border-left: 1px solid #d5dfe7; }
+  #playPause button { flex: 1; min-width: 0; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; color: #a3b1bd; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; } #playPause .pp-pause { border-left: 1px solid #d5dfe7; }
+  #playPause button:hover { background: #fff; color: var(--muted); }
   #playPause svg { width: 16px; height: 16px; display: block; }
-  #playPause:not(.paused) .pp-play { color: #23a03a; background: #e2f6e3; } #playPause.paused .pp-pause { color: #8a5a00; background: #ffe08a; }
+  #playPause button { position: relative; } #playPause svg { position: relative; z-index: 1; }
+  #playPause button[aria-pressed='true'] { cursor: default; background: var(--cool); }
+  #playPause button[aria-pressed='true']::before { content: ''; position: absolute; inset: 0; background: var(--hot); opacity: var(--beat, 0.5); will-change: opacity; } /* a layer of its own: only its opacity changes, nothing is painted again */
+  #playPause .pp-play[aria-pressed='true'] { --hot: #a5e6ab; --cool: #e2f6e3; color: #1c8a31; } #playPause .pp-pause[aria-pressed='true'] { --hot: #ffc229; --cool: #ffe9ad; color: #8a5a00; }
   /* critters' speech bubbles, over the 3D view at each critter's head */
   /* Collected richness (0.35): a chain of numbers flies from the richness pill to the vault */
   #richChain { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
@@ -932,7 +934,7 @@
       <button id="fullscreenBtn" aria-pressed="false" title="Fullscreen"><svg class="fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg><span>Full screen</span></button>
       <button id="cityRebirthBtn" title="Rebirth: remove every settle and make the land rich again (Undo brings it back)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/></svg><span>Rebirth</span></button>
     </div>
-    <div class="set-version" id="brand">City Builder v1.12</div>
+    <div class="set-version" id="brand">City Builder v1.13</div>
   </div>
 </div>
 
@@ -953,9 +955,9 @@
 <div id="critterBubbles"></div>
 <div id="ageRow" role="status" hidden></div>
 <div class="ui" id="hud">
-  <button id="playPause" hidden aria-pressed="false" aria-label="Pause" title="Pause (P)">
-    <span class="pp-play"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L5.7 1.9a.8.8 0 0 0-1.2.7z"/></svg></span><span class="pp-pause"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1"/></svg></span>
-  </button>
+  <div id="playPause" role="group" aria-label="Play and Pause" hidden>
+    <button class="pp-play" aria-pressed="true" aria-label="Play" title="Play (P)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L5.7 1.9a.8.8 0 0 0-1.2.7z"/></svg></button><button class="pp-pause" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1"/></svg></button>
+  </div>
   <div id="budget" hidden aria-label="Budget"></div>
   <div id="counts">
   <div id="population" hidden aria-label="Population" title="Population">
@@ -985,7 +987,7 @@
     <div class="cv-name"><h2 id="cvAge"></h2><div id="cvAtk" hidden>Under attack!</div><div id="cvStars" role="img" hidden></div></div>
     <div class="cv-rich-wrap">
       <div class="cv-rich-line"><span id="cvPoor" hidden>Poor</span><button class="cv-pill heal" id="cvHeal" hidden></button><button class="cv-pill give" id="cvGive" aria-label="Give it 1 richness point from the vault" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2" width="12.4" height="10.8" rx="1.8"/><circle cx="8" cy="7.4" r="2.5"/><path d="M8 4.9v1.4M8 8.500v1.400M5.500 7.400h1.400M9.100 7.400h1.400M4 12.800v1.400M12 12.800v1.400"/></svg></button><button class="cv-pill rich" id="cvRichBtn" aria-label="Collect this cell's richness into the vault"><span class="rich-icon"></span><span id="cvRich"></span></button></div>
-      <div id="cvNext" role="img" hidden>Next <span id="cvNextCost"></span><span class="rich-icon"></span></div>
+      <div id="cvNext" role="img" hidden>Next evolution cost: <span id="cvNextCost"></span><span id="cvNextUnit"></span></div>
       <div id="cvNeed" hidden></div>
     </div>
   </div>
@@ -1341,7 +1343,7 @@ function setPaused(on) {
   if (paused !== !!on) logEvent(on ? 'paused' : 'playing');
   paused = !!on;
   const b = document.getElementById('playPause');
-  if (b) { b.classList.toggle('paused', paused); b.setAttribute('aria-pressed', String(paused)); b.setAttribute('aria-label', paused ? 'Play' : 'Pause'); b.title = paused ? 'Play (P)' : 'Pause (P)'; }
+  if (b) { b.classList.toggle('paused', paused); b.querySelector('.pp-play').setAttribute('aria-pressed', String(!paused)); b.querySelector('.pp-pause').setAttribute('aria-pressed', String(paused)); }
   try { startSites(); } catch { /* start-up */ } // the machines stop or go on
 }
 const cellFaces = (t) => [t & ~1, (t & ~1) + 1];
@@ -1598,7 +1600,7 @@ function sealStops(e, disaster, now, kind = SEAL_OF[disaster]) {
   startGrowAnim(); // it draws the towns again while it plays
   return true;
 }
-const sealDisc = (kind, n) => `<span class="seal-disc" style="--n:${n};--seal:${SEALS[kind][1]}${SEALS[kind][3] ? `;--glyph:${SEALS[kind][3]}` : ''}"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SEALS[kind][2]}</svg></i></span>`;
+const sealDisc = (kind, n) => `<span class="seal-disc" data-n="${n}" style="--n:${n};--seal:${SEALS[kind][1]}${SEALS[kind][3] ? `;--glyph:${SEALS[kind][3]}` : ''}"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SEALS[kind][2]}</svg></i></span>`;
 function sealFlies(cell, kind, left) { // with the quarters it had when it was used, the last of them going out
   if (document.hidden || !cellTool()) return;
   const [x, y] = cellOnScreen(cell, 1.2), el = document.createElement('div'), n = [...document.querySelectorAll('.seal-up')].filter((o) => o.dataset.cell === `${cell}`).length;
@@ -2643,7 +2645,7 @@ function rebuildSettles() {
   rebuildSettleBlocks();
   rebuildTowns();
   recolorPoints(); // the vertices under the settles turn grey
-  if (landReady) refreshLand(true);
+  if (landReady) { refreshLand(true); placeHubFrames(true); }
   try { startSites(); if (critters.length || critterFx.length || critterMesh.visible) startCritterLoop(); } catch { /* critters not set up yet (start-up) */ }
 }
 // Which colour a settle's block takes: Destroy red > poverty brown > town green > stone.
@@ -2801,6 +2803,7 @@ function growTick() {
   if (tool === 'cell' && !paused) { rolledNow = new Set(); growSettles(dt, now); marketTick(dt); planetTick(dt, now); checkCritterTriggers(now, dt); }
   if (wornKey() !== wornShown) { rebuildTowns(now); requestRender(); } // closer to being poor, or further: only the towns are drawn again // settles grow only in Cell mode
   refreshLand(); // badlands and land props follow the richness
+  placeHubFrames();
   updateUrbanUI(); // and their counter
   updateCellView();
 }
@@ -3365,6 +3368,25 @@ function placeSelSettle() {
   setPositions(selSettleFill, new Float32Array([x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0]));
   setPositions(selSettleLine, new Float32Array([x0, y, z0, x1, y, z0, x1, y, z0, x1, y, z1, x1, y, z1, x0, y, z1, x0, y, z1, x0, y, z0]));
 }
+// The Hubs that work for the vault (1.13): a green frame on their top. Enabled: not poor, and with somebody to buy from and to sell to.
+const HUB_FRAME = 0.05; // of the cell
+const hubFrames = overlayMesh('#2bd45a', 0.9, 4); hubFrames.material.depthTest = false; // over the buildings, like the frame of the selected cell: behind them nobody would see it
+let hubSig = '';
+const hubEnabled = (e) => isUrban(e) && settleStage(e) === 3 && !isPoor(...e.cell) && hubTrades(...e.cell);
+function placeHubFrames(force = false) {
+  const on = cellTool() && triVerts ? entities.filter((e) => e.type === 'settle' && e.cell[0] < N && e.cell[1] < N && hubEnabled(e)) : [];
+  const sig = `${N}|${on.map(cellKey).join(';')}`;
+  if (!force && sig === hubSig) return;
+  if (sig !== hubSig) requestRender();
+  hubSig = sig;
+  const arr = [], s = SIZE / N, w = HUB_FRAME * s;
+  for (const e of on) {
+    const [i, j] = e.cell, y = settleTop(i, j) + 0.02, x0 = coord(i), z0 = coord(j), x1 = x0 + s, z1 = z0 + s;
+    const quad = (a, b, c, d) => arr.push(a, y, b, a, y, d, c, y, d, a, y, b, c, y, d, c, y, b);
+    quad(x0, z0, x1, z0 + w); quad(x0, z1 - w, x1, z1); quad(x0, z0 + w, x0 + w, z1 - w); quad(x1 - w, z0 + w, x1, z1 - w);
+  }
+  setPositions(hubFrames, new Float32Array(arr));
+}
 function selectSettle(key) {
   if (key === selSettle) { if (key && cardFolded()) foldCard(false); return; }
   selSettle = key;
@@ -3455,7 +3477,7 @@ function cvNext(e) {
   const x = e && !isPoor(...e.cell) && naturalNext(e), box = $('cvNext'); // a poor one has to be healed first
   box.hidden = !x; box.classList.toggle('keep', isUrban(e) && !x);
   if (!x) return;
-  $('cvNextCost').textContent = String(x.price); $('cvNextCost').classList.toggle('short', !x.enough);
+  $('cvNextCost').textContent = String(x.price); $('cvNextUnit').textContent = x.price === 1 ? ' pt' : ' pts'; $('cvNextCost').classList.toggle('short', !x.enough);
   box.setAttribute('aria-label', `Next age, by itself: ${x.price} richness points of its own${x.enough ? '' : ', not enough yet'}`);
 }
 // A military settle's stars (0.87): gray until earned.
@@ -7629,7 +7651,7 @@ function setTool(t) {
   showBrush(null);
   if (lastPointer) updateHover(lastPointer);
   updateStatus();
-  if (landReady) refreshLand(); // the land props show only in the build modes
+  if (landReady) { refreshLand(); placeHubFrames(); } // the land props show only in the build modes
   requestRender();
   saveBrush();
 }
@@ -8063,7 +8085,12 @@ $('helpBtn').addEventListener('click', () => { if (helpDlg.open) return; helpPau
 $('helpClose').addEventListener('click', () => helpDlg.close());
 helpDlg.addEventListener('click', (e) => { if (e.target === helpDlg) helpDlg.close(); }); // beside it
 helpDlg.addEventListener('close', () => { setPaused(helpPaused); $('helpBtn').blur(); });
-$('playPause').addEventListener('click', (e) => { setPaused(!paused); e.currentTarget.blur(); });
+// The pulse of the one that is on (1.13): eight steps in a second and a half, by hand. A CSS animation of the colour made the browser draw the page
+// at every frame, and the whole game became slower.
+const calmPulse = window.matchMedia('(prefers-reduced-motion: reduce)');
+let ppBeat = 0;
+setInterval(() => { if (document.hidden || $('playPause').hidden || calmPulse.matches) return; ppBeat = (ppBeat + 1) % 8; $('playPause').style.setProperty('--beat', (0.5 - 0.5 * Math.cos(ppBeat * Math.PI / 4)).toFixed(2)); }, 190);
+$('playPause').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setPaused(b.classList.contains('pp-pause')); b.blur(); } });
 /* secret-taps */
 // For tests (1.12): ten quick taps on the sky open a window, ten taps on the window leave a button, and the button puts 10,000 in the vault.
 // tools/build-city.mjs takes every block marked like this one out of the public page when its SECRET_TAPS is false.
@@ -9314,7 +9341,7 @@ window.terrainBuilder = {
   SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
   endCatastrophes() { catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0; rebuildSettles(); requestRender(); },
-  wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, tagSettleAt, removeSettleAt, hubTrades, get vault() { return vault; }, get broker() { return broker; }, setBroker(v) { broker = v; updatePopulationUI(); }, emptyBroker, get pollution() { return pollution; }, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
+  wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, hubEnabled, hubFrames, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, tagSettleAt, removeSettleAt, hubTrades, get vault() { return vault; }, get broker() { return broker; }, setBroker(v) { broker = v; updatePopulationUI(); }, emptyBroker, get pollution() { return pollution; }, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
   setRichness(i, j, v) { const k = richIndex(i, j); richness[k] = v; rebuildSettles(); requestRender(); }, setRichRoll(fn) { rollRichness = fn || (() => RICHNESS_RANGE[0] + Math.floor(Math.random() * (RICHNESS_RANGE[1] - RICHNESS_RANGE[0] + 1))); }, growSettles, d20Reach, lastRolls, setD20(fn) { rollD20 = fn || (() => 1 + Math.floor(Math.random() * 20)); }, d20() { return rollD20(); }, saveWorking() { save(false); }, rebuildTowns, SETTLE_STAGE_SECONDS, get growing() { return growing.size; },
   faceSel, wire, get hoverFaces() { return hoverFaces; }, get tool() { return tool; }, get destroyTarget() { return destroyTarget; }, selFaceMesh, hoverFaceMesh, hoverOutline, getPivot,
   // screen position of a face's centroid (for tests)
