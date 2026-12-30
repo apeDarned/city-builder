@@ -194,6 +194,7 @@
   #cvNext { display: flex; justify-content: flex-end; width: 0; font-size: 12.5px; color: var(--ink); white-space: pre; font-variant-numeric: tabular-nums; } /* in words since 1.13; no width of its own: it runs under the title */
   #cvNext[hidden] { display: none; }
   #cvNextCost { font-weight: 700; }
+  #cvNext .rich-icon { width: 14px; height: 14px; margin-left: 2px; align-self: center; } /* greenies, the unit of richness (1.14): "gr" in the documents, the green cube in the game */
   #cvNextCost.short { color: #e03131; }
   #cvStars { display: flex; gap: 2px; margin-top: 4px; } /* under its name (0.94) */
   /* the military and the vault (0.94): a tap gives a point; red, and what is missing, while it cannot do its work */
@@ -934,7 +935,7 @@
       <button id="fullscreenBtn" aria-pressed="false" title="Fullscreen"><svg class="fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg><span>Full screen</span></button>
       <button id="cityRebirthBtn" title="Rebirth: remove every settle and make the land rich again (Undo brings it back)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/></svg><span>Rebirth</span></button>
     </div>
-    <div class="set-version" id="brand">City Builder v1.13</div>
+    <div class="set-version" id="brand">City Builder v1.14</div>
   </div>
 </div>
 
@@ -987,7 +988,7 @@
     <div class="cv-name"><h2 id="cvAge"></h2><div id="cvAtk" hidden>Under attack!</div><div id="cvStars" role="img" hidden></div></div>
     <div class="cv-rich-wrap">
       <div class="cv-rich-line"><span id="cvPoor" hidden>Poor</span><button class="cv-pill heal" id="cvHeal" hidden></button><button class="cv-pill give" id="cvGive" aria-label="Give it 1 richness point from the vault" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2" width="12.4" height="10.8" rx="1.8"/><circle cx="8" cy="7.4" r="2.5"/><path d="M8 4.9v1.4M8 8.500v1.400M5.500 7.400h1.400M9.100 7.400h1.400M4 12.800v1.400M12 12.800v1.400"/></svg></button><button class="cv-pill rich" id="cvRichBtn" aria-label="Collect this cell's richness into the vault"><span class="rich-icon"></span><span id="cvRich"></span></button></div>
-      <div id="cvNext" role="img" hidden>Next evolution cost: <span id="cvNextCost"></span><span id="cvNextUnit"></span></div>
+      <div id="cvNext" role="img" hidden>Next evolution cost: <span id="cvNextCost"></span><span class="rich-icon"></span></div>
       <div id="cvNeed" hidden></div>
     </div>
   </div>
@@ -3477,7 +3478,7 @@ function cvNext(e) {
   const x = e && !isPoor(...e.cell) && naturalNext(e), box = $('cvNext'); // a poor one has to be healed first
   box.hidden = !x; box.classList.toggle('keep', isUrban(e) && !x);
   if (!x) return;
-  $('cvNextCost').textContent = String(x.price); $('cvNextUnit').textContent = x.price === 1 ? ' pt' : ' pts'; $('cvNextCost').classList.toggle('short', !x.enough);
+  $('cvNextCost').textContent = String(x.price); $('cvNextCost').classList.toggle('short', !x.enough);
   box.setAttribute('aria-label', `Next age, by itself: ${x.price} richness points of its own${x.enough ? '' : ', not enough yet'}`);
 }
 // A military settle's stars (0.87): gray until earned.
