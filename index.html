@@ -306,6 +306,7 @@
   .critter-bubble[hidden] { display: none; }
   #cvClockFill.attack { background: #e03131; }
   #cvAge.attack { color: #e03131; }
+  #cvAge.works { white-space: nowrap; } #cvAge.works::after { content: ''; display: inline-block; width: 9px; height: 9px; margin-left: 6px; border-radius: 50%; background: #2fd15c; opacity: calc(0.15 + 0.85 * var(--glow, 1)); } /* a Hub that works for the vault: it beats with its billboard (1.17) */
   .bd-band { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .bd-icons { display: flex; gap: 2px; height: 16px; align-items: center; opacity: 0.4; cursor: help; color: var(--muted); }
   .bd-icons svg { width: 15px; height: 15px; display: block; }
@@ -935,7 +936,7 @@
       <button id="fullscreenBtn" aria-pressed="false" title="Fullscreen"><svg class="fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg><span>Full screen</span></button>
       <button id="cityRebirthBtn" title="Rebirth: remove every settle and make the land rich again (Undo brings it back)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/></svg><span>Rebirth</span></button>
     </div>
-    <div class="set-version" id="brand">City Builder v1.15</div>
+    <div class="set-version" id="brand">City Builder v1.18</div>
   </div>
 </div>
 
@@ -1692,7 +1693,7 @@ const RICH_WHY = {
   wreck: ['a Reservoir was wrecked here', 'Vandals destroyed the Reservoir, and left its land worn out'],
   tornado: ['a tornado passed', 'The planet\'s d20 rolled 3 or 4: a tornado leaves 1 or 2 points of richness in the land it falls on (nothing until v1.00)'],
   missile: ['a missile struck here', 'A missile leaves only badlands around the place it hits'],
-  smog: ['breathed in by a green critter', 'A critter that lives in the pollution takes 1 richness from each cell it passes, and its smog 1 from the land around'],
+  smog: ['breathed in by a smog critter', 'A critter that lives in the pollution takes 1 richness each tick from where it is, and its smog 1 from the land around'],
   rest: ['the land rested', 'The cell\'s richness re-rolled after a settle was removed there (saves from before 0.24)'],
 };
 const clockNow = (e) => ({ c: e.clocks || 0, t: Math.min(SETTLE_TICKS - 1, Math.floor(((e.age || 0) + 1e-9) / (SETTLE_STAGE_SECONDS / SETTLE_TICKS))) });
@@ -1708,6 +1709,7 @@ const settleStage = (e) => Math.min(APEX_STAGE, e.stage || 0);
 // (step = stage + 1). On each clock change a settle rolls: a 1 may bring a disaster that drops it one age (settleDisaster);
 // otherwise it evolves one age (never more) if its neighbour rule passes and the roll reaches the band of its next age.
 const D20_THRESHOLDS = [5, 10, 15, 20];
+const GROW_FACES = [11, 10, 15, 20]; // the lowest face that takes each age to the next. An empty settle needs an 11 since 1.18 (Ricardo; a 5 before): time to decide what it will be
 const d20Reach = (roll) => 1 + D20_THRESHOLDS.filter((t) => roll >= t).length;
 let rollD20 = () => 1 + Math.floor(Math.random() * 20);
 // Growth rules, checked when a settle's clock reaches SETTLE_STAGE_SECONDS. Neighbours are the 4 cells that share a
@@ -1751,7 +1753,7 @@ function naturalNext(e) {
   const price = top ? CORP_RICHNESS : naturalPrice(st);
   const byCell = urbanByCell();
   const met = top || canGrow(e, byCell), open = met && !attackedBy(e);
-  return { price, odds: open ? 5 * (21 - D20_THRESHOLDS[Math.min(st, D20_THRESHOLDS.length - 1)]) : 0, enough: own >= price, met };
+  return { price, odds: open ? 5 * (21 - GROW_FACES[Math.min(st, GROW_FACES.length - 1)]) : 0, enough: own >= price, met };
 }
 const SETTLE_COLOR = new THREE.Color('#9d9b95');      // stone: bare base, city, tall buildings, skyscrapers
 const SETTLE_TOWN_COLOR = new THREE.Color('#6fa34c'); // green while it is a town (stage 1)
@@ -1859,6 +1861,7 @@ const TOWN = {
   grass: C('#7fb35a'), leaves: C('#4c8a3f'), trunk: C('#6b4a2f'), soil: C('#b58a57'), crop: C('#8fbf4f'),
   road: C('#4b4f55'), dash: C('#e8e4d8'), storeWall: C('#efe9df'), awnings: ['#2f8f83', '#d8892b', '#c4473d'].map(C), flat: C('#8a8d91'),
   tall: ['#cfc6b8', '#bfb3a2', '#d8cfc0'].map(C), windows: C('#6d8597'), glass: ['#7fa6c4', '#6b93b5', '#8fb3cc'].map(C), frame: C('#d9dee3'),
+  siloRed: C('#b8322a'), siloBand: C('#efe6d6'), siloCap: C('#9aa1a8'), fence: ['#a9794a', '#96683d', '#b78857'].map(C), board: C('#565d66'), black: C('#15171a'),
 };
 // The 9 elements of a settle at a stage: stage 1 is drawn at random from the seed, and each later stage transforms the
 // one before, so the town evolves in place.
@@ -1877,6 +1880,12 @@ function townPlan(seed, stage) {
     const st = pick((p) => p.kind === 'house', 5);
     if (st >= 0 && r(st, 6) < 0.75) plan[st].kind = 'store';
   }
+  // Hero props (1.16, Ricardo): each kind of settle always has its own, so it is known at a glance. Inside: a Farm's red silo, a
+  // Residential's water tank. On a roof picked by the seed: a Hub's billboard. Around: a Farm's fence (drawFence).
+  if (stage === 1) { // the silo takes a green place, a meadow first; if there is only one, a house's: a Farm keeps some green
+    const greens = plan.filter(green).length, meadow = pick((p) => p.kind === 'park', 13);
+    plan[greens < 2 ? pick((p) => p.kind === 'house', 13) : meadow >= 0 ? meadow : pick(green, 13)].kind = 'silo';
+  }
   if (stage === 2) { // its own look (0.74), so it is not read as a Farm: flat roofs, no crops, a water tank. The later ages grow from the plan above
     const at = pick((p) => p.kind === 'farm', 10), spot = at >= 0 ? at : pick((p) => p.kind === 'park' || p.kind === 'road', 10);
     plan.forEach((p) => { if (p.kind === 'house') p.kind = 'home'; else if (p.kind === 'farm') p.kind = 'park'; });
@@ -1885,6 +1894,7 @@ function townPlan(seed, stage) {
   if (stage >= 3) {
     plan.forEach((p) => { if (green(p)) p.kind = 'road'; else if (p.kind !== 'road') p.kind = 'tall'; });
     if (!plan.some((p) => p.kind === 'road')) plan[pick(() => true, 7)].kind = 'road';
+    if (stage === 3) plan[pick((p) => p.kind === 'tall', 13)].board = true;
   }
   if (stage >= 4) plan.forEach((p) => { if (p.kind === 'tall') p.kind = 'sky'; });
   return plan;
@@ -2448,6 +2458,44 @@ function drawRuin(S, e, i, j, y0) {
   });
   S.dim = 0; S.shade = null;
 }
+// A Farm's wooden fence (1.16): short, on the edge of its settle, a little uneven, and open where the lanes of the trucks cross it (1.17).
+const FENCE = [[-0.47, -0.235], [-0.1, 0.1], [0.235, 0.47]]; // its stretches on each side, in cells from the middle
+function drawFence(S, i, j, y0, seed, g, broken) {
+  const u = SIZE / N, x0 = coord(i) + u / 2, z0 = coord(j) + u / 2, r = (k, n) => hash01(seed * 0.6180339 + k * 5.31 + n * 41.3);
+  for (let side = 0; side < 4; side++) FENCE.forEach(([from, to], b) => {
+    const k = side * 3 + b, wood = TOWN.fence[Math.floor(r(k, 2) * TOWN.fence.length)], out = (side % 2 ? 0.47 : -0.47) * u, along = side < 2;
+    const P = (a, off, y) => along ? [x0 + a * u, y, z0 + out + off] : [x0 + out + off, y, z0 - a * u];
+    for (const [n, a] of [from, to].entries()) if (along || Math.abs(a) < 0.4) { // a corner has one post
+      const [x, , z] = P(a, 0, 0); S.box(x, z, 0.022 * u, 0.022 * u, y0, (0.088 + 0.02 * r(k, 3 + n)) * u * g, wood);
+    }
+    if (broken && r(k, 5) < 0.5) return;
+    for (const at of [0.03, 0.062]) if (r(k, at * 100) > 0.05) { // a rail: its two sides and its top, nobody sees the rest
+      const w = 0.006 * u, y = y0 + (at + (r(k, at * 200) - 0.5) * 0.012) * u * g, h = 0.013 * u * g;
+      S.quad(P(from, w, y), P(to, w, y), P(to, w, y + h), P(from, w, y + h), wood); S.quad(P(to, -w, y), P(from, -w, y), P(from, -w, y + h), P(to, -w, y + h), wood); S.quad(P(from, w, y + h), P(to, w, y + h), P(to, -w, y + h), P(from, -w, y + h), wood);
+    }
+  });
+}
+// A Hub's billboard (1.16): on two posts over a roof, a cell of the 3 x 3 wide, with a screen on both sides and a thin black band at
+// its foot. The screens are drawn apart (lightBoards), so they change without drawing the town again.
+let boardSig = null;
+const BOARD_WHITE = C('#ffffff');
+let boards = []; // the screens as last drawn: { key, quads }
+const BOARD = { wide: 1, high: 0.56, up: 0.16, thick: 0.09 }; // of a cell of the 3 x 3
+function drawBoard(S, e, cx, cz, y, sub, g, alongX, lit) {
+  const W = BOARD.wide * sub, hh = BOARD.high * sub * g, t = BOARD.thick * sub, y1 = y + BOARD.up * sub * g, f = 0.045 * sub;
+  const put = (a, w, d, yy, h, c) => alongX ? S.box(cx + a, cz, w, d, yy, h, c) : S.box(cx, cz + a, d, w, yy, h, c);
+  for (const a of [-0.24, 0.24]) put(a * sub, 0.06 * sub, 0.06 * sub, y, BOARD.up * sub * g, TOWN.board);
+  put(0, W, t, y1, f, TOWN.board); put(0, W, t, y1 + hh - f, f, TOWN.board);
+  for (const a of [-1, 1]) put(a * (W - f) / 2, f, t, y1 + f, hh - 2 * f, TOWN.board);
+  const lo = y1 + f, hi = y1 + hh - f, band = lo + 0.12 * (hi - lo), half = W / 2 - f, th = t * 0.3;
+  put(0, 2 * half, t * 0.8, band, 0.05 * (hi - lo) + 0.004, TOWN.black);
+  const quads = [];
+  for (const sd of [-1, 1]) {
+    const P = (a, yy) => alongX ? [cx + a * sd, yy, cz + sd * th] : [cx + sd * th, yy, cz - a * sd];
+    quads.push([P(-half, lo), P(half, lo), P(half, hi), P(-half, hi)]);
+  }
+  if (lit) boards.push({ key: cellKey(e), quads, x: cx, z: cz }); else for (const q of quads) S.quad(...q, TOWN.flats[0]);
+}
 function drawTown(S, e, now, F) {
   const [i, j] = e.cell, cat = catastropheOf(e, now), stage = shownStage(e, now);
   const cell = SIZE / N, sub = cell / 3, y0 = settleTop(i, j) + quakeOffset(e, now);
@@ -2497,6 +2545,11 @@ function drawTown(S, e, now, F) {
     if (cat && cat.kind === 'fire') drawFire(F, (stage === 0 ? postLayout(e.seed || 0).towers.map((s) => [(s % 3 - 1) / 3, (Math.floor(s / 3) - 1) / 3]) : [[-0.18, -0.12], [0.16, 0.14]]).map(([x, z]) => ({ x: coord(i) + cell * (0.5 + x), z: coord(j) + cell * (0.5 + z), top: y0 + MIL_TOP[stage] * 0.7, sub })), cat, now);
     return;
   }
+  if (stage === 1) {
+    if (worn.size) S.wornAt = (x, z) => worn.has(Math.min(2, Math.max(0, Math.floor((x - coord(i)) / sub))) + 3 * Math.min(2, Math.max(0, Math.floor((z - coord(j)) / sub))));
+    drawFence(S, i, j, y0, e.seed || 0, ease, vandal >= 1);
+    S.wornAt = null;
+  }
   plan.forEach((p, s) => {
     const g = !prev.length || prev[s].kind !== p.kind ? ease : 1; // only what changed grows
     const br = broken(s);
@@ -2522,7 +2575,7 @@ function drawTown(S, e, now, F) {
       }
       case 'tank': { // a Residential's water tank, on four legs, over its roofs
         const leg = 0.5 * g * (br ? 0.3 : 1), rad = sub * 0.27, hh = 0.36 * g, o = sub * 0.16, y1 = y0 + 0.03 + leg, y2 = y1 + hh;
-        S.box(cx, cz, sub * 0.9, sub * 0.9, y0, 0.03, Z ? Z.road : poor ? TOWN.soil : TOWN.grass);
+        S.box(cx, cz, sub * 0.9, sub * 0.9, y0, 0.03, Z ? Z.road : poor ? TOWN.soil : TOWN.grass); S.shade = baseShade; // a hero prop keeps its colours until its settle is poor (1.16)
         for (const ox of [-o, o]) for (const oz of [-o, o]) S.box(cx + ox, cz + oz, sub * 0.06, sub * 0.06, y0 + 0.03, leg, TOWN.flat);
         const wall = Z ? Z.wall : TOWN.tank, cap = Z ? Z.band : TOWN.tankCap;
         for (let k = 0; k < 8; k++) {
@@ -2530,6 +2583,19 @@ function drawTown(S, e, now, F) {
           S.quad(P(a1, y1), P(a0, y1), P(a0, y2), P(a1, y2), tmpCol.copy(wall).offsetHSL(0, 0, (k % 2) * -0.05).clone());
           if (!br) S.tri(P(a1, y2), P(a0, y2), [cx, y2 + 0.14 * g, cz], tmpCol.copy(cap).offsetHSL(0, 0, (k % 2) * -0.05).clone());
         }
+        tops[s] = y2;
+        break;
+      }
+      case 'silo': { // a Farm's, of red boards with two pale hoops
+        const rad = sub * 0.27, hh = 0.98 * g * (br ? 0.5 : 1), y1 = y0 + 0.03, y2 = y1 + hh;
+        S.box(cx, cz, sub * 0.9, sub * 0.9, y0, 0.03, TOWN.soil); S.shade = baseShade; // as the water tank
+        const ring = (ya, yb, ra, rb, c, dark) => { for (let k = 0; k < 10; k++) {
+          const a0 = (k / 10) * Math.PI * 2, a1 = ((k + 1) / 10) * Math.PI * 2, P = (a, q, y) => [cx + Math.cos(a) * q, y, cz + Math.sin(a) * q];
+          S.quad(P(a1, ra, ya), P(a0, ra, ya), P(a0, rb, yb), P(a1, rb, yb), tmpCol.copy(c).offsetHSL(0, 0, (k % 2) * dark).clone());
+        } };
+        ring(y1, y2, rad, rad, TOWN.siloRed, -0.05);
+        for (const q of [0.3, 0.7]) ring(y1 + hh * q, y1 + hh * q + 0.045 * g, rad * 1.04, rad * 1.04, TOWN.siloBand, 0);
+        if (!br) { ring(y2, y2 + 0.13 * g, rad * 1.08, rad * 0.72, TOWN.siloCap, -0.05); ring(y2 + 0.13 * g, y2 + 0.2 * g, rad * 0.72, 0, TOWN.siloCap, -0.05); }
         tops[s] = y2;
         break;
       }
@@ -2595,6 +2661,7 @@ function drawTown(S, e, now, F) {
           y += bh;
         }
         if (sky && !br) S.box(cx, cz, w * 0.4, w * 0.4, y0 + H0, 0.25 * g, Z ? Z.crown || Z.band : TOWN.frame); // roof crown
+        if (p.board && !br) drawBoard(S, e, cx, cz, y0 + H0, sub, g, alongX, e.ghostDim === undefined);
         tops[s] = y0 + H0;
         break;
       }
@@ -2625,6 +2692,7 @@ function setSoup(mesh, S) {
 function rebuildTowns(now = performance.now()) {
   district = corpDistrict();
   wornShown = wornKey();
+  boards = [];
   const S = soup(), F = soup();
   for (const e of entities) if (e.type === 'settle' && e.cell[0] < N && e.cell[1] < N) drawTown(S, e, now, F);
   for (const { g, k } of ghostsNow(now)) { // destroyed by pollution: fades (darkens, sinks) under the cloud
@@ -2640,6 +2708,7 @@ function rebuildTowns(now = performance.now()) {
   setSoup(towns, S);
   setSoup(fx, F);
   fx.castShadow = false;
+  boardSig = null; if (landReady) lightBoards();
 }
 function rebuildSettles() {
   refreshDistrict();
@@ -2647,7 +2716,7 @@ function rebuildSettles() {
   rebuildSettleBlocks();
   rebuildTowns();
   recolorPoints(); // the vertices under the settles turn grey
-  if (landReady) { refreshLand(true); placeHubFrames(true); }
+  if (landReady) { refreshLand(true); }
   try { startSites(); startAir(); if (critters.length || critterFx.length || critterMesh.visible) startCritterLoop(); } catch { /* critters not set up yet (start-up) */ }
 }
 // Which colour a settle's block takes: Destroy red > poverty brown > town green > stone.
@@ -2805,7 +2874,7 @@ function growTick() {
   if (tool === 'cell' && !paused) { rolledNow = new Set(); growSettles(dt, now); marketTick(dt); planetTick(dt, now); airTick(dt); checkCritterTriggers(now, dt); }
   if (wornKey() !== wornShown) { rebuildTowns(now); requestRender(); } // closer to being poor, or further: only the towns are drawn again // settles grow only in Cell mode
   refreshLand(); // badlands and land props follow the richness
-  placeHubFrames();
+  lightBoards(); // a Hub starts or stops working, or is attacked
   updateUrbanUI(); // and their counter
   startAir();
   updateCellView();
@@ -2936,7 +3005,7 @@ function growSettles(dt, now = performance.now()) {
       cause.set(e, kind);
       return st - 1;
     }
-    if (!e.mil && st < SETTLE_MAX_STAGE && d20Reach(roll) >= st + 2) { // the band of its next age
+    if (!e.mil && st < SETTLE_MAX_STAGE && roll >= GROW_FACES[st]) { // the band of its next age
       const price = naturalPrice(st), own = richAt(e.cell[0], e.cell[1]), near = canGrow(e, byCell);
       if (near && own >= price) {
         addRichness(e.cell[0], e.cell[1], -price, { why: 'expansion' }); showLoss(e.cell, now);
@@ -3375,24 +3444,189 @@ function placeSelSettle() {
   setPositions(selSettleFill, new Float32Array([x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0]));
   setPositions(selSettleLine, new Float32Array([x0, y, z0, x1, y, z0, x1, y, z0, x1, y, z1, x1, y, z1, x0, y, z1, x0, y, z1, x0, y, z0]));
 }
-// The Hubs that work for the vault (1.13): a green frame on their top. Enabled: not poor, and with somebody to buy from and to sell to.
-const HUB_FRAME = 0.05; // of the cell
-const hubFrames = overlayMesh('#2bd45a', 0.9, 4); hubFrames.material.depthTest = false; // over the buildings, like the frame of the selected cell: behind them nobody would see it
-let hubSig = '';
+// The Hubs that work for the vault: not poor, and with somebody to buy from and to sell to. Their billboard says it (1.16; a green
+// frame on their top, 1.13): the screen goes from white to green and back, slowly. White and still: it gives nothing. Red: under attack.
 const hubEnabled = (e) => isUrban(e) && settleStage(e) === 3 && !isPoor(...e.cell) && hubTrades(...e.cell);
-function placeHubFrames(force = false) {
-  const on = cellTool() && triVerts ? entities.filter((e) => e.type === 'settle' && e.cell[0] < N && e.cell[1] < N && hubEnabled(e)) : [];
-  const sig = `${N}|${on.map(cellKey).join(';')}`;
-  if (!force && sig === hubSig) return;
-  if (sig !== hubSig) requestRender();
-  hubSig = sig;
-  const arr = [], s = SIZE / N, w = HUB_FRAME * s;
-  for (const e of on) {
-    const [i, j] = e.cell, y = settleTop(i, j) + 0.02, x0 = coord(i), z0 = coord(j), x1 = x0 + s, z1 = z0 + s;
-    const quad = (a, b, c, d) => arr.push(a, y, b, a, y, d, c, y, d, a, y, b, c, y, d, c, y, b);
-    quad(x0, z0, x1, z0 + w); quad(x0, z1 - w, x1, z1); quad(x0, z0 + w, x0 + w, z1 - w); quad(x1 - w, z0 + w, x1, z1 - w);
+const BOARD_LOOK = { white: C('#f6f8f9'), green: C('#2fd15c'), red: C('#e2362b'), beat: 3.2, fade: 0.35 }; // beat: seconds of a whole turn; fade: of each change
+const boardMesh = () => { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.visible = false; scene.add(m); return m; };
+const boardsStill = boardMesh(), boardsOn = boardMesh(); // the ones that keep a colour, and the ones that work: these share one, so a change is only a colour
+let boardLoopOn = false;
+const boardState = (key) => {
+  const e = settleOn(...key.split(',').map(Number));
+  return !cellTool() || !e ? 'white' : attackedBy(e) ? 'red' : hubEnabled(e) ? 'green' : 'white';
+};
+function lightBoards() {
+  const on = boards.map((b) => boardState(b.key)), sig = on.join();
+  if (sig !== boardSig) {
+    boardSig = sig;
+    const still = soup(), work = soup();
+    boards.forEach((b, k) => { for (const q of b.quads) on[k] === 'green' ? work.quad(...q, BOARD_WHITE) : still.quad(...q, BOARD_LOOK[on[k]]); });
+    setSoup(boardsStill, still); setSoup(boardsOn, work);
+    requestRender();
   }
-  setPositions(hubFrames, new Float32Array(arr));
+  if (boardsOn.visible && !boardLoopOn) { boardLoopOn = true; requestAnimationFrame(boardStep); }
+  routeTrucks();
+}
+// How green the working screens are, 0 to 1, in 6 steps: between two changes nothing has to be drawn. Paused, or with less motion asked for: green.
+function boardGlow(now) {
+  if (paused || rageCalm.matches) return 1;
+  const t = (now / 1000) % BOARD_LOOK.beat, half = BOARD_LOOK.beat / 2, k = Math.min(1, (t % half) / BOARD_LOOK.fade);
+  return Math.round((t < half ? k : 1 - k) * 6) / 6;
+}
+let boardGlowNow = -1;
+function boardStep(now) {
+  if (!boardsOn.visible) { boardLoopOn = false; return; }
+  const k = boardGlow(now);
+  if (k !== boardGlowNow) { boardGlowNow = k; $('cvAge').style.setProperty('--glow', k); boardsOn.material.color.copy(BOARD_LOOK.white).lerp(BOARD_LOOK.green, k); requestRender(); }
+  requestAnimationFrame(boardStep);
+}
+// ---------- the trucks (1.17, Ricardo) ----------
+// They show why a Hub works: one goes from the silo of the Farm that feeds it to its billboard, through the Residential between them when
+// there is one, goes round the block there and drives back, again and again (1.18). Only a look: they carry nothing. No link, no truck.
+// The lanes run between the 9 pieces of a cell, two each way, and go on into the next cell. All in thirds of a cell ("subs") from the map's corner.
+const TRUCK = { wide: 0.26, long: 0.56, high: 0.31, step: 0.44, speed: 1.1, load: 0.9, ramp: 2.4, red: C('#e02b26'), white: C('#ffffff'), glass: C('#26323c'), dirt: C('#a98a5f'), hole: C('#14161a'), arch: C('#8b8f94') };
+const trucksMesh = vcMesh(), worksMesh = vcMesh(); // the trucks · their ramps and tunnels
+let truckRoutes = new Map(), truckAge = 0, truckSig = '', truckLoopOn = false; // a Hub's cell → { pts, run, len, half, steps, from }: a closed way, `half` is where its billboard is
+// The Farm that feeds a Hub, and the way: [Farm, Hub] or [Farm, Residential, Hub]. Always the same one while it can.
+function truckWay(hub) {
+  const [i, j] = hub.cell, good = (q, st) => { const o = settleOn(...q); return isUrban(o) && settleStage(o) === st && !isPoor(...q); }, near = sideCells(i, j);
+  const ways = [...near.filter((q) => good(q, 1)).map((q) => [q, hub.cell]), ...near.filter((q) => good(q, 2)).flatMap((q) => sideCells(...q).filter((f) => good(f, 1)).map((f) => [f, q, hub.cell]))];
+  return ways.sort((a, b) => hash01(a[0][0] * 7.3 + a[0][1] * 3.1 + a.length + i * 1.7 + j) - hash01(b[0][0] * 7.3 + b[0][1] * 3.1 + b.length + i * 1.7 + j))[0];
+}
+function truckRoute(hub, way) {
+  const h = (n) => hash01(hub.cell[0] * 12.9 + hub.cell[1] * 78.2 + n * 3.7);
+  const beside = (sub, n) => sub === 0 ? 1 : sub === 2 ? 2 : 1 + Math.round(h(n)); // the lane beside a piece
+  const spot = (q, is, n) => { const o = settleOn(...q), k = Math.max(0, townPlan(o.seed, settleStage(o)).findIndex(is)); return [q[0] * 3 + beside(k % 3, n), q[1] * 3 + beside(Math.floor(k / 3), n + 1)]; };
+  const end = spot(way[way.length - 1], (p) => p.board, 1), pts = [spot(way[0], (p) => p.kind === 'silo', 3)], steps = [];
+  const go = (x, z) => { const l = pts[pts.length - 1]; if (l[0] !== x || l[1] !== z) pts.push([x, z]); };
+  for (let k = 1; k < way.length; k++) {
+    const [a, b] = way[k - 1], [c, d] = way[k], ax = a !== c ? 0 : 1, dir = ax ? d - b : c - a, at = pts[pts.length - 1], base = way[k][1 - ax] * 3;
+    const same = at[1 - ax] - way[k - 1][1 - ax] * 3, lane = base + (h(10 + k) < 0.65 ? same : 3 - same), into = way[k][ax] * 3 + (dir > 0 ? 1 : 2);
+    if (ax) { go(lane, at[1]); go(lane, into); } else { go(at[0], lane); go(into, lane); }
+    const low = settleTop(a, b), up = settleTop(c, d);
+    steps.push({ ax, dir, lane, line: way[k][ax] * 3 + (dir > 0 ? 0 : 3), y0: low, y1: up });
+  }
+  go(end[0], pts[pts.length - 1][1]); go(end[0], end[1]);
+  // The way back: at each end round the middle block of the cell, never turning on the spot, and home by the same lanes.
+  const ring = (p, from) => { // the other three corners of the middle block, starting ahead or to a side
+    const o = p.map((v) => Math.floor(v / 3) * 6 + 3 - v), a = [o[0], p[1]], b = [p[0], o[1]], dot = (q) => (q[0] - p[0]) * (p[0] - from[0]) + (q[1] - p[1]) * (p[1] - from[1]);
+    return dot(a) > dot(b) ? [a, o, b] : [b, o, a];
+  };
+  const last = pts.length - 1, S = pts[0], E = pts[last], loop = [S, ...ring(S, pts[1]), ...pts, ...ring(E, pts[last - 1]), ...pts.slice().reverse()];
+  for (let k = 1; k < loop.length - 1;) { // no point twice, no going there and back
+    const [a, b, c] = [loop[k - 1], loop[k], loop[k + 1]], u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]];
+    if ((!u[0] && !u[1]) || u[0] * v[0] + u[1] * v[1] < 0) { loop.splice(k, 1); k = Math.max(1, k - 1); } else k++;
+  }
+  const run = [0]; for (let k = 1; k < loop.length; k++) run.push(run[k - 1] + Math.abs(loop[k][0] - loop[k - 1][0]) + Math.abs(loop[k][1] - loop[k - 1][1]));
+  const back = [];
+  for (const s of steps) { // how far along the way each border is, going and coming back
+    const at = [];
+    for (let k = 1; k < loop.length; k++) {
+      const [p, q] = [loop[k - 1], loop[k]];
+      if (p[1 - s.ax] === s.lane && q[1 - s.ax] === s.lane && (p[s.ax] - s.line) * (q[s.ax] - s.line) < 0) at.push(run[k - 1] + Math.abs(s.line - p[s.ax]));
+    }
+    s.at = at[0];
+    back.unshift({ ...s, dir: -s.dir, y0: s.y1, y1: s.y0, at: at[at.length - 1] });
+  }
+  const door = steps[steps.length - 1].at, half = run[loop.findIndex((p, k) => run[k] > door && p[0] === E[0] && p[1] === E[1])];
+  return { pts: loop, run, len: run[run.length - 1], half, steps: [...steps, ...back] };
+}
+// A step between two settles: a low one, a ramp on its low side; higher, a tunnel into the wall, that comes out of a hatch on top.
+const stepKind = (s, sub) => Math.abs(s.y1 - s.y0) < 0.02 ? 'flat' : Math.abs(s.y1 - s.y0) <= TRUCK.step * sub ? 'ramp' : 'tunnel';
+const rampLong = (s, sub) => Math.min(0.9, Math.max(0.3, TRUCK.ramp * Math.abs(s.y1 - s.y0) / sub));
+const HATCH = { in: 0.4, rise: 0.85, deep: 1.2 }; // in subs from the wall: where the truck, hidden in the block, changes level; how long it takes to come out; how deep it starts, in trucks
+const hatchY = (s, e, sub) => Math.max(s.y0, s.y1) - HATCH.deep * TRUCK.high * sub * Math.max(0, Math.min(1, 1 - (e - HATCH.in) / HATCH.rise)); // e: how far into the high side
+const truckWrap = (r, d) => ((d % r.len) + r.len) % r.len;
+// The height of the way at a distance. `at`: where the middle of the truck is, for its axles: it changes level in a tunnel all at once.
+function truckGround(r, d, sub, at = d) {
+  [d, at] = [truckWrap(r, d), truckWrap(r, at)];
+  let y = r.steps[0].y0;
+  for (const s of r.steps) {
+    const kind = stepKind(s, sub), up = s.y1 > s.y0;
+    if (kind === 'ramp') { const L = rampLong(s, sub), k = up ? (d - s.at + L) / L : (d - s.at) / L; y += (s.y1 - s.y0) * Math.max(0, Math.min(1, k)); }
+    else if (kind === 'tunnel') { const n = up ? 1 : -1, high = (at - s.at) * n >= HATCH.in; if (high) { if (up || s.at - d < HATCH.in + HATCH.rise) y = hatchY(s, (d - s.at) * n, sub); } else if (!up) y = s.y1; }
+    else if (d >= s.at) y = s.y1;
+  }
+  return y;
+}
+const truckAt = (r, d) => { d = truckWrap(r, d); let k = 1; while (k < r.run.length - 1 && r.run[k] < d) k++; const a = r.pts[k - 1], b = r.pts[k], q = (d - r.run[k - 1]) / (r.run[k] - r.run[k - 1] || 1); return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; };
+function routeTrucks() {
+  const on = cellTool() && landReady ? entities.filter((e) => e.type === 'settle' && e.cell[0] < N && e.cell[1] < N && hubEnabled(e)).map((e) => [e, truckWay(e)]).filter(([, w]) => w) : [];
+  const sig = `${N}|${on.map(([e, w]) => `${w.map((q) => `${q}:${settleTop(...q)}:${settleOn(...q).seed}`)}`).join(';')}`;
+  if (sig !== truckSig) {
+    truckSig = sig;
+    const old = truckRoutes; truckRoutes = new Map();
+    for (const [e, w] of on) {
+      const key = cellKey(e), id = w.map((q) => `${q}:${settleTop(...q)}:${settleOn(...q).seed}`).join('|'), was = old.get(key);
+      truckRoutes.set(key, was && was.id === id ? was : { id, ...truckRoute(e, w), from: truckAge + 6 * hash01(e.cell[0] * 5.1 + e.cell[1] * 9.7) });
+    }
+    drawWorks();
+    if (!truckRoutes.size && trucksMesh.visible) { trucksMesh.visible = false; requestRender(); }
+  }
+  if (truckRoutes.size && !truckLoopOn && !paused && !rageCalm.matches) startTrucks();
+}
+function drawWorks() { // the ramps, and the mouths of the tunnels
+  const S = soup(), sub = SIZE / N / 3, X = (v) => -SIZE / 2 + v * sub, seen = new Set();
+  for (const r of truckRoutes.values()) for (const s of r.steps) {
+    const kind = stepKind(s, sub), key = `${s.ax},${s.line},${s.lane}`;
+    if (kind === 'flat' || seen.has(key)) continue;
+    seen.add(key);
+    const lo = Math.min(s.y0, s.y1), hi = Math.max(s.y0, s.y1), to = (s.y1 > s.y0 ? 1 : -1) * s.dir; // to: towards the high side
+    const P = (a, w, y) => s.ax ? [X(s.lane + w), y, X(s.line + a * to)] : [X(s.line + a * to), y, X(s.lane + w)];
+    if (kind === 'ramp') {
+      const L = rampLong(s, sub), w = TRUCK.wide * 0.62, e = 0.012;
+      S.quad(P(-L, -w, lo + e), P(0, -w, hi + e), P(0, w, hi + e), P(-L, w, lo + e), TRUCK.dirt);
+      for (const v of [-w, w]) S.tri(P(-L, v, lo), P(0, v, lo), P(0, v, hi + e), TRUCK.dirt);
+      continue;
+    }
+    const w = TRUCK.wide * 0.72, h = TRUCK.high * 1.25 * sub, f = 0.05, wall = (d, w1, y0, y1, c) => S.quad(P(-d, -w1, y0), P(-d, w1, y0), P(-d, w1, y1), P(-d, -w1, y1), c);
+    wall(0.012, w + f, lo, lo + h + f * sub, TRUCK.arch); wall(0.02, w, lo, lo + h * 0.75, TRUCK.hole); wall(0.02, w * 0.72, lo + h * 0.75, lo + h, TRUCK.hole); // a dark arch in the wall
+    const a0 = HATCH.in - 0.05, a1 = HATCH.in + HATCH.rise * 0.9, flat = (e, y, c) => S.quad(P(a0 - e, -w - e, y), P(a0 - e, w + e, y), P(a1 + e, w + e, y), P(a1 + e, -w - e, y), c);
+    flat(f, hi + 0.075, TRUCK.arch); flat(0, hi + 0.08, TRUCK.hole); // and a dark hatch on top
+  }
+  setSoup(worksMesh, S);
+  requestRender();
+}
+// Where the truck of a route is now: how far, and its size (it grows as it comes for the first time). It stops at the billboard and at the silo.
+const truckTrip = (r) => r.len / TRUCK.speed + 2 * TRUCK.load; // seconds there and back
+function truckNow(r) {
+  const t = truckAge - r.from;
+  if (t < 0) return null;
+  const q = (t % truckTrip(r)) - TRUCK.load, there = r.half / TRUCK.speed;
+  return { d: q < 0 ? 0 : q < there ? q * TRUCK.speed : q < there + TRUCK.load ? r.half : Math.min(r.len, (q - TRUCK.load) * TRUCK.speed), size: Math.min(1, t / 0.35) };
+}
+function drawTruck(S, r, now) {
+  const sub = SIZE / N / 3, ax = TRUCK.long * 0.32, f = truckAt(r, now.d + ax), b = truckAt(r, now.d - ax);
+  // on its two axles: it turns and tilts by itself
+  let vx = f[0] - b[0], vz = f[1] - b[1]; const l = Math.hypot(vx, vz) || 1; vx /= l; vz /= l;
+  const cx = (f[0] + b[0]) / 2, cz = (f[1] + b[1]) / 2, yf = truckGround(r, now.d + ax, sub, now.d), yb = truckGround(r, now.d - ax, sub, now.d);
+  const P = (a, w, y) => [-SIZE / 2 + (cx + (vx * a - vz * w) * now.size) * sub, (yf + yb) / 2 + (yf - yb) * a / (2 * ax) + 0.03 + y * now.size * sub, -SIZE / 2 + (cz + (vz * a + vx * w) * now.size) * sub];
+  const box = (a0, a1, w, y0, y1, c, c2 = c) => {
+    S.quad(P(a0, -w, y1), P(a0, w, y1), P(a1, w, y1), P(a1, -w, y1), c);
+    for (const v of [-w, w]) S.quad(P(a0, v, y0), P(a1, v, y0), P(a1, v, y1), P(a0, v, y1), c);
+    S.quad(P(a1, -w, y0), P(a1, w, y0), P(a1, w, y1), P(a1, -w, y1), c2); S.quad(P(a0, -w, y0), P(a0, w, y0), P(a0, w, y1), P(a0, -w, y1), c);
+  };
+  const L = TRUCK.long / 2, w = TRUCK.wide / 2, H = TRUCK.high;
+  box(-L, L * 0.34, w, 0.05, H, TRUCK.white); box(-L * 1.01, L * 0.35, w * 1.03, H * 0.4, H * 0.62, TRUCK.red); // the load, with a red band
+  box(L * 0.42, L, w * 0.94, 0.05, H * 0.74, TRUCK.red); box(L * 0.62, L * 1.02, w * 0.8, H * 0.42, H * 0.66, TRUCK.glass);
+  for (const a of [-0.6, 0.62]) box((a - 0.17) * L, (a + 0.17) * L, w * 1.06, 0, 0.08, TRUCK.glass);
+}
+function drawTrucks() {
+  const S = soup();
+  for (const r of truckRoutes.values()) { const now = truckNow(r); if (now) drawTruck(S, r, now); }
+  const was = trucksMesh.visible;
+  if (S.pos.length || was) { setSoup(trucksMesh, S); requestRender(); }
+}
+function startTrucks() {
+  truckLoopOn = true;
+  let last = performance.now(), cost = 10, drawn = false; // where drawing is slow they move in bigger steps, as the clouds do
+  const step = (now) => {
+    if (!truckRoutes.size || paused || !cellTool()) { truckLoopOn = false; return; }
+    if (drawn) { cost = cost * 0.7 + Math.min(200, now - last) * 0.3; drawn = false; }
+    if (now - last >= Math.max(16, Math.min(250, (cost - 17) * 3))) { if (!document.hidden) truckAge += Math.min(0.3, (now - last) / 1000); last = now; drawTrucks(); drawn = trucksMesh.visible; }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 function selectSettle(key) {
   if (key === selSettle) { if (key && cardFolded()) foldCard(false); return; }
@@ -3629,7 +3863,7 @@ function updateCellView() {
     const r = richAt(cell[0], cell[1]);
     cvPills(r, HEAL_BADLAND_PRICE, null); actsRow();
     $('cvAge').textContent = r <= 0 ? 'Badland' : cellUnderWater(cell[0], cell[1]) ? 'Water' : 'Land';
-    $('cvAge').classList.remove('attack');
+    $('cvAge').classList.remove('attack', 'works');
     const fill = $('cvClockFill');
     fill.classList.remove('attack');
     fill.classList.add('snap'); fill.style.transform = 'scaleX(0)'; void fill.offsetWidth; fill.classList.remove('snap');
@@ -3643,7 +3877,7 @@ function updateCellView() {
   cvPills(r, healPrice(st, e.mil, e.res), evolvePrice(st, e.mil, e.res));
   actsRow();
   $('cvAge').textContent = ageLabel(st, e.mil, e.res) + (e.mil && st === 0 && r <= 0 ? ' · abandoned' : '');
-  $('cvAge').classList.toggle('attack', atk);
+  $('cvAge').classList.toggle('attack', atk); $('cvAge').classList.toggle('works', !atk && hubEnabled(e));
   $('cvClockFill').classList.toggle('attack', atk);
   const frac = isDistrict(e) ? Math.min(1, market.t / SETTLE_STAGE_SECONDS) : rolledNow.has(e) ? 1 : Math.min(1, (e.age || 0) / SETTLE_STAGE_SECONDS);
   const key = `${cellKey(e)},${e.seed}${isDistrict(e) ? ',market' : ''}`;
@@ -3668,7 +3902,7 @@ function updateCellView() {
 // the vault. When the clock ends they are played, oldest first and each district its own, with the risk of that moment: a d4 that reaches
 // 5 - (worth - risk) wins the worth (betMark), which goes to the Broker (1.03); under it loses as much, from the vault first and then from the district, into debt.
 // What a poor district wins takes it out of poverty first. Undo does not take an investment back. A district that is lost takes its own with it.
-// The risk: a point from CRITTER_BADLANDS badlands and another each time they double; the same with CRITTER_POP people.
+// The risk: a point from CRITTER_BADLANDS badlands and another each time they double; the same with MARKET_POP people.
 const INVEST_FEE = 1;
 const SECTORS = [ // [key, name, its settles, icon], in the order of the board
   ['opportunities', 'Opportunities', (e) => isUrban(e) && settleStage(e) === 0, '<path d="M1.500 12.200c1.400-1.500 2.900-1.500 4.200-.4h2.600c1.300 0 1.300 1.700 0 1.700H6.400M8.900 12.700l3.700-2.300c1.300-.7 2.300.7 1.200 1.700l-3.500 2.700H4.200l-1.400-.8"/><path d="M4.500 8.700V4.300M3 5.800l1.500-1.500L6 5.800M8 8.700V1.800M6.500 3.300 8 1.800l1.500 1.500M11.500 8.700V4.300M10 5.800l1.500-1.500L13 5.800"/>'],
@@ -3687,7 +3921,8 @@ function sectorWorths() {
   return Object.fromEntries(SECTORS.map(([key], k) => [key, n[k] ? 1 + ranks.indexOf(shares[k]) : 0]));
 }
 const riskFrom = (n, floor) => n < floor ? 0 : 1 + Math.floor(Math.log2(n / floor) + 1e-9);
-const marketRisk = () => riskFrom(badlandCount(), CRITTER_BADLANDS) + riskFrom(population(), CRITTER_POP);
+const MARKET_POP = 150000; // the market's own line: Yelloot's moved to 200,000 in 1.18, the risk did not
+const marketRisk = () => riskFrom(badlandCount(), CRITTER_BADLANDS) + riskFrom(population(), MARKET_POP);
 function marketPoint() { // a tick starts
   const now = sectorWorths(), was = market.points.at(-1) || market.last;
   if (was) for (const [key] of SECTORS) if (now[key] && was[key] && now[key] !== was[key]) market.dir[key] = Math.sign(now[key] - was[key]);
@@ -4437,7 +4672,7 @@ function recolorTerrain() {
 // d4 do not roll meanwhile. Critters fall when a trigger turns true (badlands: while it is true, below): CRITTER_TOWERS
 // corporate towers, CRITTER_BADLANDS badlands (0.54: damaged land, not poverty; a poor settle comes and goes). Too many people bring Yelloot (0.93, below). In Destroy mode a click removes one, only with a full budget (10, the band
 // that allows actors), spending a face: it roars a last time, vanishes, and a blue splash leaves a splat that dissolves.
-const CRITTER_POP = 150000, CRITTER_TOWERS = 2, CRITTER_BADLANDS = 10;
+const CRITTER_POP = 200000, CRITTER_TOWERS = 2, CRITTER_BADLANDS = 10;
 // Badlands keep calling while there are CRITTER_BADLANDS or more (0.90): up to `max` of the critters they called alive at once, and
 // `rest` seconds of play after one falls or the last one is gone. So a count that goes 10, 9, 10 calls nobody, and one that stays
 // above 10 is always answered. Two at once since 0.93.2, a clock apart (one before). A critter remembers what called it (`why`), also in a save.
@@ -4464,7 +4699,7 @@ const HEAL = [C('#7dff8a'), C('#c8ffb0'), C('#3fdc6a'), C('#f4fff0')];
 const ROARS = ['ROAR!', 'GRRR!', 'WAA!'];
 const CRIT = { skin: C('#f28bb0'), belly: C('#f9c6d6'), dark: C('#d9668f'), mouth: C('#7d1a2a'), tooth: C('#fffaf0'), eye: C('#ffffff'), pupil: C('#141414'), hit: C('#e03131') };
 const CRIT_BLUE = { ...CRIT, skin: C('#2b4fe0'), belly: C('#9db2ff'), dark: C('#1b35a8'), brow: C('#0b1550') };
-const CRIT_GREEN = { ...CRIT, skin: C('#9bd62a'), belly: C('#e4f5a3'), dark: C('#6a9a1c'), mouth: C('#3a3f1c'), tooth: C('#f3edc4') };
+const CRIT_GREEN = { ...CRIT, skin: C('#5d625a'), lump: C('#70766c'), dark: C('#3c403a'), mouth: C('#0b0c0b'), tooth: C('#e9e6d4') };
 let critters = [];   // { cell, from, facing, state: 'fall' | 'land' | 'stand' | 'aim' | 'attack' | 'walk' | 'dig' | 'under' | 'rise' | 'blow' | 'rage' | 'die', t, victim, doom, seed, talk, bubble, healed: ['i,j'], steals, blue }
 let flows = [];      // richness on the move, only for show: { kind: 'tri' | 'pull' | 'arc' | 'cube', from, to, drain, t0 }
 let critterFx = [];  // { kind: 'boom' | 'splash' | 'splat' | 'heal', cell, t0 }
@@ -4481,6 +4716,11 @@ const dustMesh = vcMesh(); // the dust of destroyed settles: see-through puffs, 
 dustMesh.castShadow = dustMesh.receiveShadow = false;
 dustMesh.renderOrder = 20; // over the highlight of the selected cell
 Object.assign(dustMesh.material, { transparent: true, depthWrite: false, roughness: 1 });
+// Smogor's body (1.17): drawn twice, first only its depth, so that its boxes read as one see-through body and not as a pile of them.
+const slimeMesh = vcMesh(), slimeDepth = vcMesh();
+for (const m of [slimeMesh, slimeDepth]) { m.castShadow = m.receiveShadow = false; Object.assign(m.material, { transparent: true, roughness: 1 }); }
+slimeDepth.material.colorWrite = false;
+slimeDepth.renderOrder = 17; slimeMesh.renderOrder = 18; // under the smog and the dust
 const critterAt = (i, j) => critters.find((c) => c.state !== 'die' && c.cell[0] === i && c.cell[1] === j) || null;
 // The pointer's critter (Destroy mode): one above ground; an underground one is not seen.
 const critterHit = (i, j) => critters.find((c) => c.cell[0] === i && c.cell[1] === j && c.state !== 'die' && !CRITTER_BURROW.includes(c.state) && !yellowUp(c)) || null; // nor Yelloot while it flies
@@ -4497,10 +4737,10 @@ const critterWeight = (i, j) => { const e = entities.find((o) => o.type === 'set
 function pickWeighted(list, w) { const ws = list.map(w), tot = ws.reduce((a, b) => a + b, 0); let r = critterRand() * tot; for (let k = 0; k < list.length; k++) { r -= ws[k]; if (r < 0) return list[k]; } return list[list.length - 1]; }
 // The critter attacking a settle: one standing on it (landed or standing), or one beside it attacking it.
 const attackedBy = (e) => critters.find((c) => !c.green && ((c.state === 'stand' || c.state === 'land') && c.cell[0] === e.cell[0] && c.cell[1] === e.cell[1])
-  || (c.state === 'attack' && c.victim && c.victim[0] === e.cell[0] && c.victim[1] === e.cell[1])) || null; // a Greenor only takes from what it passes: the settle goes on
+  || (c.state === 'attack' && c.victim && c.victim[0] === e.cell[0] && c.victim[1] === e.cell[1])) || null; // a Smogor only takes from what it passes: the settle goes on
 function critterTriggers() {
   return {
-    pop: population() > CRITTER_POP,
+    pop: population() >= CRITTER_POP,
     corp: entities.filter((e) => e.type === 'settle' && settleStage(e) === CORP_STAGE).length >= CRITTER_TOWERS,
     land: badlandCount() >= CRITTER_BADLANDS,
     smog: pollutionNow() > AIR.call,
@@ -4515,31 +4755,37 @@ function badlandsCall(on, dt) {
   callRest = CRITTER_CALL.rest;
   return true;
 }
-// More people than CRITTER_POP bring Yelloot (0.93), up to YELLOW.max at once: the next comes 2d4 clocks (1.01; a d4 before) after the last one came,
-// or after one is gone, while they are still too many.
-let popRest = 0; // seconds of play until the next can come; -1: one was just called, or there is no room: the dice roll when there is
-function peopleCall(on, dt) {
-  const wait = () => (rollYellow('rest') + rollYellow('rest')) * SETTLE_STAGE_SECONDS;
-  if (!critterFlags) { popRest = on ? wait() : 0; return false; } // a map just opened waits too
-  if (critters.filter((c) => c.yellow && c.state !== 'die').length >= YELLOW.max) { popRest = -1; return false; }
-  popRest = popRest < 0 ? wait() : Math.max(0, popRest - dt);
-  if (!on || popRest > 1e-6) return false;
-  popRest = -1;
-  return true;
+// The people bring Yelloot (0.93). Since 1.18 (Ricardo) each line, 200,000, 300,000, 400,000…, brings its own: while they reach it a d4 rolls every
+// clock, and on a 1 one comes. That line then sleeps until the people fall `back` under it. Up to `max` at once: with no room nobody rolls.
+const PEOPLE = { step: 100000, back: 70000, max: 6 };
+let popRest = 0; // seconds of play until the next roll
+let popSlept = new Set(); // the lines that brought theirs
+function peopleCall(dt) { // → the lines that bring one now
+  const n = population(), open = [];
+  for (const line of popSlept) if (n < line - PEOPLE.back) { popSlept.delete(line); logEvent('people line awake', null, nf(line)); }
+  for (let line = CRITTER_POP; line <= n; line += PEOPLE.step) if (!popSlept.has(line)) open.push(line);
+  if (!critterFlags) { popRest = open.length ? SETTLE_STAGE_SECONDS : 0; return []; } // a map opened with too many waits a clock
+  if (!open.length) { popRest = 0; return []; }
+  popRest -= dt;
+  let room = PEOPLE.max - critters.filter((c) => c.yellow && c.state !== 'die').length;
+  if (popRest > 1e-6 || room < 1) return [];
+  popRest = SETTLE_STAGE_SECONDS;
+  return open.filter((line) => { if (room < 1) return false; const d4 = rollYellow('come'); logEvent('people roll', null, `${nf(line)}, d4: ${d4}`); if (d4 === 1) room--; return d4 === 1; });
 }
 const LOG_WHY = { pop: 'people', corp: 'corporations', land: 'badlands', smog: 'pollution' }, LOG_NUM = { pop: 'people', corp: 'corp', land: 'bad', smog: 'smog' };
 let logBefore = null; // the log: the numbers at the last check
 function checkCritterTriggers(now = performance.now(), dt = 0) { // dt: seconds of play since the last check
   if (richness.length !== N * N || !critterSpawns) return [];
   const f = critterTriggers(), fired = [], q = CITY ? null : logNumbers();
-  if (peopleCall(f.pop, dt)) fired.push('pop');
+  const lines = peopleCall(dt);
+  for (const line of lines) fired.push('pop');
   if (critterFlags && f.corp && !critterFlags.corp) fired.push('corp');
   if (badlandsCall(f.land, dt)) fired.push('land');
   if (smogCall(f.smog, dt)) fired.push('smog');
   for (const k of ['pop', 'corp', 'land', 'smog']) if (q && f[k] !== !!critterFlags?.[k]) logEvent(`trigger ${LOG_WHY[k]} ${f[k] ? 'ON' : 'off'}${critterFlags ? '' : ' already (map just opened: no critter)'}`, null, critterFlags && logBefore ? `${nf(logBefore[LOG_NUM[k]])} → ${nf(q[LOG_NUM[k]])}` : '');
   logBefore = q;
   critterFlags = f;
-  for (const k of fired) spawnCritter(null, now, k);
+  for (const k of fired) { const c = spawnCritter(null, now, k); if (k === 'pop') { const line = lines.shift(); if (c) popSlept.add(line); } } // nobody to fly to: that line goes on rolling
   return fired;
 }
 function spawnCritter(cell = null, now = performance.now(), why = '') {
@@ -4759,15 +5005,17 @@ function killCritterAt(i, j, now = performance.now()) {
 function critterPose(c, now) {
   if (c.yellow) return yellowPose(c, now);
   const cell = SIZE / N, ctr = (i, j) => [coord(i) + cell / 2, coord(j) + cell / 2];
-  let [x, z] = ctr(...c.cell), y = critterGround(...c.cell), walkPh = 0;
+  let [x, z] = ctr(...c.cell), y = critterGround(...c.cell), walkPh = 0, slime = null;
   if (c.state === 'walk' && c.from) {
     const k = Math.min(1, c.t / (c.step || CRITTER_STEP)), [x0, z0] = ctr(...c.from), y0 = critterGround(...c.from);
     x = x0 + (x - x0) * k; z = z0 + (z - z0) * k; y = y0 + (y - y0) * k + Math.abs(Math.sin(k * Math.PI)) * 0.05 * cell;
     walkPh = c.t * 4.5;
   }
   if (c.green) { // on the roofs (1.15): inside the buildings nobody would see it
-    const b = greenRoof(c, c.cell), a = c.state === 'walk' && c.from ? greenRoof(c, c.from) : b, k = Math.min(1, c.t / CRITTER_STEP), q = k * k * (3 - 2 * k);
-    x = a.x + (b.x - a.x) * q; z = a.z + (b.z - a.z) * q; y = a.y + (b.y - a.y) * q + (a === b ? 0 : Math.sin(k * Math.PI) * 0.18 * cell);
+    const b = greenRoof(c, c.cell), a = c.state === 'walk' && c.from ? greenRoof(c, c.from) : b, k = Math.min(1, c.t / GREEN.tick), q = k * k * (3 - 2 * k);
+    const air = a === b ? 0 : Math.sin(k * Math.PI), on = (n) => a[n] + (b[n] - a[n]) * q;
+    x = on('x'); z = on('z'); y = on('y') + air * 0.1 * cell + Math.sin(now / 900 + c.seed) * 0.025 * cell; // it floats, slowly
+    slime = { wide: on('wide'), hug: on('hug') * (1 - air), reach: on('reach') * (1 - 0.6 * air), air };
   }
   const roar = c.foe || c.angry > 0 || c.state === 'land' || c.state === 'die' || c.state === 'blow' || (c.state === 'rage' && c.t < RAGE.molt) || (c.bubble && now < c.bubble.until);
   let drop = 0;
@@ -4778,19 +5026,20 @@ function critterPose(c, now) {
   if (c.state === 'dig') { const k = c.t / CRITTER_DIG; hole = k < 0.75 ? sm(k / 0.3) : 1 - sm((k - 0.75) / 0.25); sink = sm((k - 0.3) / 0.45); }
   else if (c.state === 'rise') { const k = c.t / CRITTER_RISE; hole = k < 0.75 ? sm(k / 0.3) : 1 - sm((k - 0.75) / 0.25); sink = 1 - sm((k - 0.3) / 0.45); }
   else if (c.state === 'under') sink = 1;
-  else if (c.state === 'emerge') sink = 1 - sm((c.t - 0.15) / 0.5); // Greenor, inside its smoke
+  else if (c.state === 'emerge') sink = 1 - sm((c.t - 0.15) / 0.5); // Smogor, inside its smoke
   else if (c.state === 'leave') sink = sm((c.t - 1.3) / 0.8);
   const shake = c.state === 'blow' ? c.t / CRITTER_BLOW : c.state !== 'rage' ? 0 : c.t < RAGE.molt ? c.t / RAGE.molt : (c.t - RAGE.roar) / (RAGE.boom - RAGE.roar);
   if (shake > 0) { const k = Math.min(1, shake); x += Math.sin(now / 25) * 0.03 * cell * k; z += Math.cos(now / 31) * 0.03 * cell * k; } // it trembles
   const look = c.state === 'rage' ? sm((c.t - RAGE.up) / 0.25) * (1 - sm((c.t - RAGE.roar) / 0.2)) : 0; // its head: 1 looks straight up
   const arms = roar || (c.state === 'rage' && c.t >= RAGE.up); // up from its look at the vault to the end
-  return { x, y: y - sink * 1.15 * cell, z, look, arms, walkPh, roar, drop, hole, ground: y, sink };
+  return { x, y: y - sink * 1.15 * cell, z, look, arms, walkPh, roar, drop, hole, ground: y, sink, slime };
 }
 let shakeAt = -1e9, shakeSize = 1, shakeLong = 0.7; // the last shake of the view: a landing, or an earthquake (1.02)
 const rageCalm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const rageBlink = (t) => { const f = rageCalm.matches ? 0 : 5; return ((1.2 * t + (f * t * t) / (2 * RAGE.molt)) % 1) >= 0.5; }; // from about 1 blink a second to 6
-function drawCritter(S, c, now) {
+function drawCritter(S, c, now, G, puff) { // G, puff: what is see-through (Smogor's body and smoke)
   if (c.yellow) { drawYellow(S, c, now); return; }
+  if (c.green) { drawGreen(S, G, puff, c, now); return; }
   const p = critterPose(c, now), cell = SIZE / N, u = cell; // one cell wide and tall
   if (c.state === 'fall' && c.t < 0) return; // only its warning yet (drawWarnings)
   if (c.state === 'fall') { // a fire ball falling straight down
@@ -4816,7 +5065,7 @@ function drawCritter(S, c, now) {
   if (c.state === 'under' || p.sink > 0.98 || (c.state === 'rage' && c.t >= RAGE.boom)) return; // underground, or it just exploded: not seen
   const [fx, fz] = CRITTER_DIRS[c.facing], rx = -fz, rz = fx;
   const hit = critterTarget === c;
-  const blue = c.state === 'rage' && (c.t >= RAGE.molt || rageBlink(c.t)), M = blue ? CRIT_BLUE : c.green ? CRIT_GREEN : CRIT;
+  const blue = c.state === 'rage' && (c.t >= RAGE.molt || rageBlink(c.t)), M = blue ? CRIT_BLUE : CRIT;
   const col = (k) => hit ? CRIT.hit : k;
   const B = (a, b, y, la, lb, h, k) => S.box(p.x + fx * a + rx * b, p.z + fz * a + rz * b, Math.abs(fx) * la + Math.abs(rx) * lb, Math.abs(fz) * la + Math.abs(rz) * lb, p.y + y, h, col(k));
   const breathe = Math.sin(now / 420 + c.seed) * 0.012 * u, sw = Math.sin(p.walkPh), open = p.roar ? (0.13 + 0.09 * p.look) * u * (0.7 + 0.3 * Math.sin(now / 60)) : 0.03 * u;
@@ -4861,8 +5110,8 @@ function drawCritter(S, c, now) {
 // 4 (its tier), up to 10, 20 or 30. A Hub that is poor or no longer clustered makes none, and its cloud fades 1 a clock, also over the
 // land where it stood. The counter is every cloud together. A Corporate Nexus's smog leaves a cloud too: a point for each settle it hit.
 // The air has one clock for the whole map, like the planet. Undo does not rewind it (but for Rebirth and a load).
-const AIR = { cap: 10, call: 20, rest: 4 * SETTLE_STAGE_SECONDS, max: 4 }; // over `call`, a Greenor every `rest` seconds, up to `max` at once
-let air = new Map(); // 'i,j' → { n: its points, tier: 1-3, rest: seconds that it stays clean, after its Greenor was beaten }
+const AIR = { cap: 10, call: 20, rest: 4 * SETTLE_STAGE_SECONDS, max: 4 }; // over `call`, a Smogor every `rest` seconds, up to `max` at once
+let air = new Map(); // 'i,j' → { n: its points, tier: 1-3, rest: seconds that it stays clean, after its Smogor was beaten }
 let airAge = 0;
 const pollutionNow = () => { let n = 0; for (const c of air.values()) n += c.n; return n; };
 const isHub = (e) => isUrban(e) && settleStage(e) === 3;
@@ -4948,13 +5197,13 @@ function startAir() {
   };
   requestAnimationFrame(step);
 }
-// ---------- Greenor (1.15, Ricardo) ----------
-// It answers the pollution: over AIR.call one comes out of a cloud in a burst of smoke, laughs, coughs, and wanders where the smog is, a
-// cell a tick; each one it passes loses 1 richness, land or settle, below 0 too. A settle under it goes on with its clock. It belongs to
+// ---------- Smogor (1.15, Ricardo; green, and called Greenor, until 1.18: the code still says green, and so do the saves) ----------
+// It answers the pollution: over AIR.call one comes out of a cloud in a burst of smoke, laughs, coughs, and drifts where the smog is,
+// from Hub to Hub if it can: a tick to float there, three over it (1.18). Each tick the cell under it loses 1 richness, land or settle, below 0 too. A settle under it goes on with its clock. It belongs to
 // the cloud of one Hub: when that cloud is gone it coughs and leaves. It stands and fights when a unit is beside it. The unit's d4:
 //   1 smog: a soldier falls and the land of the 3 × 3 loses 1 · 2 a wisp of smoke: a soldier falls · 3 it coughs · 4 it is beaten.
 // Beaten, it bursts into a thick cloud that lasts a clock, and its Hub's own is gone: clean for a clock, then it fills again.
-const GREEN = { emerge: 3.3, stand: SETTLE_STAGE_SECONDS / SETTLE_TICKS - CRITTER_STEP, leave: 2.2 };
+const GREEN = { emerge: 3.3, tick: SETTLE_STAGE_SECONDS / SETTLE_TICKS, stay: 3, leave: 2.2 }; // tick: seconds, also to float to the next cell; stay: ticks over each one
 const COUGH = 'Cough! Cough!', LAUGH = 'Ahahaha...';
 let smogRest = 0; // seconds of play until the pollution can call the next one
 function smogCall(on, dt) {
@@ -4970,20 +5219,81 @@ const greenBarred = (c) => ([i, j]) => critterClaimed(i, j, c) || !!settleOn(i, 
 function spawnGreen(cell = null, now = performance.now(), why = '') {
   const barred = greenBarred(null), taken = new Set(critters.filter((c) => c.green && c.state !== 'die').map((c) => c.hub.join()));
   const clouds = [...air].filter(([, c]) => c.n > 0).map(([key, c]) => ({ key, n: c.n, cells: airCells(key).filter((q) => !barred(q)) })).filter((c) => cell ? airCells(c.key).some((q) => q[0] === cell[0] && q[1] === cell[1]) : c.cells.length);
-  const free = clouds.filter((c) => !taken.has(c.key)), from = free.length ? free : clouds; // a cloud with no Greenor first
-  if (!from.length) { logEvent('Greenor found no smog to come out of'); return null; }
+  const free = clouds.filter((c) => !taken.has(c.key)), from = free.length ? free : clouds; // a cloud with no Smogor first
+  if (!from.length) { logEvent('Smogor found no smog to come out of'); return null; }
   const cloud = pickWeighted(from, (c) => c.n), open = cloud.cells.filter((q) => !guarded(...q)), at = open.length ? open : cloud.cells; // away from the Watch Towers, if it can
   const c = { ...newGreen(cell || at[Math.floor(critterRand() * at.length)], cloud.key.split(',').map(Number), Math.floor(critterRand() * 1e6)), why };
   critters.push(c);
   critterFx.push({ kind: 'fume', cell: [...c.cell], lift: greenLift(c), t0: now });
-  logEvent('GREENOR comes', c.cell, `because: ${LOG_WHY[why] || 'asked'}, from the smog of ${c.hub}`);
+  logEvent('SMOGOR comes', c.cell, `because: ${LOG_WHY[why] || 'asked'}, from the smog of ${c.hub}`);
   heroChance(c);
   startCritterLoop();
   return c;
 }
 function greenRoof(c, cell) { // found once for each cell and each drawing of the town
   if (c.roofs?.of !== towns.geometry) c.roofs = { of: towns.geometry, at: {} };
-  return c.roofs.at[cell] ||= yellowRoof(cell);
+  return c.roofs.at[cell] ||= greenHold(cell);
+}
+// What it holds on to: the tallest building of the cell, but never the one with the billboard. wide: its body, a little wider than that roof;
+// hug: how much of the building is inside it; reach: how far down its arms go. On open land it sits on the ground.
+function greenHold([i, j]) {
+  const u = SIZE / N, x = coord(i) + u / 2, z = coord(j) + u / 2, ground = critterGround(i, j), P = towns.geometry.getAttribute('position'), e = settleOn(i, j);
+  const signs = boards.filter((b) => b.key === `${i},${j}`), one = !!e && settleStage(e) >= CORP_STAGE; // a district is one tower
+  let top = ground, on = [];
+  for (let k = 0; P && k < P.count; k++) {
+    const a = P.getX(k), y = P.getY(k), b = P.getZ(k);
+    if (Math.abs(a - x) > 0.5 * u || Math.abs(b - z) > 0.5 * u || y < top - 0.02 || signs.some((q) => Math.abs(a - q.x) < u / 6 && Math.abs(b - q.z) < u / 6)) continue;
+    if (y > top + 0.02) { top = y; on = []; }
+    on.push([a, b]);
+  }
+  const sub = (v, c) => Math.floor((v - c) / (u / 3)), all = one || !on.length ? on : on.filter((q) => sub(q[0], coord(i)) === sub(on[0][0], coord(i)) && sub(q[1], coord(j)) === sub(on[0][1], coord(j))); // one roof of those as high
+  const range = (n) => [Math.min(...all.map((q) => q[n])), Math.max(...all.map((q) => q[n]))], tall = top - ground;
+  if (!all.length || tall < 0.12 * u) return { x, z, y: top, wide: GREEN_LOOK.wide * u, hug: 0, reach: 0 };
+  const [a0, a1] = range(0), [b0, b1] = range(1), hug = Math.min(GREEN_LOOK.hug * u, tall * 0.45);
+  return { x: (a0 + a1) / 2, z: (b0 + b1) / 2, y: top, wide: Math.max(GREEN_LOOK.wide * u, Math.min(0.6 * u, Math.max(a1 - a0, b1 - b0) + 0.14 * u)), hug, reach: Math.min(GREEN_LOOK.reach * u, tall - hug) };
+}
+// A ghost of smog (1.18, Ricardo; a green slime in 1.17): dark, see-through, with no arms nor legs. Its belly is its mouth. The top of a building is
+// inside it and its smoke runs down the walls. S: eyes, mouth and teeth; G: the body; puff: loose smoke, thinner.
+const GREEN_LOOK = { wide: 0.42, high: 0.44, hug: 0.13, reach: 0.24, see: 0.72 };
+function drawGreen(S, G, puff, c, now) {
+  const p = critterPose(c, now), u = SIZE / N, M = CRIT_GREEN, grow = 1 - p.sink; // it comes out of the roof, and back into it
+  if (grow < 0.03) return;
+  const { wide, hug, reach, air } = p.slime, hit = critterTarget === c, [fx, fz] = CRITTER_DIRS[c.facing], rx = -fz, rz = fx, time = now / 1000 + c.seed;
+  const beat = Math.sin(time * 1.3) * 0.03, w = wide * (1 - beat) * (0.5 + 0.5 * grow), h = (GREEN_LOOK.high * u + hug) * (1 + beat) * grow, y0 = p.ground - hug * grow;
+  const at = (a, b) => [p.x + fx * a + rx * b, p.z + fz * a + rz * b];
+  const B = (T, a, b, y, la, lb, hh, k) => T.box(...at(a, b), Math.abs(fx) * la + Math.abs(rx) * lb, Math.abs(fz) * la + Math.abs(rz) * lb, y, hh, hit ? M.hit : k);
+  const n = (q, v) => hash01(c.seed * 0.17 + q * 5.9 + v * 2.3);
+  // the body: a drop, with lumps that swell and sink around it as a cloud's
+  for (const [a, b, k] of [[0.06, 0.24, 0.92], [0.24, 0.7, 1], [0.7, 0.88, 0.82], [0.88, 1, 0.54]]) B(G, 0, 0, y0 + a * h, w * k, w * k, (b - a) * h, M.skin);
+  for (let q = 0; q < 11; q++) {
+    const a = (q / 11) * Math.PI * 2 + n(q, 1) * 0.4, front = Math.cos(a) > 0.6, sz = w * (0.26 + 0.16 * n(q, 2)) * (1 + 0.14 * Math.sin(time * 1.1 + q * 2.1)), r = w * (front ? 0.36 : 0.47);
+    B(G, Math.cos(a) * r - air * 0.05 * u, Math.sin(a) * r, y0 + h * (front ? 0.02 + 0.08 * n(q, 3) : 0.04 + 0.6 * n(q, 3)) + Math.sin(time * 0.9 + q) * 0.012 * u, sz, sz, sz * 0.85, q % 2 ? M.lump : M.skin);
+  }
+  // its smoke: it runs down the walls it holds, and stays behind while it floats
+  for (let q = 0; q < 26; q++) {
+    const k = (time * (0.16 + 0.1 * n(q, 4)) + n(q, 5)) % 1, a = n(q, 6) * Math.PI * 2, r = w * (0.5 + 0.12 * n(q, 7)), back = air * k * 0.75 * u, sz = u * (0.1 - 0.055 * k) * grow;
+    const [x, z] = at(Math.cos(a) * r - back, Math.sin(a) * r);
+    puff(x, z, sz, y0 + 0.12 * h - k * (Math.max(reach, 0.02 * u) + 0.06 * u * air), 0.55 * (1 - k) * grow, hit ? M.hit : q % 2 ? M.skin : M.dark);
+  }
+  for (let q = 0; q < 9; q++) { // and rises from its head
+    const k = (time * 0.22 + n(q, 8)) % 1, sz = u * (0.05 + 0.07 * k) * grow, [x, z] = at((n(q, 9) - 0.6) * w * 0.7 - air * k * 0.5 * u, (n(q, 10) - 0.5) * w * 0.7);
+    puff(x, z, sz, y0 + h * (0.92 + 0.42 * k), 0.4 * (1 - k) * grow, hit ? M.hit : M.skin);
+  }
+  // its belly is a mouth: a wide smile that opens while it laughs, coughs or fights
+  const open = p.roar ? 0.75 + 0.25 * Math.sin(now / 70) : 0.3, mh = (0.1 + 0.17 * open) * u * grow, mw = w * 0.74, face = w / 2, my = y0 + hug * grow + (h - hug * grow) * 0.36 - mh / 2;
+  B(S, face - 0.02 * u, 0, my, 0.06 * u, mw * 0.8, mh, M.mouth);
+  for (const sd of [-1, 1]) B(S, face - 0.02 * u, sd * mw * 0.42, my + mh * 0.3, 0.06 * u, mw * 0.17, mh * 0.75, M.mouth); // its corners go up
+  const tooth = 0.045 * u * grow;
+  for (const k of [-0.3, -0.1, 0.1, 0.3]) B(S, face + 0.012 * u, k * mw, my + mh - tooth, 0.02 * u, tooth, tooth * 1.05, M.tooth);
+  for (const k of [-0.2, 0, 0.2]) B(S, face + 0.012 * u, k * mw, my, 0.02 * u, tooth, tooth * 0.8, M.tooth);
+  for (const sd of [-1, 1]) { // eyes on top
+    B(S, w * 0.26, sd * w * 0.22, y0 + 0.84 * h, 0.1 * u * grow, 0.1 * u * grow, 0.11 * u * grow, M.eye);
+    B(S, w * 0.26 + 0.045 * u * grow, sd * w * 0.22, y0 + 0.84 * h + 0.035 * u * grow, 0.03 * u, 0.045 * u * grow, 0.05 * u * grow, M.pupil);
+  }
+  if (c.burnt > 0) for (let q = 0; q < 14; q++) { // burning
+    const a = n(q, 11) * Math.PI * 2, k = (now / 700 + n(q, 12)) % 1, sz = 0.11 * u * (1 - k) + 0.02 * u;
+    S.box(p.x + Math.cos(a) * w * 0.55, p.z + Math.sin(a) * w * 0.55, sz, sz, y0 + (0.05 + 0.65 * k) * u, sz, FX.flame[q % 3]);
+  }
 }
 const greenLift = (c) => greenRoof(c, c.cell).y - critterGround(...c.cell); // its smoke starts where it stands
 const greenSays = (c, text, now, s = 1.3) => { c.bubble = { text, until: now + s * 1000 }; };
@@ -5003,27 +5313,30 @@ function greenTick(c, dt, now) { // true: the map changed
   c.talk -= dt;
   if (c.talk <= 0) { greenSays(c, critterRand() < 0.6 ? COUGH : LAUGH, now); c.talk = 7 + critterRand() * 7; }
   if (c.state === 'walk') {
-    if (c.t < CRITTER_STEP) return false;
-    Object.assign(c, { state: 'stand', t: 0, from: null });
+    if (c.t < GREEN.tick) return false;
+    Object.assign(c, { state: 'stand', t: 0, took: 0, from: null });
     return greenTakes([c.cell], now);
   }
   if (!(air.get(c.hub.join())?.n > 0)) { // nothing left to breathe
     c.state = 'leave'; c.t = 0; greenSays(c, COUGH, now);
     critterFx.push({ kind: 'fume', cell: [...c.cell], lift: greenLift(c), t0: now + 1200 });
-    logEvent('Greenor leaves', c.cell, `the smog of ${c.hub} is gone`);
+    logEvent('Smogor leaves', c.cell, `the smog of ${c.hub} is gone`);
     return false;
   }
   const foe = units.find((u) => u.state === 'chase' && u.target === c && (u.kind === 'heli' ? dist(u.pos, c.cell) <= HELI_REACH + 0.1 : !u.from && isBeside(u.cell, c.cell)));
-  if (foe) { c.foe = true; c.t = 0; c.facing = greenFaces(c, unitSpot(foe)); return false; }
-  if (c.t < GREEN.stand) return false;
+  if (foe) { c.foe = true; c.t = c.took = 0; c.facing = greenFaces(c, unitSpot(foe)); return false; }
+  if (c.t < GREEN.tick * ((c.took || 0) + 1) - 1e-6) return false;
+  c.took = (c.took || 0) + 1;
+  const poor = greenTakes([c.cell], now);
+  if (c.took < GREEN.stay) return poor;
   const barred = greenBarred(c), smog = airAll(), sides = sideCells(...c.cell).filter((q) => smog.has(String(q)) && !barred(q)), fresh = sides.filter((q) => String(q) !== c.last);
-  const list = fresh.length ? fresh : sides;
+  const hubs = (l) => l.filter((q) => { const e = settleOn(...q); return isUrban(e) && settleStage(e) === 3; }), list = [hubs(fresh), hubs(sides), fresh, sides].find((l) => l.length) || []; // another Hub first
   const to = list.length ? list[Math.floor(critterRand() * list.length)] : smog.has(String(c.cell)) ? null : pathStep(c.cell, (q) => smog.has(String(q)), barred); // out of the smog, it goes back
-  c.t = 0;
-  if (!to || !to.length) return greenTakes([c.cell], now); // nowhere to go: it takes where it stands
+  c.t = c.took = 0;
+  if (!to || !to.length) return poor; // nowhere to go: it stays
   c.facing = greenFaces(c, to);
   Object.assign(c, { state: 'walk', last: String(c.cell), from: [...c.cell], cell: [...to] });
-  return false;
+  return poor;
 }
 const greenFaces = (c, to) => { const a = to[0] - c.cell[0], b = to[1] - c.cell[1]; return Math.abs(a) >= Math.abs(b) ? (a > 0 ? 0 : 1) : (b > 0 ? 2 : 3); };
 function greenTakes(cells, now) { // true: one of them became poor
@@ -5052,13 +5365,13 @@ function greenFights(u, c, roll, held, base, now) { // the unit's d4, 1 to 3; tr
   if (base && useSeal(...base.cell, 'health', now)) { critterFx.push({ kind: 'heal', cell: [...u.cell], t0: now }); return changed; }
   if (!heli && --u.n > 0) { critterFx.push({ kind: 'blood', cell: [...u.cell], t0: now }); return changed; }
   loseUnit(u, now);
-  logEvent(heli ? 'helicopter lost' : 'platoon lost', u.home, 'to a Greenor');
+  logEvent(heli ? 'helicopter lost' : 'platoon lost', u.home, 'to a Smogor');
   cellMsg(heli ? 'A critter brought a helicopter down' : 'A critter wiped out a platoon', 'err', null);
   return true;
 }
 function greenBeaten(c, now, text) {
   const cloud = air.get(c.hub.join());
-  logEvent('Greenor beaten', c.cell, `the smog of ${c.hub} is gone${cloud ? ` (${cloud.n})` : ''}`);
+  logEvent('Smogor beaten', c.cell, `the smog of ${c.hub} is gone${cloud ? ` (${cloud.n})` : ''}`);
   if (cloud) { cloud.n = 0; cloud.rest = SETTLE_STAGE_SECONDS; }
   critterFx.push({ kind: 'pall', cell: [...c.cell], lift: greenLift(c) * 0.6, t0: now });
   critters = critters.filter((o) => o !== c);
@@ -5094,11 +5407,11 @@ function drawSmog(S, alpha, f, now) {
 // to another settle; on the ground soldiers and towers beat it too. Angry or burnt it does nothing, but it always takes off after its
 // 2 ticks, and waits in the air until that is over (0.99: it used to stay, and the soldiers kept rolling). Whoever beats it, it
 // drops 10-40 richness (a d4) into the vault, and the land stays as it is.
-const YELLOW = { tick: SETTLE_STAGE_SECONDS / SETTLE_TICKS, come: 4.5, leave: 2.6, flame: 0.8, down: 0.9, bite: 1.2, eaten: 4.6, points: 10, max: 2 }; // max: at once, 2d4 clocks apart (0.96; one before)
+const YELLOW = { tick: SETTLE_STAGE_SECONDS / SETTLE_TICKS, come: 4.5, leave: 2.6, flame: 0.8, down: 0.9, bite: 1.2, eaten: 4.6, points: 10 };
 YELLOW.perch = 2 * YELLOW.tick + 0.2; // + 0.2: it covers the soldiers' second roll
 const YEL = { skin: C('#ffd91a'), belly: C('#fff0a0'), dark: C('#e0a010'), wing: C('#ffcf2e'), beak: C('#e8701a'), crest: C('#b5371f'), mouth: C('#7d1a2a'), eye: C('#ffffff'), pupil: C('#141414'), hit: C('#e03131') };
 const YELLOW_CRIES = ['SKREEE!', 'KRAAA!', 'ROAR!'];
-let rollYellow = () => 1 + Math.floor(critterRand() * 4); // its d4s: 'act', 'hits', 'vault', 'loot', 'rest' (the tests set them)
+let rollYellow = () => 1 + Math.floor(critterRand() * 4); // its d4s: 'act', 'hits', 'vault', 'loot', 'come' (the tests set them)
 const yellowUp = (c) => !!c && !!c.yellow && c.state !== 'perch' && c.state !== 'die';
 const yellowEats = (c) => !!c.yellow && c.state === 'perch' && c.t >= YELLOW.bite && c.t < YELLOW.eaten; // the counters blink
 const yellowPrey = (e) => !!e && e.type === 'settle' && settleStage(e) >= 1 && settleStage(e) < CORP_STAGE; // people to eat, something to burn
@@ -5258,7 +5571,7 @@ function yellowPose(c, now) {
   return { x, y, z, yaw: c.yaw, sit, far, roar: cry, look: c.state === 'flame' ? -sm(c.t / 0.25) * (1 - sm((c.t - 1.6) / 0.4)) : cry && sit ? sit : 0, ground, drop: 0, hole: 0, sink: 0, walkPh: 0, arms: false };
 }
 // Where a critter is shot at, above its position (1.02): Yelloot flies at its own, which is its body; a Pinkor stands on it, so each one says how high.
-const aimUp = (c, up) => (c && c.yellow ? 0.05 * YELLOW_SIZE : up) * SIZE / N;
+const aimUp = (c, up) => (c && c.yellow ? 0.05 * YELLOW_SIZE : c && c.green ? up * 0.5 : up) * SIZE / N; // Smogor is half as tall
 const YELLOW_SIZE = 1 / 3.06; // of a cell: with its wings open it is one cell wide (0.93.1; almost three before)
 // A pterodactyl: a body and a head that tilt, a long beak, a crest and two wings in two pieces each. a: ahead, b: right, h: up.
 function drawYellow(S, c, now) {
@@ -5315,7 +5628,7 @@ function raiseDust(e, now = performance.now(), wait = 0, by = '') {
 // Land that turns into a badland gives a smaller, brown puff (0.39); none where a settle's cloud already rises.
 const SOIL_SECONDS = 1.2, SOIL = ['#9a7a58', '#b39472', '#7b5d40'].map(C);
 function raiseSoil(cells, now = performance.now()) {
-  const by = { demand: 'a Residential', fed: 'a poor Farm beside it', collect: 'the player', grave: 'a Farm that died poor there', razed: 'a demolition', wildfire: 'a forest fire', wreck: 'a Reservoir that vandals destroyed', missile: 'a missile', tornado: 'a tornado', smog: 'a Greenor' };
+  const by = { demand: 'a Residential', fed: 'a poor Farm beside it', collect: 'the player', grave: 'a Farm that died poor there', razed: 'a demolition', wildfire: 'a forest fire', wreck: 'a Reservoir that vandals destroyed', missile: 'a missile', tornado: 'a tornado', smog: 'a Smogor' };
   for (const q of cells) logEvent('land turned badland', q, `because: ${by[landStory(...q).slice(-1)[0]?.why] || 'unknown'}`);
   for (const [i, j] of cells) if (!critterFx.some((f) => f.kind === 'dust' && f.cell[0] === i && f.cell[1] === j)) critterFx.push({ kind: 'soil', cell: [i, j], t0: now });
   startCritterLoop();
@@ -5433,13 +5746,18 @@ function drawWarnings(D, alpha, now) {
 const SPRAY = ['#f2fbff', '#a9dcf7', '#5fb4e6'].map(C), HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'], HEART_COLOR = [C('#e8274b'), C('#ff9db0')];
 const SPLAT = { light: C('#6fc3ff'), mid: C('#2f86d8'), dark: C('#1d5fa8') };
 function rebuildCritters(now = performance.now()) {
-  const S = soup();
-  for (const c of critters) if (c.cell[0] < N && c.cell[1] < N) drawCritter(S, c, now);
+  const S = soup(), G = soup(), D = soup(), alpha = [];
+  const puff = (x, z, sz, y, see, k) => { if (see < 0.02) return; D.box(x, z, sz, sz, y, sz, k); while (alpha.length < D.pos.length / 3) alpha.push(see); };
+  for (const c of critters) if (c.cell[0] < N && c.cell[1] < N) drawCritter(S, c, now, G, puff);
+  if (G.pos.length || slimeMesh.visible) {
+    setSoup(slimeMesh, G);
+    slimeMesh.geometry.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: G.col.length / 3 }, (_, n) => [G.col[n * 3], G.col[n * 3 + 1], G.col[n * 3 + 2], GREEN_LOOK.see]).flat(), 4));
+    slimeDepth.geometry = slimeMesh.geometry; slimeDepth.visible = slimeMesh.visible;
+  }
   for (const f of critterFx) if (f.cell[0] < N && f.cell[1] < N) drawCritterFx(S, f, now);
   for (const s of towersFiring(now)) drawTowerFire(S, s, now);
   for (const u of units) if (u.cell[0] < N && u.cell[1] < N) drawUnit(S, u, now);
   for (const m of missiles) drawMissile(S, m);
-  const D = soup(), alpha = [];
   drawHero(S, D, alpha, now);
   drawWarnings(D, alpha, now);
   setSoup(critterMesh, S);
@@ -5691,7 +6009,7 @@ const bubbleP = new THREE.Vector3();
 function placeBubbles(now) {
   const box = $('critterBubbles'), r = canvas.getBoundingClientRect();
   const live = critters.filter((c) => c.bubble && now < c.bubble.until && c.state !== 'fall' && c.state !== 'under' && cellTool())
-    .map((c) => { const p = critterPose(c, now); return { text: c.bubble.text, x: p.x, y: p.y + (c.yellow ? 0.45 : 1.05) * (SIZE / N), z: p.z }; }).concat(cellTool() ? sayBubbles() : []);
+    .map((c) => { const p = critterPose(c, now); return { text: c.bubble.text, x: p.x, y: p.y + (c.yellow ? 0.45 : c.green ? 0.62 : 1.05) * (SIZE / N), z: p.z }; }).concat(cellTool() ? sayBubbles() : []);
   while (box.children.length < live.length) { const d = document.createElement('div'); d.className = 'critter-bubble'; box.appendChild(d); }
   [...box.children].forEach((d, n) => {
     const c = live[n];
@@ -5721,9 +6039,11 @@ function startCritterLoop() {
 }
 // Saved: where each critter stands (or walks to) and its facing; it hunts again from there (stand). Underground ones
 // are saved where they will come up.
+const linesState = () => popSlept.size ? [{ kind: 'people', lines: [...popSlept] }] : []; // which lines sleep: else reloading the page would call Yelloot again
 const actorsState = () => critters.filter((c) => c.state !== 'die').map((c) => ({ kind: 'critter', cell: [...c.cell], facing: c.facing, state: c.state === 'walk' ? 'walk' : 'stand', ...(c.yellow ? { yellow: true, hits: c.hits, max: c.max } : {}), ...(c.green ? { green: true, hub: [...c.hub] } : {}), ...(c.state === 'walk' && c.from ? { from: [...c.from], t: +c.t.toFixed(2) } : {}), seed: c.seed, ...(c.why ? { why: c.why } : {}), ...(c.seen?.length ? { seen: [...c.seen] } : {}), ...(c.healed?.length ? { healed: [...c.healed] } : {}), ...(c.steals ? { steals: c.steals } : {}), ...(c.blue ? { blue: true } : {}) })).concat(unitsState());
 function loadActors(list, n) {
   critters = []; critterFx = []; flows = []; clearUnits(); critterFlags = null; critterTarget = null;
+  popSlept = new Set((Array.isArray(list) ? list : []).filter((a) => a?.kind === 'people' && Array.isArray(a.lines)).flatMap((a) => a.lines).filter((v) => Number.isInteger(v) && v >= CRITTER_POP && v < 1e8));
   loadUnits(list, n);
   for (const a of Array.isArray(list) ? list : []) {
     if (!a || a.kind !== 'critter' || !Array.isArray(a.cell)) continue;
@@ -6127,7 +6447,7 @@ function heroRoll(h, c, now) {
   logEvent('hero roll', c.cell, `d4: ${d4}${d4 === 1 ? (held ? ', the burning critter cannot answer' : ', the critter burns the hero') : d4 === 4 ? ', the critter explodes' : ', laser sight'}`);
   if (d4 === 1) {
     if (held) return;
-    const dx = Math.cos(h.yaw), dz = Math.sin(h.yaw), cell = SIZE / N, wide = cell * (c.yellow ? YELLOW_SIZE : 1), q = critterPose(c, now);
+    const dx = Math.cos(h.yaw), dz = Math.sin(h.yaw), cell = SIZE / N, wide = cell * (c.yellow ? YELLOW_SIZE : c.green ? 0.5 : 1), q = critterPose(c, now);
     c.facing = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? 1 : 0) : (dz > 0 ? 3 : 2); // towards the hero
     c.angry = Math.max(c.angry || 0, HERO_FALL.hit + 0.3); c.bubble = { text: 'ROAR!', until: now + 1600 };
     critterFx.push({ kind: 'breath', cell: [...c.cell], a: [q.x - dx * 0.4 * wide, q.y + aimUp(c, 0.48), q.z - dz * 0.4 * wide], b: [h.p[0], h.p[1] + 2 * HERO_SIZE * cell, h.p[2]], t0: now });
@@ -6186,7 +6506,7 @@ function drawHero(S, D, alpha, now) {
   }
   const b = h.beam, life = b ? (b.big ? HERO_FINISH : 0.9) : 0, t = b ? (now - b.t0) / 1000 : 0;
   if (b && t >= 0 && t < life && h.target && critterLives(h.target) && !flat) {
-    const wide = cell * (h.target.yellow ? YELLOW_SIZE : 1), q = critterPose(h.target, now), fx = Math.cos(h.yaw), fz = Math.sin(h.yaw), on = Math.min(1, t / 0.08, (life - t) / 0.12), w = cell * (b.big ? 0.06 : 0.02) * on * (0.85 + 0.15 * Math.sin(now / 25));
+    const wide = cell * (h.target.yellow ? YELLOW_SIZE : h.target.green ? 0.5 : 1), q = critterPose(h.target, now), fx = Math.cos(h.yaw), fz = Math.sin(h.yaw), on = Math.min(1, t / 0.08, (life - t) / 0.12), w = cell * (b.big ? 0.06 : 0.02) * on * (0.85 + 0.15 * Math.sin(now / 25));
     for (const sd of [-1, 1]) {
       const a = [x + (fx * 0.3 - fz * sd * 0.14) * s, y + 3.08 * s, z + (fz * 0.3 + fx * sd * 0.14) * s], e = [q.x - fz * sd * 0.1 * wide - fx * 0.25 * wide, q.y + aimUp(h.target, 0.62), q.z + fx * sd * 0.1 * wide - fz * 0.25 * wide];
       beamTo(S, a, e, w, HERO.beam); beamTo(D, a, e, w * 2.8, HERO.glow);
@@ -7906,7 +8226,7 @@ function setTool(t) {
   showBrush(null);
   if (lastPointer) updateHover(lastPointer);
   updateStatus();
-  if (landReady) { refreshLand(); placeHubFrames(); } // the land props show only in the build modes
+  if (landReady) { refreshLand(); lightBoards(); } // the land props show only in the build modes
   requestRender();
   saveBrush();
 }
@@ -8299,7 +8619,7 @@ const DEV_CODES = {
     return 'Critters: on';
   },
   'crittermood --yellow': () => (spawnYellow() ? 'Yelloot comes' : 'It needs a settle, a Farm or higher'),
-  'crittermood --green': () => (spawnGreen() ? 'Greenor comes' : 'It needs pollution in the air'),
+  'crittermood --green': () => (spawnGreen() ? 'Smogor comes' : 'It needs pollution in the air'),
   'crittermood --off': () => { // those on the map leave too
     const n = critters.length;
     critterSpawns = false; critterFlags = null; critterTarget = null; critters = []; hero = null;
@@ -9024,7 +9344,7 @@ function editorState() {
     broker,
     air: airState(),
     market: marketState(),
-    actors: actorsState(),
+    actors: [...actorsState(), ...linesState()],
   };
 }
 // landOnly: the published terrain for the City Builder: the land, water and layers, no settles, critters, richness,
@@ -9452,7 +9772,7 @@ function save(edit = true) {
   if (edit && !dirty) { dirty = true; updateDocName(); }
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({ N, H: Array.from(H, (h) => +h.toFixed(3)), water, strata, tags, properties, groups, entities,
-      richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), landHist: landStories(), seals: sealsState(), budget: +budget.toFixed(3), vault, broker, air: airState(), market: marketState(), actors: actorsState(), name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
+      richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), landHist: landStories(), seals: sealsState(), budget: +budget.toFixed(3), vault, broker, air: airState(), market: marketState(), actors: [...actorsState(), ...linesState()], name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
   } catch { /* storage full or blocked */ }
 }
 function load() {
@@ -9547,7 +9867,7 @@ addEventListener('resize', fitHud);
 
 // ---------- start ----------
 for (const m of [faceMat, wireMat, wallMat, selSettleLine.material, settles.material]) trembles(m);
-for (const o of [towns, landDeco, landDecoGrow, siteGround, siteMesh, siteDust]) trembles(o.material, 0.02);
+for (const o of [towns, landDeco, landDecoGrow, siteGround, siteMesh, siteDust, boardsStill, boardsOn, trucksMesh, worksMesh]) trembles(o.material, 0.02);
 if (CITY) await startCity(); else load();
 loadBrush();
 densityInput.value = N;
@@ -9568,7 +9888,7 @@ resize();
 window.terrainBuilder = {
   get seals() { return seals; }, SEALS, SEAL_USES, SEAL_BACK, SEAL_PRICE, sealsFor, sealPrice, sealAt, buySeal, useSeal, tapSeal, tapBuy, shutSeal, SEAL_TEXT, get sealOpen() { return sealOpen; }, get cardTab() { return cardTab; }, openTab, foldCard, sealsState, buryIn, combat, yellowBurns, addRichness, undo, redo,
   RES_PRICE, RES_FULL, RES_LABELS, FIRE_SPREAD, reserveSettle, canReserve, isReservoir, isPosted, reservoirClock, reservoirFalls, protegesOf, critterGrudge, critterGaze, provoke, setFill(fn) { rollFill = fn || (() => RES_FULL - (Math.random() < 0.5 ? 1 : 0)); }, setTornado(fn) { rollTornado = fn || (() => 1 + Math.floor(planetRand() * 4)); }, HERO_SIZE,
-  AIR, get air() { return air; }, get airAge() { return airAge; }, set airAge(v) { airAge = v; }, get pollution() { return pollutionNow(); }, airTick, airTier, airCells, airMesh, rebuildAir, GREEN, spawnGreen, get smogRest() { return smogRest; }, hubTrades,
+  PEOPLE, get popSlept() { return popSlept; }, AIR, get air() { return air; }, get airAge() { return airAge; }, set airAge(v) { airAge = v; }, get pollution() { return pollutionNow(); }, airTick, airTier, airCells, airMesh, rebuildAir, GREEN, spawnGreen, get smogRest() { return smogRest; }, hubTrades,
   earnStar, towerAttack, TOWER_SAYS, towerShots, ageOpen, setAgesOpen(on) { agesOpen = on; urbanKey = ''; updateUrbanUI(); updateCellView(); },
   get N() { return N; }, SIZE, get H() { return H; }, camera, canvas, brush, get projection() { return projection; }, viewCam,
   get painting() { return !!paint; }, terrain, rebuildSettles,
@@ -9593,7 +9913,7 @@ window.terrainBuilder = {
   SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
   endCatastrophes() { catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0; rebuildSettles(); requestRender(); },
-  wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, hubEnabled, hubFrames, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, tagSettleAt, removeSettleAt, hubTrades, get vault() { return vault; }, get broker() { return broker; }, setBroker(v) { broker = v; updatePopulationUI(); }, emptyBroker, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
+  GROW_FACES, greenHold, GREEN_LOOK, slimeMesh, slimeDepth, wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, hubEnabled, boardsStill, boardsOn, get boards() { return boards; }, boardState, boardGlow, BOARD_LOOK, TRUCK, truckTrip, trucksMesh, worksMesh, get truckRoutes() { return truckRoutes; }, get truckAge() { return truckAge; }, set truckAge(v) { truckAge = v; }, truckNow, truckWay, truckAt, truckGround, stepKind, drawTrucks, routeTrucks, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, tagSettleAt, removeSettleAt, hubTrades, get vault() { return vault; }, get broker() { return broker; }, setBroker(v) { broker = v; updatePopulationUI(); }, emptyBroker, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
   setRichness(i, j, v) { const k = richIndex(i, j); richness[k] = v; rebuildSettles(); requestRender(); }, setRichRoll(fn) { rollRichness = fn || (() => RICHNESS_RANGE[0] + Math.floor(Math.random() * (RICHNESS_RANGE[1] - RICHNESS_RANGE[0] + 1))); }, growSettles, d20Reach, lastRolls, setD20(fn) { rollD20 = fn || (() => 1 + Math.floor(Math.random() * 20)); }, d20() { return rollD20(); }, saveWorking() { save(false); }, rebuildTowns, SETTLE_STAGE_SECONDS, get growing() { return growing.size; },
   faceSel, wire, get hoverFaces() { return hoverFaces; }, get tool() { return tool; }, get destroyTarget() { return destroyTarget; }, selFaceMesh, hoverFaceMesh, hoverOutline, getPivot,
   // screen position of a face's centroid (for tests)
