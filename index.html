@@ -110,7 +110,7 @@
   #cvTabs button[aria-selected='true'] { color: var(--ink); border-bottom-color: #35b6ea; }
   #cvTabs button.attack { color: #e03131; animation: tabAttack 0.6s ease-in-out infinite alternate; } @keyframes tabAttack { to { opacity: 0.35; } }
   #cellView.market #cvAge { display: none; } #cellView.market.folded #cvTabs { margin-bottom: -4px; border-bottom: 0; } #cellView.market.folded .cv-head { display: none; }
-  #cellView.chart > :is(.cv-head, .cv-foot, #cvSeals), #cellView.chart :is(#cvClocks, #cvClock) { display: none; } #cellView.chart .cv-row { grid-template-columns: 32px 1fr; row-gap: 2px; }
+  #cellView.chart > :is(.cv-head, .cv-foot, #cvSeals), #cellView.chart :is(#cvLegend, #cvClocks, #cvBar) { display: none; } #cellView.chart .cv-row { grid-template-columns: 32px 1fr; row-gap: 2px; }
   /* A Seal seen closely (1.10): it takes the place of the clock, the Seals and the pills; what it does, and its price or Active */
   #cvSealView { position: relative; display: grid; grid-template-columns: 74px 1fr; grid-template-rows: auto 1fr auto; gap: 3px 10px; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; background: rgba(215, 224, 232, 0.75); } #cvSealView[hidden] { display: none; }
   #cellView.seal-open > :is(.cv-row, .cv-foot, #cvSeals) { display: none; } #cellView.seal-open .cv-name { cursor: pointer; }
@@ -170,7 +170,7 @@
   /* The Broker (1.03): what the investments won, beside the vault; a tap sends it all there. Faded at 0 */
   #broker { display: flex; align-items: center; gap: 6px; align-self: center; margin: 0; padding: 2px 9px; border: 1.5px solid #cfe0ea; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
   #broker[hidden] { display: none; }
-  #broker svg { width: 16px; height: 16px; color: #1c7ed6; }
+  #broker .rich-icon { width: 16px; height: 16px; }
   #broker.none { opacity: 0.45; cursor: default; }
   #brokerValue { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
   /* one strip for the three (0.75; the pollution stands beside the badlands since 1.10), like the urban spots: over the land they were hard to read */
@@ -183,7 +183,10 @@
   /* Richness: the green cube that rises from the settles (0.47), seen from a corner: three faces and a dark edge */
   .rich-icon { width: 18px; height: 18px; flex: none; background: center / contain no-repeat var(--cube); }
   :root { --cube: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.500 17.500 5.750 10 10 2.500 5.750z' fill='%2374f58a'/%3E%3Cpath d='M2.500 5.750 10 10v8.500l-7.500-4.250z' fill='%2334cf55'/%3E%3Cpath d='M17.500 5.750 10 10v8.500l7.500-4.250z' fill='%231f9c3d'/%3E%3Cpath d='M10 1.500 17.500 5.750v8.500L10 18.500l-7.500-4.250v-8.500z' fill='none' stroke='%2316502a' stroke-width='1.300' stroke-linejoin='round'/%3E%3C/svg%3E");
-    --cube-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.500 17.500 5.750 10 10 2.500 5.750z' fill='%23ff8a8a'/%3E%3Cpath d='M2.500 5.750 10 10v8.500l-7.500-4.250z' fill='%23f04444'/%3E%3Cpath d='M17.500 5.750 10 10v8.500l7.500-4.250z' fill='%23b81f1f'/%3E%3Cpath d='M10 1.500 17.500 5.750v8.500L10 18.500l-7.500-4.250v-8.500z' fill='none' stroke='%235c1010' stroke-width='1.300' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    --cube-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.500 17.500 5.750 10 10 2.500 5.750z' fill='%23ff8a8a'/%3E%3Cpath d='M2.500 5.750 10 10v8.500l-7.500-4.250z' fill='%23f04444'/%3E%3Cpath d='M17.500 5.750 10 10v8.500l7.500-4.250z' fill='%23b81f1f'/%3E%3Cpath d='M10 1.500 17.500 5.750v8.500L10 18.500l-7.500-4.250v-8.500z' fill='none' stroke='%235c1010' stroke-width='1.300' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --cube-blue: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.500 17.500 5.750 10 10 2.500 5.750z' fill='%237cc4ff'/%3E%3Cpath d='M2.500 5.750 10 10v8.500l-7.500-4.250z' fill='%232f8fee'/%3E%3Cpath d='M17.500 5.750 10 10v8.500l7.500-4.250z' fill='%231a5fb4'/%3E%3Cpath d='M10 1.500 17.500 5.750v8.500L10 18.500l-7.500-4.250v-8.500z' fill='none' stroke='%230f3566' stroke-width='1.300' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --cube-purple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.500 17.500 5.750 10 10 2.500 5.750z' fill='%23d3a6ff'/%3E%3Cpath d='M2.500 5.750 10 10v8.500l-7.500-4.250z' fill='%23a259ec'/%3E%3Cpath d='M17.500 5.750 10 10v8.500l7.500-4.250z' fill='%236f2dbd'/%3E%3Cpath d='M10 1.500 17.500 5.750v8.500L10 18.500l-7.500-4.250v-8.500z' fill='none' stroke='%233c1670' stroke-width='1.300' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  :is(#vault, .sv-buy) .rich-icon { background-image: var(--cube-blue); } #broker .rich-icon { background-image: var(--cube-purple); } /* the same cube, three places: green in the land, blue in the vault, purple at the Broker (1.20) */
   /* Cell View (0.27): the age is the title; pills to collect richness and to evolve or heal */
   #cellView .cv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   #cvAge { font-size: 13px; letter-spacing: 0.02em; color: var(--ink); margin: 5px 0 0; } /* 14.5 until 1.08: the longest name has to fit beside its three pills */
@@ -191,7 +194,9 @@
   #cellView .cv-row { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; font-size: 13px; }
   #cellView #cvClocks { height: 18px; line-height: 18px; }
   /* Next (0.61): the richness of its own a settle needs to evolve by itself, under what it has. Plain text: only the pills are buttons */
-  #cvNext { display: flex; justify-content: flex-end; width: 0; font-size: 12.5px; color: var(--ink); white-space: pre; font-variant-numeric: tabular-nums; } /* in words since 1.13; no width of its own: it runs under the title */
+  #cvLegend { grid-column: 1 / -1; margin-bottom: -5px; } /* over the last tick, the one that decides it, and away from the richness pill (1.20) */
+  #cvLegend:not(:has(> :not([hidden]), > .keep)) { display: none; }
+  #cvNext { display: flex; justify-content: flex-end; font-size: 12.5px; color: var(--ink); white-space: pre; font-variant-numeric: tabular-nums; } /* in words since 1.13 */
   #cvNext[hidden] { display: none; }
   #cvNextCost { font-weight: 700; }
   #cvNext .rich-icon { width: 14px; height: 14px; margin-left: 2px; align-self: center; } /* greenies, the unit of richness (1.14): "gr" in the documents, the green cube in the game */
@@ -301,6 +306,10 @@
   .cv-pill.debt .rich-icon { background-image: var(--cube-red); }
   #richChain b { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; opacity: 0; will-change: transform; background: center / contain no-repeat var(--cube); }
   #richChain b.out { background-image: var(--cube-red); }
+  /* the colour of where it is: green in the land, blue in the vault, purple at the Broker; "a-b" turns from one to the other on the way */
+  #richChain :is(b.blue, b.blue-green) { background-image: var(--cube-blue); } #richChain :is(b.purple, b.purple-blue) { background-image: var(--cube-purple); }
+  #richChain b[class*='-']::after { content: ''; position: absolute; inset: 0; opacity: 0; background: center / contain no-repeat var(--cube-blue); animation: chain-turn 0.45s linear var(--wait, 0s) both; } #richChain b.blue-green::after { background-image: var(--cube); }
+  @keyframes chain-turn { 0%, 38% { opacity: 0; } 62%, 100% { opacity: 1; } }
   #critterBubbles { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
   .critter-bubble { position: fixed; transform: translate(-50%, calc(-100% - 8px)); background: #fff; color: #b4235a; font-weight: 800; font-size: 12px;
     padding: 2px 8px; border-radius: 9px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); white-space: nowrap; letter-spacing: 0.04em; }
@@ -323,7 +332,38 @@
   #cvClock { height: 14px; border-radius: 7px; background: rgba(23, 64, 107, 0.13); overflow: hidden;
     -webkit-mask: linear-gradient(90deg, #000 calc(100% - 3px), transparent 0) 0 0 / calc((100% + 3px) / 4) 100%; mask: linear-gradient(90deg, #000 calc(100% - 3px), transparent 0) 0 0 / calc((100% + 3px) / 4) 100%; }
   #cvClockFill { height: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
-  #cvClockFill.snap { transition: none; }
+  #cvClockFill.snap, #cvChanceFill.snap { transition: none; }
+  /* The last tick (1.20) is the d20, in the clock's orange (blue at first: #2bb5ec, idle #c3e6f6, turn #79c3e4, glow #7ddcff). Its faces pass by while it fills and it rests on the one rolled */
+  #cvBar { position: relative; }
+  #cvChance { --on: var(--accent); --glow-on: #ffab5e; position: absolute; right: 0; top: 50%; width: calc((100% + 3px) / 4 - 3px); height: 14px; margin-top: -7px; border-radius: 0 7px 7px 0; overflow: hidden; background: rgba(23, 64, 107, 0.13); color: #fff; pointer-events: none; }
+  #cvChance[hidden] { display: none; }
+  #cvBar:has(#cvChance:not([hidden])) #cvClock { clip-path: inset(0 calc((100% + 3px) / 4) 0 0); } /* its own fourth part stays under this one */
+  #cvChanceFill { position: absolute; inset: 0; background: var(--on); transform-origin: left center; transform: scaleX(0); transition: transform 0.25s linear; }
+  #cvChanceFaces { position: absolute; left: 0; right: 0; top: 0; }
+  #cvChanceFaces svg { display: block; width: 100%; height: 14px; }
+  #cvChance.turn #cvChanceFaces { animation: cv-turn 0.75s linear infinite; } /* four rounds of the 20 faces in the tick; faster, a face moves over half its height a frame and seems to go back */
+  #cvChance.turn.still #cvChanceFaces { animation-play-state: paused; }
+  #cvChance.rest #cvChanceFaces { transform: translateY(-14px); }
+  #cvChance.rest.now #cvChanceFaces { animation: cv-rest 0.42s; } /* a disc on springs: its inertia takes it past the middle and they pull it back */
+  #cvChance.grew.now svg:last-child { animation: cv-up 0.28s ease-in-out 0.42s 2; } #cvChance.grew.now #cvChanceFill { animation: cv-glow 0.28s ease-in-out 0.42s 2; } /* inside the tick: the clock keeps its shape */
+  #cvChance.struck.now #cvChanceFill { animation: cv-struck 0.26s steps(1) 0.42s 3; }
+  /* It rolled its evolution and could not (1.20): the slot, the cost and the richness beat twice together, in red; the words stay still */
+  #cvChance.lack svg:last-child { animation: cv-lack-face 0.3s ease-in-out 2; } #cvChance.lack #cvChanceFill { animation: cv-lack-fill 0.3s ease-in-out 2; }
+  #cvWhy { display: flex; justify-content: flex-end; font-size: 12.5px; color: #e03131; white-space: pre; } /* still: a pulse distracts while reading */
+  #cvWhy[hidden] { display: none; } #cvWhy .rich-icon { width: 14px; height: 14px; margin-left: 2px; align-self: center; }
+  #cvRichBtn[data-lack] { box-shadow: 0 0 0 2px #e03131; animation: cv-lack 0.3s ease-in-out 2; }
+  #cvNext[data-lack] #cvNextCost { display: inline-block; color: #e03131; animation: cv-lack-big 0.3s ease-in-out 2; }
+  #cvNext[data-lack] .rich-icon { background-image: var(--cube-red); animation: cv-lack-big 0.3s ease-in-out 2; }
+  @keyframes cv-lack { 50% { transform: scale(1.08); } }
+  @keyframes cv-lack-big { 50% { transform: scale(1.15); } }
+  @keyframes cv-lack-face { 50% { color: #e03131; transform: scale(1.2); } }
+  @keyframes cv-lack-fill { 50% { background: #ffe9dc; } }
+  @media (prefers-reduced-motion: reduce) { #cvRichBtn[data-lack], #cvNext[data-lack] * { animation: none !important; } }
+  @keyframes cv-turn { to { transform: translateY(-280px); } }
+  @keyframes cv-rest { 0% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 34% { transform: translateY(-19px); animation-timing-function: cubic-bezier(0.5, 0, 0.4, 1); } 70% { transform: translateY(-12.8px); animation-timing-function: ease-in-out; } 100% { transform: translateY(-14px); } }
+  @keyframes cv-up { 50% { transform: scale(1.3); } } @keyframes cv-glow { 50% { background: var(--glow-on); } }
+  @keyframes cv-struck { 0% { background: #e03131; } 50% { background: var(--on); } }
+  @media (prefers-reduced-motion: reduce) { #cvChance.turn #cvChanceFaces { visibility: hidden; } #cvChance svg, #cvChance #cvChanceFaces, #cvChance #cvChanceFill { animation: none !important; } #cvChance.struck #cvChanceFill { background: #e03131; } }
   .menu .menu-title:disabled, .menu .menu-title:disabled:hover { opacity: 0.4; cursor: default; background: transparent; }
   .menu-title:disabled .menu-value { color: var(--muted); }
   /* bottom right, from the bottom up: title and version, the action buttons, the save name */
@@ -674,7 +714,7 @@
     #ageRow { top: 2px; height: 18px; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, 0.38) 32%, rgba(255, 255, 255, 0.38) 68%, rgba(255, 255, 255, 0) 88%); }
     #ageRow span { text-shadow: 0 0 3px rgba(255, 255, 255, 0.9), 0 0 6px rgba(255, 255, 255, 0.7); }
     #counts { display: grid; grid-template-columns: auto auto; gap: 1px 6px; padding: 2px 7px; justify-content: start; align-content: center; }
-    #counts > div { gap: 4px; } #broker { grid-area: 2 / 2; padding: 0 3px; gap: 2px; border-width: 1px; } #broker svg { width: 11px; height: 11px; } #popValue, #vaultValue, #brokerValue { font-size: 13px; } /* two lines: the population, then the vault and the Broker */
+    #counts > div { gap: 4px; } #broker { grid-area: 2 / 2; padding: 0 3px; gap: 2px; border-width: 1px; } #broker .rich-icon { width: 11px; height: 11px; } #popValue, #vaultValue, #brokerValue { font-size: 13px; } /* two lines: the population, then the vault and the Broker */
     #population { grid-area: 1 / 1 / 2 / 3; } #vault { grid-area: 2 / 1; }
     #cityTools button, #settings .menu-title, #helpBtn { width: 34px; height: 34px; border-radius: 9px; } #cityTools svg, #settings .menu-title svg, #helpBtn svg { width: 17px; height: 17px; }
     body.city #cityTools { top: calc(50px + var(--age)); gap: 5px; }
@@ -714,7 +754,7 @@
   #tapsDlg { width: min(300px, calc(100vw - 40px)); padding: 0; border: 0; border-radius: 14px; color: var(--ink); background: #fff; box-shadow: 0 16px 48px rgba(23, 64, 107, 0.28); outline: none; }
   #tapsDlg::backdrop { background: rgba(29, 42, 57, 0.25); } #tapsDlg, #tapsDlg::backdrop { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   #tapsDlg div { padding: 44px 16px; text-align: center; font-size: 15px; font-weight: 700; }
-  #tapsGift { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; align-self: flex-start; pointer-events: auto; background: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); cursor: pointer; touch-action: manipulation; }
+  #tapsGift .rich-icon { background-image: var(--cube-blue); } #tapsGift { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; align-self: flex-start; pointer-events: auto; background: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 10px rgba(23, 64, 107, 0.12); cursor: pointer; touch-action: manipulation; }
   /* /secret-taps */
 </style>
 <script src="vendor/three-0.187.0.js"></script>
@@ -938,7 +978,7 @@
       <button id="fullscreenBtn" aria-pressed="false" title="Fullscreen"><svg class="fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg><span>Full screen</span></button>
       <button id="cityRebirthBtn" title="Rebirth: remove every settle and make the land rich again (Undo brings it back)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/></svg><span>Rebirth</span></button>
     </div>
-    <div class="set-version" id="brand">City Builder v1.19</div>
+    <div class="set-version" id="brand">City Builder v1.20</div>
   </div>
 </div>
 
@@ -973,7 +1013,7 @@
     <div id="vaultValue">0</div>
   </div>
   <button id="broker" class="none" hidden title="Broker: what your investments won. Tap to send it to the vault">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 12.500 6 7.500l3 2.500 5.500-6.500M10.500 3.500h4v4"/></svg>
+    <span class="rich-icon"></span>
     <span id="brokerValue">0</span>
   </button>
   </div>
@@ -991,14 +1031,17 @@
     <div class="cv-name"><h2 id="cvAge"></h2><div id="cvAtk" hidden>Under attack!</div><div id="cvStars" role="img" hidden></div></div>
     <div class="cv-rich-wrap">
       <div class="cv-rich-line"><span id="cvPoor" hidden>Poor</span><button class="cv-pill heal" id="cvHeal" hidden></button><button class="cv-pill give" id="cvGive" aria-label="Give it 1 richness point from the vault" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2" width="12.4" height="10.8" rx="1.8"/><circle cx="8" cy="7.4" r="2.5"/><path d="M8 4.9v1.4M8 8.500v1.400M5.500 7.400h1.400M9.100 7.400h1.400M4 12.800v1.400M12 12.800v1.400"/></svg></button><button class="cv-pill rich" id="cvRichBtn" aria-label="Collect this cell's richness into the vault"><span class="rich-icon"></span><span id="cvRich"></span></button></div>
-      <div id="cvNext" role="img" hidden>Next evolution cost: <span id="cvNextCost"></span><span class="rich-icon"></span></div>
       <div id="cvNeed" hidden></div>
       <div id="cvMoved" hidden></div>
     </div>
   </div>
   <div class="cv-row">
+    <div id="cvLegend">
+      <div id="cvNext" role="img" hidden>Needs <span id="cvNextCost"></span><span class="rich-icon"></span> to evolve</div>
+      <div id="cvWhy" role="status" hidden></div>
+    </div>
     <div id="cvClocks" role="img" aria-label="Clock"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.300"/><path d="M8 4.500V8l2.400 1.500"/></svg><b id="cvClocksN"></b></div>
-    <div id="cvClock" role="progressbar" aria-label="Clock" aria-valuemin="0" aria-valuemax="100"><div id="cvClockFill"></div></div>
+    <div id="cvBar"><div id="cvClock" role="progressbar" aria-label="Clock" aria-valuemin="0" aria-valuemax="100"><div id="cvClockFill"></div></div><div id="cvChance" aria-hidden="true" hidden><div id="cvChanceFill"></div><div id="cvChanceFaces"></div></div></div>
     <div id="cvRisk" hidden><b id="cvRiskN"></b></div>
     <div id="cvSectors" hidden></div>
     <div id="cvChart" hidden></div>
@@ -1560,7 +1603,7 @@ function peopleReturn(n, agency = null) { // never more than this agency moved; 
 function govPays(e) {
   if (vault < 1) return false;
   vault -= 1;
-  if (!document.hidden) flyFromVault(1, e.cell, 3);
+  if (!document.hidden) flyFromVault(1, e.cell, 3, 'blue');
   updatePopulationUI();
   return true;
 }
@@ -3165,6 +3208,7 @@ function growSettles(dt, now = performance.now()) {
     const roll = rollD20();
     lastRolls.push({ cell: [e.cell[0], e.cell[1]], roll, from: st });
     if (e.res) { springs.push([e, roll]); return st; }
+    if (isUrban(e) && st < SETTLE_MAX_STAGE) chanceRolls.set(e, { st, face: chanceFace(st, roll), clocks: (e.clocks || 0) + 1, struck: false });
     if (st >= CORP_STAGE) return st; // a tower (corporate or Apex) never degrades: its 1s are ignored (it pollutes or blesses instead, below)
     if (st === SETTLE_MAX_STAGE && !e.mil && ageOpen(CORP_STAGE) && roll === 20 && richAt(e.cell[0], e.cell[1]) >= CORP_RICHNESS) { // the fifth age
       addRichness(e.cell[0], e.cell[1], -CORP_RICHNESS, { why: 'takeover' }); showLoss(e.cell, now);
@@ -3179,14 +3223,17 @@ function growSettles(dt, now = performance.now()) {
       catastrophes.set(cellKey(e), { kind, t0: now, from: st, rich });
       struck.push({ kind, from: st, cell: [e.cell[0], e.cell[1]] });
       cause.set(e, kind);
+      if (chanceRolls.has(e)) chanceRolls.get(e).struck = true;
       return st - 1;
     }
     if (isUrban(e) && st < SETTLE_MAX_STAGE && roll >= GROW_FACES[st]) { // the band of its next age
       const price = naturalPrice(st), own = richAt(e.cell[0], e.cell[1]), near = canGrow(e, byCell);
       if (near && own >= price) {
         addRichness(e.cell[0], e.cell[1], -price, { why: 'expansion' }); showLoss(e.cell, now);
+        chanceRolls.get(e).grew = true;
         return st + 1;
       }
+      chanceRolls.get(e).lack = { near: !near, rich: own < price };
       if (st >= 2) logEvent('settle could not evolve', e.cell, `${ageLabel(st, e.mil)}, d20: ${roll}, ${near ? `richness ${own} of ${price}` : 'not enough neighbours'}`);
     } else if (st === SETTLE_MAX_STAGE && !e.mil && ageOpen(CORP_STAGE) && roll === 20) logEvent('settle could not evolve', e.cell, `${ageLabel(st)}, d20: 20, richness ${richAt(e.cell[0], e.cell[1])} of ${CORP_RICHNESS}`);
     return st;
@@ -3978,7 +4025,7 @@ function tapBuy() {
   const c = cardCell(), kind = sealOpen, buy = $('cvSealView').querySelector('.sv-buy');
   if (!c || !kind || sealAt(...c, kind)) return;
   const price = sealPrice(...c, kind);
-  if (buySeal(...c, kind)) { if (!document.hidden) flyFromVault(price, c, 3, '', $('cvSealView').querySelector('.seal-disc')); return; }
+  if (buySeal(...c, kind)) { if (!document.hidden) flyFromVault(price, c, 3, 'blue', $('cvSealView').querySelector('.seal-disc')); return; }
   if (price <= vault) return;
   $('vault').animate([{ color: '#e03131', transform: 'scale(1)' }, { color: '#e03131', transform: 'scale(1.18)' }, { color: '#e03131', transform: 'scale(1)' }], { duration: 420, iterations: 2 }); // it cannot be paid
   buy.animate([{ background: '#e03131', color: '#fff' }, { background: '#fff', color: '#e03131' }], { duration: 280, iterations: 3 });
@@ -4022,13 +4069,66 @@ function cvGive(e) {
   box.dataset.key = key;
   box.innerHTML = x ? `needs <b>${x.n}</b><span class="rich-icon"></span> to ${x.what}` : '';
 }
-// The clock is a bar in four parts, one a tick (0.74; plain in 0.68): it says when, never what. The map shows what the rolls do and the History keeps it; the slot
-// machine of 0.61 to 0.67 read as rolls that add up (docs/DESIGN.md).
+// The clock is a bar in four parts, one a tick (0.74; plain in 0.68): the first three only say when. The last one shows its d20 (1.20, cvChance).
+// The slot machine of 0.61 to 0.67 had one in every tick and read as rolls that add up (docs/DESIGN.md).
 function cvClocks(n) { // null: no settle here, no number
   const b = $('cvClocksN'), txt = n == null ? '' : String(n);
   if (b.textContent === txt && $('cvClocks').dataset.n === txt) return;
   b.textContent = txt; $('cvClocks').dataset.n = txt;
   $('cvClocks').setAttribute('aria-label', n == null ? 'Clock' : `Clocks passed: ${n}`);
+}
+// ---------- the last tick shows the d20 (1.20) ----------
+// Only where a d20 can make the settle evolve: an empty settle, a Farm, a Residential, a Hub. The 20 faces are the real ones, so what passes
+// by is the real chance: 1 down, up from GROW_FACES on, the rest nothing. It rests on the face rolled. It pulses only if the
+// settle evolved: without the neighbours or the richness it blinks red and the legend says why (cvLack). It blinks red only if the disaster came. No rule reads any of this.
+const CHANCE_REST = 1.5; // seconds of the next clock that the result stays
+const LACK_FROM = 0.42, LACK_REST = 5.5; // when it could not evolve: the legend says why once the disc is still, and stays long enough to be read
+const chanceRolls = new WeakMap(); // settle → { st: its age as it rolled, face, clocks: the clock it ended, struck: a disaster came, grew: it evolved, lack: what it did not have }
+const chanceFace = (st, roll) => roll === 1 && st > 0 && naturalDisasters ? 'down' : roll >= GROW_FACES[st] ? 'up' : 'none';
+const CHANCE_ICONS = {
+  none: '<path d="M12 11h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  down: '<path fill="currentColor" d="M5 11.500 11 6l6 5.500V19h-4v-4H9v4H5z"/><path d="M21.500 6.500 29 14M29.500 8v6.500H23" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+// The face that evolves is the settle it would become, with its icon of the counts (URBAN: one drawing for both places) and a small arrow up
+const chanceNext = (st) => `<g transform="translate(3 2.2) scale(1.1)" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${URBAN.civ.find(([s]) => s === st + 1)[2]}</g><path d="M23.500 13.500 30 7M25 6.500h5.500V12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+const chanceSvg = (face, st) => `<svg viewBox="0 0 34 22" aria-hidden="true">${face === 'up' ? chanceNext(st) : CHANCE_ICONS[face]}</svg>`;
+function chanceRound(st) { // the 20 faces, those that evolve spread among the rest: the chance is seen at any moment of the round
+  const n = 21 - GROW_FACES[st], round = Array(20).fill('none');
+  round[0] = chanceFace(st, 1);
+  for (let m = 0; m < n; m++) round[1 + Math.floor((m + 0.5) * 19 / n)] = 'up';
+  return round;
+}
+let chanceShown = '';
+function cvChance(e, atk) {
+  const box = $('cvChance'), st = e ? settleStage(e) : 0, r = e && chanceRolls.get(e), age = e ? e.age || 0 : 0;
+  const rest = !!r && !atk && r.clocks === e.clocks && age < (r.lack ? LACK_REST : CHANCE_REST) && (!r.lack || r.st === st); // a Hub that just became a District rests too, then shows the market's clock
+  if (!e || atk || (!rest && (!isUrban(e) || st >= SETTLE_MAX_STAGE))) { box.hidden = true; chanceShown = ''; return; }
+  const TICK = SETTLE_STAGE_SECONDS / SETTLE_TICKS, from = SETTLE_STAGE_SECONDS - TICK, turn = !rest && age >= from, who = `${cellKey(e)},${e.seed}`;
+  const key = rest ? `${who} rest ${r.clocks}` : turn ? `${who} turn ${st}` : `${who} wait`, faces = $('cvChanceFaces'), fill = $('cvChanceFill');
+  if (key !== chanceShown) {
+    box.className = rest ? `rest ${r.face}${r.struck ? ' struck' : ''}${r.grew ? ' grew' : ''}${rolledNow.has(e) ? ' now' : ''}` : turn ? 'turn' : ''; // now: seen as it is rolled; a card opened later only shows it
+    const round = turn ? chanceRound(st) : [];
+    faces.innerHTML = rest ? chanceSvg('none') + chanceSvg(r.face, r.st) : turn ? [...round, round[0]].map((f) => chanceSvg(f, st)).join('') : '';
+    faces.style.animationDelay = turn ? `${from - age}s` : '';
+    if (!turn) { fill.classList.add('snap'); fill.style.transform = `scaleX(${rest ? 1 : 0})`; void fill.offsetWidth; fill.classList.remove('snap'); }
+    chanceShown = key;
+  }
+  if (turn) fill.style.transform = `scaleX(${Math.min(1, (age - from) / TICK)})`;
+  box.classList.toggle('still', turn && paused);
+  box.classList.toggle('lack', !!cvLacks(e, atk));
+  box.hidden = false;
+}
+// Why it did not evolve, in the place of "Needs 25 to evolve" (Ricardo): the neighbours, the richness (the legend stays, in red), or both.
+function cvLacks(e, atk) {
+  const r = e && !atk && chanceRolls.get(e), age = e ? e.age || 0 : 0;
+  return r && r.lack && r.st === settleStage(e) && r.clocks === e.clocks && age >= LACK_FROM && age < LACK_REST ? r.lack : null;
+}
+function cvLack(e, atk) {
+  const x = cvLacks(e, atk), why = $('cvWhy'), next = $('cvNext'), text = !x || !x.near ? '' : x.rich ? `Needs ${naturalPrice(chanceRolls.get(e).st)}<span class="rich-icon"></span> and the right neighbours!` : 'Needs the right neighbours!';
+  if (why.dataset.text !== text) { why.dataset.text = text; why.innerHTML = text; }
+  why.hidden = !text;
+  if (text) { next.hidden = true; next.classList.remove('keep'); }
+  for (const el of [next, $('cvRichBtn')]) el.toggleAttribute('data-lack', !!x && x.rich);
 }
 function showHist(list) { // the newest first; what the bare land lost has no time: no clock runs there
   $('cvHist').replaceChildren(...list.slice().reverse().map((x) => {
@@ -4060,6 +4160,8 @@ function updateCellView() {
   cvMoved(e);
   cvSeals(cell);
   cvBoard(e);
+  cvChance(e, atk);
+  cvLack(e, atk);
   cvClocks(isDistrict(e) ? market.clock : e ? e.clocks || 0 : null); // a district shows the market's clock
   const actsRow = () => { $('cvActs').hidden = $('cvAct').hidden && $('cvMil').hidden && $('cvRes').hidden && $('cvGov').hidden; };
   if (!e) { // bare land: its richness, Age "Land" (or "Water"), an empty Clock, an empty History; a badland's tells how it became one (0.76)
@@ -4190,7 +4292,7 @@ function investIn(e, key, tick = Math.max(0, market.points.length - 1)) { // tic
   market.bets.push(bet);
   logEvent('investment placed', cell, `${name} ${worth}, tick ${bet.tick + 1}, risk ${risk}`);
   updatePopulationUI(); updateCellView();
-  if (!document.hidden) flyFromVault(INVEST_FEE, cell, 0, '', betFrame(bet)); // its point goes into the frame
+  if (!document.hidden) flyFromVault(INVEST_FEE, cell, 0, 'blue', betFrame(bet)); // its point goes into the frame
   save(); requestRender();
   return bet;
 }
@@ -4214,7 +4316,7 @@ function payBet(b) {
   if (document.hidden) return;
   const frame = betFrame(b), d = vault - had, gain = broker - got;
   if (won) {
-    if (gain > 0) flyToVault(gain, frame ? frame.getBoundingClientRect() : spotOf(cell), 'broker');
+    if (gain > 0) flyToVault(gain, frame ? frame.getBoundingClientRect() : spotOf(cell), 'broker', 'purple');
     if (own) showGain(cell);
   } else if (!frame) showLoss(cell);
   else {
@@ -4408,7 +4510,7 @@ function updateUrbanUI() {
 // point up to CHAIN_MAX, and the vault's total climbs as each lands. Only for show: `vault` already holds the points.
 const CHAIN_MAX = 12, CHAIN_SECONDS = 0.45, CHAIN_GAP = 0.035;
 let chain = []; // { el, add, box } on their way
-function flyToVault(points, from, box = 'vault') { // box: or 'broker'
+function flyToVault(points, from, box = 'vault', look = 'green-blue') { // box: or 'broker'; look: its colour, or the two it has on the way
   const to = $(box).querySelector('.rich-icon, svg').getBoundingClientRect();
   if (!(points > 0) || !to.width) return;
   const n = Math.min(CHAIN_MAX, points), x0 = from.left + from.width / 2, y0 = from.top + from.height / 2, x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
@@ -4419,6 +4521,7 @@ function flyToVault(points, from, box = 'vault') { // box: or 'broker'
   for (let q = 1; q <= n; q++) {
     const sum = Math.round((points * q) / n), el = document.createElement('b'), link = { el, add: sum - before, box };
     before = sum;
+    el.className = look; el.style.setProperty('--wait', `${(q - 1) * CHAIN_GAP}s`);
     $('richChain').appendChild(el);
     chain.push(link);
     el.animate(steps, { duration: CHAIN_SECONDS * 1000, delay: (q - 1) * CHAIN_GAP * 1000, easing: 'ease-in-out' }).onfinish = () => {
@@ -4435,7 +4538,7 @@ function flyToVault(points, from, box = 'vault') { // box: or 'broker'
 let hubPaid = 0, springGave = 0; // since the last minute of the log: what the Hubs gave the vault, what the Reservoirs gave the land (1.02)
 function payVault(cell, n, now) {
   vault += n; hubPaid += n;
-  if (!document.hidden && flowSeen({ from: cell, to: cell })) { const [left, top] = cellOnScreen(cell, 3); flyToVault(n, { left, top, width: 0, height: 0 }); }
+  if (!document.hidden && flowSeen({ from: cell, to: cell })) { const [left, top] = cellOnScreen(cell, 3); flyToVault(n, { left, top, width: 0, height: 0 }, 'vault', 'blue'); }
   updatePopulationUI();
 }
 function cellOnScreen(cell, up) { // where a point over a cell is seen, in page pixels
@@ -4444,7 +4547,7 @@ function cellOnScreen(cell, up) { // where a point over a cell is seen, in page 
   return [r.left + ((bubbleP.x + 1) / 2) * r.width, r.top + ((1 - bubbleP.y) / 2) * r.height];
 }
 // The other way (0.45): a new Corporate Nexus empties the vault, and its points fly out to the tower as red cubes.
-function flyFromVault(points, cell, up = 5, cls = 'out', to = null) { // up: how high over the ground they go; cls: '' green, 'out' red; to: an element of the page instead of a cell
+function flyFromVault(points, cell, up = 5, cls = 'out', to = null) { // up: how high over the ground they go; cls: as in flyToVault, or 'out' red (a corporation takes it all); to: an element of the page instead of a cell
   const from = $('vault').querySelector('.rich-icon').getBoundingClientRect();
   if (!(points > 0) || !from.width) return;
   const q1 = to && to.getBoundingClientRect(), [x1, y1] = q1 ? [q1.left + q1.width / 2, q1.top + q1.height / 2] : cellOnScreen(cell, up);
@@ -4456,7 +4559,7 @@ function flyFromVault(points, cell, up = 5, cls = 'out', to = null) { // up: how
   for (let q = 1; q <= n; q++) {
     const sum = Math.round((points * q) / n), el = document.createElement('b'), link = { el, add: before - sum, box: 'vault' }; // still counted until it leaves
     before = sum;
-    el.className = cls;
+    el.className = cls; el.style.setProperty('--wait', `${(q - 1) * CHAIN_GAP}s`);
     $('richChain').appendChild(el);
     chain.push(link);
     const delay = (q - 1) * CHAIN_GAP * 1000;
@@ -4496,7 +4599,7 @@ function emptyBroker() {
   if (!(n > 0)) return 0;
   forGood(n);
   broker = 0; vault += n;
-  if (!document.hidden) flyToVault(n, $('broker').getBoundingClientRect());
+  if (!document.hidden) flyToVault(n, $('broker').getBoundingClientRect(), 'vault', 'purple-blue');
   cellMsg(`The Broker sent ${nf(n)} richness points to the vault`, '', null);
   updatePopulationUI(); updateCellView(); save(); requestRender();
   return n;
@@ -5065,7 +5168,7 @@ function rageTick(c, dt, now) { // true: the land changed
     c.bubble = { text: 'WAARGH!', until: now + 1100 }; // its mouth stays open while the cubes come (0.71)
     const lost = emptyVault();
     logEvent('the vault was emptied', c.cell, `the blue critter took ${nf(lost)}`);
-    flyFromVault(lost, c.cell, SIZE / N, '');
+    flyFromVault(lost, c.cell, SIZE / N, 'blue');
     save(false);
   }
   if (at(RAGE.roar)) roar(RAGE.boom - RAGE.roar);
@@ -5703,7 +5806,7 @@ function yellowBites(c, now) {
   c.hits++;
   logSettle(e, 'arrive');
   logEvent('Yelloot eats', c.cell, `${nf(people)} people, ${lost} from the vault`);
-  flyFromVault(lost, c.cell, yellowPose(c, now).y - critterGround(...c.cell) + 0.6 * SIZE / N);
+  flyFromVault(lost, c.cell, yellowPose(c, now).y - critterGround(...c.cell) + 0.6 * SIZE / N, 'blue');
   updatePopulationUI();
   return true;
 }
@@ -5713,7 +5816,7 @@ function yellowBeaten(c, now, text) {
   critters = critters.filter((o) => o !== c);
   vault += n;
   logEvent('Yelloot beaten', c.cell, `${n} for the vault`);
-  if (!document.hidden) { const [left, top] = cellOnScreen(c.cell, up); flyToVault(n, { left, top, width: 0, height: 0 }); }
+  if (!document.hidden) { const [left, top] = cellOnScreen(c.cell, up); flyToVault(n, { left, top, width: 0, height: 0 }, 'vault', 'blue'); }
   updatePopulationUI();
   if (tool === 'cell' && text) cellMsg(text.replace(/: the land heals$/, `: +${n} for the vault`), '', null);
 }
@@ -7000,7 +7103,7 @@ function governSettle(e) {
   delete e.declined; delete e.extraPop;
   logSettle(e, 'convert', { to: 1 });
   if (gone) logEvent('agency moves', e.cell, `it opened, ${nf(gone)} people left, ${nf(gone)} of ${nf(GOV.limit)}`);
-  if (!document.hidden) flyFromVault(price, e.cell, 3, '');
+  if (!document.hidden) flyFromVault(price, e.cell, 3, 'blue');
   growing.set(cellKey(e), performance.now());
   startGrowAnim();
   afterInvest(gone ? `Became a Visa Agency: ${nf(gone)} people moved away` : 'Became a Visa Agency', e.cell);
@@ -7018,7 +7121,7 @@ function healCell(i, j) {
   richness[k] = rollRichness();
   if (e) richPending.push({ cell: [i, j], d: richness[k] - was, why: 'heal' });
   critterFx.push({ kind: 'heal', cell: [i, j], t0: performance.now() });
-  if (!document.hidden) flyFromVault(price, [i, j], e ? 3 : 0.3 * SIZE / N, '');
+  if (!document.hidden) flyFromVault(price, [i, j], e ? 3 : 0.3 * SIZE / N, 'blue-green');
   afterInvest(e ? 'Healed: the settle is rich again' : 'Healed: the badland is land again', [i, j]);
   return true;
 }
@@ -7039,7 +7142,7 @@ function giveRichness(e) {
     if (mine(x) && x.ev === 'supply') { e.hist[e.hist.length - 1] = { ...x, n: x.n + 1 }; logEvent('settle', e.cell, histText(e.hist.at(-1))); }
     else logSettle(e, 'supply', { n: 1 });
   }
-  if (!document.hidden) flyFromVault(1, e.cell, 3, '', $('cvRichBtn'));
+  if (!document.hidden) flyFromVault(1, e.cell, 3, 'blue-green', $('cvRichBtn'));
   if (was <= 0) rebuildSettles(); // no longer brown
   updatePopulationUI(); updateCellView(); save(); requestRender();
   return true;
@@ -10137,7 +10240,7 @@ window.terrainBuilder = {
   get units() { return units; }, get missiles() { return missiles; }, milTimers, lastCombat, newUnit, unitTick, militaryTimers, critterSense, missileStrike, pathStep, startCritterLoop, UNIT_TICK, MISSILE_SECONDS, unitsState,
   CATASTROPHES, ageLevel, AGE_LEVELS, get ageAt() { return ageAt; }, get ageMoving() { return ageMoving; }, updatePopulationUI, landStory, snapshot, applySnapshot, editorState, applyState, updateCellView, naturalNext, MIL_LABELS, MIL_PRICE, MIL_POP, canConvert, convertSettle, postLayout, towerGun, MIL_TOP, critterHeld, guarded, towersFiring, crittersAround,
   setPickSide(fn) { pickSide = fn || ((n) => Math.floor(Math.random() * n)); },
-  SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
+  chanceRound, chanceFace, chanceRolls, SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
   endCatastrophes() { catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0; rebuildSettles(); requestRender(); },
   GROW_FACES, greenHold, GREEN_LOOK, slimeMesh, slimeDepth, wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, hubEnabled, boardsStill, boardsOn, get boards() { return boards; }, boardState, boardGlow, BOARD_LOOK, TRUCK, truckTrip, trucksMesh, worksMesh, get truckRoutes() { return truckRoutes; }, get truckAge() { return truckAge; }, set truckAge(v) { truckAge = v; }, truckNow, truckWay, truckAt, truckGround, stepKind, drawTrucks, routeTrucks, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, tagSettleAt, removeSettleAt, hubTrades, get vault() { return vault; }, get broker() { return broker; }, setBroker(v) { broker = v; updatePopulationUI(); }, emptyBroker, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
