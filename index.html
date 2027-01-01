@@ -661,14 +661,32 @@
   #devIn::placeholder { color: #8fa3b8; }
   #devIn { flex: 1; min-width: 0; border: 0; outline: 0; padding: 2px 0; background: transparent; color: #fff; font: inherit; }
 
-  #savesDlg {
+  #savesDlg, #newDlg {
     width: 380px; max-width: calc(100% - 28px); border: 0; border-radius: 14px; padding: 16px; color: var(--ink);
     box-shadow: 0 12px 40px rgba(23, 64, 107, 0.25);
   }
-  #savesDlg::backdrop { background: rgba(29, 42, 57, 0.25); }
-  #savesDlg .dlg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  #savesDlg h2 { margin: 0; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ink); }
-  #savesDlg .x { border: 0; background: transparent; font-size: 18px; line-height: 1; padding: 2px 6px; color: var(--muted); }
+  #savesDlg::backdrop, #newDlg::backdrop { background: rgba(29, 42, 57, 0.25); }
+  #savesDlg .dlg-head, #newDlg .dlg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  #savesDlg h2, #newDlg h2 { margin: 0; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+  #savesDlg .x, #newDlg .x { border: 0; background: transparent; font-size: 18px; line-height: 1; padding: 2px 6px; color: var(--muted); }
+  #newDlg { width: 320px; }
+  #newWarn { margin: 10px 0 0; padding: 7px 10px; border-radius: 8px; background: #fdeedd; font-size: 12.5px; line-height: 1.4; }
+  #newDlg .dlg-row { margin-top: 12px; }
+  /* Ground (1.21, Face mode): the type of the selected faces */
+  #groundPal, #zonePal, #soilPal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #soilPal { grid-template-columns: repeat(3, 1fr); }
+  body.zone-mode :is(#meshCard, #waterCard, #terrainCard) { display: none; } /* Quakes and Richness: only the card of the mode */
+  .zone-size { display: flex; align-items: center; gap: 6px; margin: 10px 0; font-size: 12.5px; font-weight: 600; }
+  .zone-size span { flex: 1; }
+  .zone-size button { min-width: 34px; padding: 4px 0; background: #fff; }
+  .zone-size button:hover { background: #f4f7fa; }
+  .zone-size button[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  #quakeCard .field-head label { flex: 1; }
+  #quakeCard .field { margin: 8px 0 0; }
+  #groundPal button, #zonePal button, #soilPal button { display: grid; gap: 3px; justify-items: center; padding: 5px 2px 4px; font-size: 11.5px; line-height: 1.2; background: #fff; }
+  #groundPal button:hover, #zonePal button:hover, #soilPal button:hover { background: #f4f7fa; }
+  #groundPal button i, #zonePal button i, #soilPal button i { width: 100%; max-width: 46px; height: 20px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(29, 42, 57, 0.14); }
+  #groundPal button[aria-pressed='true'], #zonePal button[aria-pressed='true'], #soilPal button[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); font-weight: 600; }
   #saveList { border: 1px solid var(--line); border-radius: 9px; height: 220px; overflow-y: auto; margin-bottom: 8px; }
   #saveList .item {
     display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 7px 10px; cursor: pointer;
@@ -765,7 +783,7 @@
 <div class="ui" id="leftCol">
   <div class="menus">
     <div class="menu" id="toolSeg" role="group" aria-label="Mode">
-      <button class="menu-title" aria-haspopup="true" aria-expanded="false" title="Mode (V / F / C / D / B)">Mode <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.3" /></svg><span class="menu-value" id="modeValue">Vertex</span><span class="caret">▼</span></button>
+      <button class="menu-title" aria-haspopup="true" aria-expanded="false" title="Mode (V / F / C / R / B / Q)">Mode <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.3" /></svg><span class="menu-value" id="modeValue">Vertex</span><span class="caret">▼</span></button>
       <div class="menu-list">
         <button class="builder-only" data-tool="vertex" aria-pressed="true" title="Vertex (V): drag a vertex to raise or lower it, Shift snaps to 0.5">Vertex</button>
         <button class="builder-only" data-tool="face" aria-pressed="false" title="Face (F): click a triangle to select it, Shift+click adds or removes, Esc clears. Drag a selected face to move its corners (all selected faces together) up or down; Shift snaps the move to 0.5">Face</button>
@@ -773,6 +791,8 @@
         <button data-tool="demolish" aria-pressed="false" title="Demolish (R): click a settle to have it demolished; click it again to call it off. Settles light up red under the pointer">Demolish</button>
         <button class="builder-only" data-tool="destroy" aria-pressed="false" title="Destroy (Shift+R): click a settle to remove it at once (Undo brings it back)">Destroy</button>
         <button class="builder-only" data-tool="brush" aria-pressed="false" title="Brush (B): hold on the terrain to pull it to the target height, drag to paint. Alt+click picks the height, [ ] change the radius">Brush</button>
+        <button class="builder-only" data-tool="quakes" aria-pressed="false" title="Quakes (Q): paint where the land shakes, and how hard; drag to paint. [ ] change the size of the brush. It does not move the terrain">Quakes</button>
+        <button class="builder-only" data-tool="soil" aria-pressed="false" title="Richness (G): paint where the land is good; drag to paint. [ ] change the size of the brush. It does not move the terrain">Richness</button>
       </div>
     </div>
     <div class="menu" id="cameraMenu" role="group" aria-label="Camera">
@@ -960,6 +980,45 @@
       </div>
     </div>
   </section>
+
+  <section class="card builder-only" id="groundCard" hidden>
+    <div class="card-head">
+      <h2>Ground</h2>
+      <button class="fold" aria-expanded="true" aria-label="Fold Ground">▲</button>
+    </div>
+    <div class="card-body">
+      <div id="groundPal" role="group" aria-label="Ground type"></div>
+      <div class="card-foot" id="groundNote" role="status"></div>
+    </div>
+  </section>
+
+  <section class="card builder-only" id="quakeCard" hidden>
+    <div class="card-head">
+      <h2>Quakes</h2>
+      <button class="fold" aria-expanded="true" aria-label="Fold Quakes">▲</button>
+    </div>
+    <div class="card-body">
+      <div id="zonePal" role="group" aria-label="Quake zone"></div>
+      <div class="zone-size" role="group" aria-label="Size of the brush, in cells"></div>
+      <div class="field"><div class="field-head"><label for="quakeEvery" title="How often the quake rolls its d20: 1 = at the end of every clock (12 s)">Roll every (clocks)</label><input type="number" id="quakeEvery" min="1" max="100" step="1" /></div></div>
+      <div class="field"><div class="field-head"><label for="quakeHeal" title="The d20 rolls this or less on a zone: it drops one tier. 0 = never">Land heals up to</label><input type="number" id="quakeHeal" min="0" max="20" step="1" /></div></div>
+      <div class="field"><div class="field-head"><label for="quakeFrom" title="The d20 rolls this or more on a zone: a quake of its tier. 21 = never">Quake from</label><input type="number" id="quakeFrom" min="1" max="21" step="1" /></div></div>
+      <div class="field"><div class="field-head"><label for="quakeGreat" title="The d20 rolls this or more on a zone: the great quake, that opens a canyon. 21 = never">Great quake from</label><input type="number" id="quakeGreat" min="1" max="21" step="1" /></div></div>
+      <div class="card-foot" id="quakeNote" role="status"></div>
+    </div>
+  </section>
+
+  <section class="card builder-only" id="soilCard" hidden>
+    <div class="card-head">
+      <h2>Richness</h2>
+      <button class="fold" aria-expanded="true" aria-label="Fold Richness">▲</button>
+    </div>
+    <div class="card-body">
+      <div id="soilPal" role="group" aria-label="Richness of the land"></div>
+      <div class="zone-size" role="group" aria-label="Size of the brush, in cells"></div>
+      <div class="card-foot" id="soilNote" role="status"></div>
+    </div>
+  </section>
 </div>
 
 <div id="cellMsg" hidden role="status"></div>
@@ -978,7 +1037,7 @@
       <button id="fullscreenBtn" aria-pressed="false" title="Fullscreen"><svg class="fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg><span>Full screen</span></button>
       <button id="cityRebirthBtn" title="Rebirth: remove every settle and make the land rich again (Undo brings it back)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/></svg><span>Rebirth</span></button>
     </div>
-    <div class="set-version" id="brand">City Builder v1.20</div>
+    <div class="set-version" id="brand">City Builder v1.25</div>
   </div>
 </div>
 
@@ -1063,6 +1122,7 @@
 <div class="ui" id="actions">
   <button id="undoBtn" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.500 3l-3 3 3 3M2.500 6h7a3.500 3.500 0 0 1 0 7H6"/></svg><span>Undo</span></button>
   <button id="redoBtn" aria-label="Redo" title="Redo (Ctrl+Y or Ctrl+Shift+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.500 3l3 3-3 3M13.500 6h-7a3.500 3.500 0 0 0 0 7H10"/></svg><span>Redo</span></button>
+  <button class="builder-only" id="newBtn" title="Start a new, flat map (Undo brings this one back)">New</button>
   <button class="builder-only" id="saveBtn" title="Save to the saves folder (Ctrl+S)">Save</button>
   <button class="builder-only" id="openBtn" title="Load a save (Ctrl+O)">Load</button>
   <button class="builder-only" id="exportBtn" title="Download the terrain, base and water as a .glb model (it can be loaded again)">Export</button>
@@ -1109,6 +1169,16 @@
   <input type="file" id="filePick" accept=".glb,model/gltf-binary" hidden />
 </dialog>
 
+<dialog id="newDlg" class="builder-only" aria-labelledby="newTitle">
+  <div class="dlg-head"><h2 id="newTitle">New map</h2><button class="x" id="newClose" aria-label="Close">×</button></div>
+  <div class="field" style="margin-bottom:0">
+    <div class="field-head"><label for="newNum">Density (cells per side)</label><input type="number" id="newNum" min="1" max="64" step="1" /></div>
+    <input type="range" id="newRange" min="1" max="64" step="1" aria-label="Density" />
+  </div>
+  <p id="newWarn" hidden></p>
+  <div class="dlg-row"><span class="grow"></span><button id="newCancel">Cancel</button><button id="newGo" class="primary">New map</button></div>
+</dialog>
+
 <div id="status"></div>
 <div id="error"></div>
 
@@ -1126,7 +1196,7 @@ const UNDO_LIMIT = 60;
 // from the published terrain.glb next to it, and the player's game is kept in their browser.
 const EDITION = 'city';
 const CITY = EDITION === 'city';
-const PUBLISH_ID = 'a5c2e7f98e4e'; // City Builder: which published terrain this copy carries (written by the build)
+const PUBLISH_ID = '944749792a2c'; // City Builder: which published terrain this copy carries (written by the build)
 const STORE_KEY = CITY ? 'city-builder-v1' : 'lowpoly-terrain-builder-v1';
 const BRUSH_KEY = 'lowpoly-terrain-builder-brush-v1';
 const BRUSH_RATE = 12;    // at 100% strength a vertex covers ~95% of the way to the target in 0.25 s
@@ -1140,6 +1210,56 @@ const PALETTE = {
 // ---------- terrain state ----------
 let N = 12;                                  // cells per side; triangles = 2·N²
 let H = new Float32Array((N + 1) * (N + 1)); // one height per vertex
+// The ground a face was given in the editor (1.21), one number a face, in the order of triVerts: 0 = automatic (by height and slope),
+// else its place in GROUNDS. Only the picture: no rule reads it. The numbers are in the saves: add new types at the end.
+const GROUNDS = ['', 'sand', 'dirt', 'grass', 'grass2', 'forest', 'rock', 'snow'];
+let ground = new Uint8Array(2 * N * N);
+// Quake zones (1.22): the tier of each cell, 0 none, 1 yellow, 2 orange, 3 red, painted in the editor, and the faces of the quake's d20.
+// What play does to the land is kept apart, with what was there before, so that Rebirth and Publish can take it back:
+//   canyon: vertex → { was, at }: its height before it sank and after. Once moved by hand it counts no more: it is land (isSunk).
+//   healed: cell (j·N + i) → the tier it was painted with.
+const QUAKE_FIRST = { every: 1, heal: 1, quake: 17, great: 20 }; // clocks between rolls · a 1 heals · from 17 a quake · from 20 the great one
+const QUAKE = { reach: [0, 0, 1, 2], great: 2, points: 6, depth: 3 }; // cells to each side by tier, and of the great quake · a canyon's vertices, how far each sinks
+const QUAKE_TIERS = ['none', 'yellow', 'orange', 'red'];
+let quakes = { ...QUAKE_FIRST, tier: new Uint8Array(N * N) };
+let canyon = new Map(), healed = new Map();
+const tierAt = (i, j) => quakes.tier[j * N + i] || 0;
+const isSunk = (v) => { const c = canyon.get(v); return !!c && Math.abs(H[v] - c.at) < 0.002; };
+const isCanyonCell = (i, j) => canyon.size > 0 && settleCorners(i, j).some(isSunk);
+const quakeOdds = () => { const { tier, ...odds } = quakes; return odds; };
+const landMarks = () => ({ soil: soilTier.slice(), tier: quakes.tier.slice(), canyon: new Map(canyon), healed: new Map(healed) }); // for Undo
+function setMarks(m) { soilTier = m.soil.slice(); quakes.tier = m.tier.slice(); canyon = new Map(m.canyon); healed = new Map(m.healed); }
+function paintedLand() { // the land without what play did to it
+  const h = H.slice(), tier = quakes.tier.slice();
+  for (const [v, c] of canyon) if (isSunk(v)) h[v] = c.was;
+  for (const [c, t] of healed) tier[c] = t;
+  return { H: h, tier };
+}
+const quakesState = () => ({
+  quakes: { ...quakeOdds(), tier: Array.from(quakes.tier) },
+  canyon: [...canyon].filter(([v]) => isSunk(v)).map(([v, c]) => [vI(v), vJ(v), +c.was.toFixed(3), +c.at.toFixed(3)]),
+  healed: [...healed].map(([c, t]) => [c % N, Math.floor(c / N), t]),
+});
+function readQuakes(s) { // N and H are already read. A file from before 1.22 has no zones
+  const q = s.quakes || {}, int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  quakes = { ...QUAKE_FIRST, tier: new Uint8Array(N * N) };
+  if (int(q.every, 1, 100)) quakes.every = q.every;
+  if (int(q.heal, 0, 20) && int(q.quake, q.heal + 1, 21) && int(q.great, q.quake, 21)) Object.assign(quakes, { heal: q.heal, quake: q.quake, great: q.great });
+  if (Array.isArray(q.tier) && q.tier.length === N * N) q.tier.forEach((t, c) => { if (int(t, 1, 3)) quakes.tier[c] = t; });
+  canyon = new Map(); healed = new Map();
+  for (const x of Array.isArray(s.canyon) ? s.canyon : []) if (Array.isArray(x) && int(x[0], 0, N) && int(x[1], 0, N) && [x[2], x[3]].every((h) => Number.isFinite(h) && Math.abs(h) <= MAX_H)) canyon.set(vid(x[0], x[1]), { was: x[2], at: x[3] });
+  for (const x of Array.isArray(s.healed) ? s.healed : []) if (Array.isArray(x) && int(x[0], 0, N - 1) && int(x[1], 0, N - 1) && int(x[2], 1, 3) && x[2] > tierAt(x[0], x[1])) healed.set(x[1] * N + x[0], x[2]);
+  quakeAge = 0;
+}
+// How rich the land of each cell is (1.24), painted in the editor: 0 low, 1 medium, 2 rich. Every roll of a cell's land uses its range, the whole game;
+// play never changes it. It goes with the published map, so each player's land is rolled by it.
+const SOIL_RANGE = [[1, 4], [3, 6], [5, 8]], SOIL_TIERS = ['low', 'medium', 'rich'];
+let soilTier = new Uint8Array(N * N);
+const soilAt = (i, j) => soilTier[j * N + i] || 0;
+function readSoil(s) { // N is already read. A file from before 1.24 is all low
+  soilTier = new Uint8Array(N * N);
+  if (Array.isArray(s.soil) && s.soil.length === N * N) s.soil.forEach((t, c) => { if (t === 1 || t === 2) soilTier[c] = t; });
+}
 let triVerts;                                // 3 vertex ids per triangle
 let edges;                                   // 2 vertex ids per wire edge
 let vertEdges;                               // edge ids touching each vertex
@@ -1452,6 +1572,7 @@ function placeFaceOverlays() {
   hoverFaceMesh.material.color.set('#ffd27a');
   hoverOutline.material.color.set(target || crit ? '#e03131' : '#ef7d22');
   fillFaces(hoverFaceMesh, target || crit ? [] : hov);
+  if (tool === 'face') updateGroundCard();
   outlineFaces(hov, target ? settleTop((hov[0] >> 1) % N, Math.floor((hov[0] >> 1) / N)) + 0.01 : null);
 }
 // The face containing grid point (u, w) of an n-cell grid (same diagonals as the mesh).
@@ -1460,15 +1581,22 @@ function faceAtGrid(u, w, n) {
   const k = (i + j) & 1 ? (fu + fw <= 1 ? 0 : 1) : (fw >= fu ? 0 : 1);
   return 2 * (j * n + i) + k;
 }
-// A face selection on a new density: a new face is selected when its centre lies in a selected old face.
-function resampleFaces(list, srcN, dstN) {
-  const old = new Set(list), out = [];
+// For each face of a new density, the old face under its centre.
+function facesUnder(srcN, dstN) {
+  const out = [];
   for (let j = 0; j < dstN; j++) for (let i = 0; i < dstN; i++) for (let k = 0; k < 2; k++) {
     const [cu, cw] = (i + j) & 1 ? (k ? [2 / 3, 2 / 3] : [1 / 3, 1 / 3]) : (k ? [2 / 3, 1 / 3] : [1 / 3, 2 / 3]); // centroid in the cell
-    if (old.has(faceAtGrid(((i + cu) * srcN) / dstN, ((j + cw) * srcN) / dstN, srcN))) out.push(2 * (j * dstN + i) + k);
+    out.push(faceAtGrid(((i + cu) * srcN) / dstN, ((j + cw) * srcN) / dstN, srcN));
   }
   return out;
 }
+// A face selection on a new density: a new face is selected when its centre lies in a selected old face. The ground goes the same way.
+function resampleFaces(list, srcN, dstN) {
+  const old = new Set(list);
+  return facesUnder(srcN, dstN).flatMap((o, t) => old.has(o) ? [t] : []);
+}
+const resampleTiers = (src, srcN, dstN) => Uint8Array.from({ length: dstN * dstN }, (_, c) => src[Math.floor(((Math.floor(c / dstN) + 0.5) * srcN) / dstN) * srcN + Math.floor(((c % dstN + 0.5) * srcN) / dstN)]);
+const resampleGround = (src, srcN, dstN) => Uint8Array.from(facesUnder(srcN, dstN), (o) => src[o]);
 
 // ---------- entities (Cell mode: Add) ----------
 // An entity sits on a cell: { type: 'settle' | 'actor' | 'item', cell: [i, j], age, seed }. Only the cell (and, for a
@@ -1942,9 +2070,10 @@ function shadeColor(c, shade, out) {
 }
 const povertyColor = (c, out) => shadeColor(c, 'brown', out);
 function soup() {
-  const pos = [], col = [], api = { dim: 0, shade: null, wornAt: null }; // wornAt(x, z): is this spot on a worn sub-cell (0.83); dim: darken (vandalism, smog); shade: 'brown' poverty
+  const pos = [], col = [], api = { dim: 0, shade: null, wornAt: null, bend: null }; // wornAt(x, z): is this spot on a worn sub-cell (0.83); dim: darken (vandalism, smog); shade: 'brown' poverty; bend(point): a plant that leans (1.22)
   const dimCol = new THREE.Color();
   const tri = (p, q, r, c) => {
+    if (api.bend) { p = api.bend(p); q = api.bend(q); r = api.bend(r); }
     const shade = api.wornAt && api.shade !== 'brown' && api.wornAt((p[0] + q[0] + r[0]) / 3, (p[2] + q[2] + r[2]) / 3) ? 'brown' : api.shade;
     if (shade) c = shadeColor(c, shade, dimCol);
     if (api.dim) c = dimCol.copy(c).multiplyScalar(1 - api.dim);
@@ -2088,16 +2217,26 @@ let wornShown = '';
 const shownStage = (e, now = performance.now()) => { const c = catastropheOf(e, now); return c ? c.from : settleStage(e); };
 // An earthquake of the planet (1.02): the ground itself shakes, with all that stands on it, and a wave runs out from its centre to where it
 // reaches. Only the drawing moves, in the shaders, by the place of each point; nothing is rebuilt and taps stay where they were.
-const TREMOR = { seconds: 2.2, speed: 4.5, side: 0.075, up: 0.16, reach: [0, 1.15, 1.95, 2.25, 2.95], view: [0, 0.45, 0.65, 0.85, 1.1], long: [0, 0.9, 1.1, 1.3, 1.6] }; // speed, side, up and reach in cells; by size: how far, and the shake of the view
-let tremor = null; // { cell, size, t0, still: the cells whose Quake Seal stopped it }
-const STILL = 13; // the most cells an earthquake reaches
-const tremorU = { uStill: { value: Array.from({ length: STILL }, () => new THREE.Vector2()) }, uStillN: { value: 0 }, uTremor: { value: new THREE.Vector4() }, uTremorT: { value: 0 }, uTremorC: { value: 1 } }; // centre x and z, reach, how strong · seconds · a cell
+const TREMOR = { seconds: 2.2, speed: 4.5, side: 0.075, up: 0.16, reach: [0, 1.15, 2.25, 3.7, 3.7], view: [0, 0.45, 0.85, 1.1, 1.8], long: [0, 0.9, 1.3, 1.6, 2.2], open: [0.3, 1.7] }; // speed, side, up and reach in cells; by size (1, 3 x 3, 5 x 5, the great one): how far, and the shake of the view; open: the seconds in which a canyon sinks
+let tremor = null; // { cell, size, t0, still: the cells whose Quake Seal stopped it, sink: [[vertex, how far it sank]] }
+const STILL = 25; // the most cells an earthquake reaches
+const tremorU = { uSink: { value: Array.from({ length: QUAKE.points }, () => new THREE.Vector3()) }, uSinkN: { value: 0 }, uSinkK: { value: 0 }, uFloor: { value: 0 }, uStill: { value: Array.from({ length: STILL }, () => new THREE.Vector2()) }, uStillN: { value: 0 }, uTremor: { value: new THREE.Vector4() }, uTremorT: { value: 0 }, uTremorC: { value: 1 } }; // centre x and z, reach, how strong · seconds · a cell
 // Inside a cell every point moves as its four corners do: what stands on a block goes with it, and never sinks into it. `lift`: a little higher
-// meanwhile, for the thin things that lie on the ground.
-function trembles(mat, lift = 0) {
+// meanwhile, for the thin things that lie on the ground. `sinks`: it goes down with a canyon that opens (1.22): the land is already down, and the
+// picture starts from where it was; 'wall': the sides of the box, whose foot stays.
+function trembles(mat, lift = 0, sinks = false) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, tremorU);
     sh.vertexShader = `uniform vec4 uTremor; uniform float uTremorT, uTremorC; uniform vec2 uStill[%STILL%]; uniform int uStillN;
+uniform vec3 uSink[%SINK%]; uniform int uSinkN; uniform float uSinkK, uFloor;
+float sinkOf(vec2 p) {
+  for (int k = 0; k < %SINK%; k++) { if (k >= uSinkN) break; vec2 o = abs(p - uSink[k].xy); if (max(o.x, o.y) < 0.1 * uTremorC) return uSink[k].z * uSinkK; }
+  return 0.0;
+}
+float sinkAt(vec2 p) {
+  vec2 g = (p + %HALF%) / uTremorC, o = floor(g + 1e-4), f = clamp(g - o, 0.0, 1.0), q = o * uTremorC - %HALF%;
+  return mix(mix(sinkOf(q), sinkOf(q + vec2(uTremorC, 0.0)), f.x), mix(sinkOf(q + vec2(0.0, uTremorC)), sinkOf(q + uTremorC), f.x), f.y);
+}
 vec3 tremorOf(vec2 p) {
   for (int k = 0; k < %STILL%; k++) { if (k >= uStillN) break; vec2 o = abs(p - uStill[k]); if (max(o.x, o.y) < 0.51 * uTremorC) return vec3(0.0); } // a corner of a cell that its Seal keeps still
   float d = distance(p, uTremor.xy), s = uTremorT - d / (%SPEED% * uTremorC);
@@ -2113,19 +2252,26 @@ vec3 tremorAt(vec2 p) {
   m.y += %LIFT% * uTremorC * min(1.0, length(m) / (0.02 * uTremorC));
   return m;
 }
-`.replaceAll('%STILL%', String(STILL)).replaceAll('%HALF%', (SIZE / 2).toFixed(4)).replace('%LIFT%', lift.toFixed(4)).replace('%SPEED%', TREMOR.speed.toFixed(2)).replace('%SIDE%', TREMOR.side.toFixed(3)).replace('%SECONDS%', TREMOR.seconds.toFixed(2)).replace('%UP%', TREMOR.up.toFixed(3)) + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-  if (uTremor.w > 0.0) { mvPosition.xyz += mat3(viewMatrix) * tremorAt((modelMatrix * vec4(transformed, 1.0)).xz); gl_Position = projectionMatrix * mvPosition; }`);
+`.replaceAll('%STILL%', String(STILL)).replaceAll('%SINK%', String(QUAKE.points)).replaceAll('%HALF%', (SIZE / 2).toFixed(4)).replace('%LIFT%', lift.toFixed(4)).replace('%SPEED%', TREMOR.speed.toFixed(2)).replace('%SIDE%', TREMOR.side.toFixed(3)).replace('%SECONDS%', TREMOR.seconds.toFixed(2)).replace('%UP%', TREMOR.up.toFixed(3)) + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  if (uTremor.w > 0.0) { vec3 at = (modelMatrix * vec4(transformed, 1.0)).xyz, go = tremorAt(at.xz);
+    ${!sinks ? '' : `if (uSinkN > 0) go.y += sinkAt(at.xz)${sinks === 'wall' ? ' * clamp((at.y - uFloor) / 2.0, 0.0, 1.0)' : ''};`}
+    mvPosition.xyz += mat3(viewMatrix) * go; gl_Position = projectionMatrix * mvPosition; }`);
   };
-  mat.customProgramCacheKey = () => `tremor ${lift}`;
+  mat.customProgramCacheKey = () => `tremor ${lift} ${sinks}`;
 }
 function tremorNow(now) { // before each picture; true while it lasts
-  const t = tremor ? (now - tremor.t0) / 1000 : -1, on = t >= 0 && t < TREMOR.seconds;
+  const t = tremor ? (now - tremor.t0) / 1000 : -1, on = t >= -0.1 && t < TREMOR.seconds; // a picture may be a little older than the strike
   if (tremor && t >= TREMOR.seconds) tremor = null;
   tremorU.uTremor.value.w = on && !rageCalm.matches ? 1 : 0; // still for those who asked for less motion
   if (on) {
     const u = SIZE / N, [i, j] = tremor.cell;
-    tremorU.uTremor.value.set(coord(i) + u / 2, coord(j) + u / 2, TREMOR.reach[tremor.size] * u, tremorU.uTremor.value.w); tremorU.uTremorT.value = t; tremorU.uTremorC.value = u;
+    tremorU.uTremor.value.set(coord(i) + u / 2, coord(j) + u / 2, TREMOR.reach[tremor.size] * u, tremorU.uTremor.value.w); tremorU.uTremorT.value = Math.max(0, t); tremorU.uTremorC.value = u;
     const still = tremor.still || []; tremorU.uStillN.value = still.length; still.forEach(([a, b], k) => tremorU.uStill.value[k].set(coord(a) + u / 2, coord(b) + u / 2));
+    const sink = tremor.sink || [], [from, to] = TREMOR.open;
+    tremorU.uSinkN.value = sink.length; tremorU.uSinkK.value = rageCalm.matches ? 0 : 1 - THREE.MathUtils.smoothstep(t, from, to); tremorU.uFloor.value = boxBottom();
+    sink.forEach(([v, d], k) => tremorU.uSink.value[k].set(coord(vI(v)), coord(vJ(v)), d));
+  } else {
+    tremorU.uSinkN.value = 0; // the land is drawn where it is, even if the last pictures were skipped
   }
   return !!tremor;
 }
@@ -2608,7 +2754,7 @@ function drawAgency(S, i, j, y0, g, poor, shut, queue, seed, broken) {
     over = at - len;
   }
 }
-// A protégé of a Protected: posts and wire around it, pines by its richness and, from 3 points, a small lake.
+// A protégé of a Protected: posts and wire around it, trees of its ground (1.23) by its richness and, from 3 points, a small lake.
 const LAKE = [C('#3f9fd0'), C('#69bce2'), C('#c9b98a')];
 function drawProtege(S, i, j, band, s, g, rnd) {
   const x0 = -SIZE / 2 + i * s, z0 = -SIZE / 2 + j * s, at = (a, b) => { const x = x0 + a * s, z = z0 + b * s; return [x, heightAt(x, z), z]; };
@@ -2624,14 +2770,13 @@ function drawProtege(S, i, j, band, s, g, rnd) {
     const P = (n) => { const a = (n / 8) * Math.PI * 2, w = rad * grow * g * (0.85 + 0.3 * hash01(i * 7.1 + j * 3.7 + (n % 8))), p = at(la + Math.cos(a) * w * 1.25, lb + Math.sin(a) * w); return [p[0], p[1] + up, p[2]]; }, m = at(la, lb);
     S.tri(P(k + 1), P(k), [m[0], m[1] + up, m[2]], c);
   }
-  for (let n = [0, 1, 3, 4, 6][band], tries = 0; n > 0 && tries < 40; tries++) {
-    const a = 0.12 + 0.76 * rnd(), b = 0.12 + 0.76 * rnd(), size = s * (0.24 + 0.1 * rnd()), rot = rnd() * Math.PI;
-    if (rad && Math.hypot((a - la) / 1.25, b - lb) < rad * 1.3 + 0.03) continue;
-    const [x, y, z] = at(a, b);
-    n--;
-    S.box(x, z, size * 0.12, size * 0.12, y - 0.01, size * 0.4 * g, DECO.trunk);
-    decoCone(S, x, z, y + size * 0.3 * g, y + size * 1.05 * g, size * 0.42, DECO.pine, rot);
-    decoCone(S, x, z, y + size * 0.8 * g, y + size * 1.6 * g, size * 0.3, DECO.pine2, rot + 0.4);
+  const list = Array.from({ length: [0, 1, 3, 4, 6][band] }, () => ({ t: s * (0.384 + 0.16 * rnd()), rot: rnd() * Math.PI * 2, own: rnd() }));
+  const ashore = (a, b) => !rad || Math.hypot((a - la) / 1.25, b - lb) >= rad * 1.3 + 0.03;
+  for (const [k, p] of plantSpots(i, j, list.length, rnd, ashore).entries()) {
+    const { x, y, z, ground } = p;
+    if (ground === 'rock') moss(S, p, i, j, g, list[k].rot);
+    PLANTS[ground][2](S, x, y, z, list[k].t, g, list[k].rot, list[k].own);
+    S.plants?.push({ x, y, z, t: list[k].t, ground });
   }
 }
 // A ruin (0.48): an empty settle that was something once (it lost an age and has not grown since), poor or not (0.51). Only a look,
@@ -2708,7 +2853,7 @@ function drawBoard(S, e, cx, cz, y, sub, g, alongX, lit) {
 }
 function drawTown(S, e, now, F) {
   const [i, j] = e.cell, cat = catastropheOf(e, now), stage = shownStage(e, now);
-  const cell = SIZE / N, sub = cell / 3, y0 = settleTop(i, j) + quakeOffset(e, now);
+  const cell = SIZE / N, sub = cell / 3, y0 = settleTop(i, j) + quakeOffset(e, now) - (e.fall ? e.fall * ((e.ghostDim - 0.3) / 0.6) ** 2 : 0); // fall: into a canyon
   if (cat && cat.kind === 'earthquake') drawDust(F, i, j, y0, cat, now);
   if (cat && cat.kind === 'tornado') drawTornado(F, i, j, y0, cat, now);
   const worn = new Set(e.ghostDim === undefined ? wornCells(e, now) : []);
@@ -2716,6 +2861,7 @@ function drawTown(S, e, now, F) {
     const x0 = coord(i) + (s % 3) * sub, z0 = coord(j) + Math.floor(s / 3) * sub, y = y0 + 0.012;
     S.quad([x0, y, z0], [x0, y, z0 + sub], [x0 + sub, y, z0 + sub], [x0 + sub, y, z0], SETTLE_POOR_COLOR);
   }
+  if (tierAt(i, j) && e.ghostDim === undefined) drawTownRocks(S, e, y0, stage, seenAgency(e, now)); // a quake zone: small rocks through its streets and open pieces
   if (stage < 1 && !e.mil) { if (e.ghostDim !== undefined ? e.ruin : isRuin(e)) drawRuin(S, e, i, j, y0); return; }
   const agency = seenAgency(e, now), plan = e.mil || e.res || agency ? [] : townPlan(e.seed, stage), prev = townPlan(e.seed, stage - 1);
   const t0 = cat ? undefined : growing.get(cellKey(e)), k = t0 === undefined ? 1 : Math.min(1, (now - t0) / (GROW_SECONDS * 1000));
@@ -2980,7 +3126,7 @@ function rebuildSettleBlocks(now = performance.now()) {
   for (const { g, k } of ghostsNow(now)) { // a destroyed settle's block sinks into the ground under the cloud
     const [i, j] = g.cell;
     if (i >= N || j >= N) continue;
-    const ring = settleCorners(i, j), top = settleTop(i, j) - (SETTLE_STEP + 0.05) * k + quakeOffset(g, now), col = c.copy(g.declined ? SETTLE_POOR_COLOR : SETTLE_COLOR).multiplyScalar(1 - 0.6 * k);
+    const ring = settleCorners(i, j), top = settleTop(i, j) - (g.fall ? g.fall * k * k : (SETTLE_STEP + 0.05) * k) + quakeOffset(g, now), col = c.copy(g.declined ? SETTLE_POOR_COLOR : SETTLE_COLOR).multiplyScalar(1 - 0.6 * k);
     const P = (v, y) => [coord(vI(v)), Math.max(y, H[v]), coord(vJ(v))];
     const [a, b, d, cc] = ring;
     S.tri(P(a, top), P(cc, top), P(d, top), col);
@@ -2992,27 +3138,30 @@ function rebuildSettleBlocks(now = performance.now()) {
 // the towns and starts the rise animation. Growth is not an edit: it does not mark the file unsaved.
 let growLast = 0, growAnim = false, growSaveAt = 0;
 // ---------- richness (not shown in the UI yet) ----------
-// Every cell has a richness: a whole number rolled from RICHNESS_RANGE (both ends included). A settle can evolve only
+// Every cell has a richness: a whole number rolled from the range of its tier, SOIL_RANGE (both ends included; 1-8 everywhere until 1.24). A settle can evolve only
 // while its cell's richness is above 0; each evolution drains its price, and every d20 roll of 1 drains 1 too (so richness can
 // go negative). Degrading never gives richness back. A cell at 0 or below is poor: its settle cannot evolve and its
 // block is dark brown; bare land at 0 or below is a badland, where nothing can be built (0.24). The richness belongs to
 // the land or to the settle on it: when a settle dies (destroyed, swallowed, polluted away) its richness dies with it
 // and the cell is rolled again at once (rerollCell, 0.24; the old RICHNESS_REROLL_SECONDS timer only finishes in old
 // saves). Saved, and restored by Undo / Redo.
-const RICHNESS_RANGE = [1, 8];
+const LAND_MAX = SOIL_RANGE[2][1]; // the most a land can roll
 const RICHNESS_REROLL_SECONDS = 30;
-let rollRichness = () => RICHNESS_RANGE[0] + Math.floor(Math.random() * (RICHNESS_RANGE[1] - RICHNESS_RANGE[0] + 1));
+const rollSoil = (i, j) => { const [lo, hi] = SOIL_RANGE[soilAt(i, j)]; return lo + Math.floor(Math.random() * (hi - lo + 1)); };
+const rollMedal = () => 1 + Math.floor(Math.random() * 8);
+let rollRichness = rollSoil; // (i, j): the land of a cell
+let rollStar = rollMedal;    // a military star is not land: 1-8 everywhere
 let richness = new Int16Array(0); // N × N, index j * N + i
 let richRecover = new Map();      // 'i,j' → seconds left until that cell's richness is re-rolled
 function rollAllRichness() {
-  richness = Int16Array.from({ length: N * N }, () => rollRichness());
+  richness = Int16Array.from({ length: N * N }, (_, c) => rollRichness(c % N, Math.floor(c / N)));
   richRecover = new Map();
   landHist = new Map();
 }
 const richIndex = (i, j) => { if (richness.length !== N * N) rollAllRichness(); return j * N + i; };
 const richAt = (i, j) => richness[richIndex(i, j)];
 // A settle died here: the land is freed and its richness rolled again (whatever the settle had is lost with it).
-function rerollCell(i, j) { if (i < N && j < N) { richness[richIndex(i, j)] = rollRichness(); landHist.delete(`${i},${j}`); } }
+function rerollCell(i, j) { if (i < N && j < N) { richness[richIndex(i, j)] = rollRichness(i, j); landHist.delete(`${i},${j}`); } }
 // `why` (what changed it) marks a change the settle's history may note: only when its cell crosses the poor line (0)
 // is the crossing kept in richPending, and flushRich() writes it into the settle's history once its clock is current.
 const richPending = []; // { cell, d, why, kind?, roll? }
@@ -3070,7 +3219,7 @@ function tickRichness(dt) {
     const [i, j] = key.split(',').map(Number);
     if (i < N && j < N) {
       const before = isPoor(i, j), k = richIndex(i, j), was = richness[k];
-      richness[k] = rollRichness();
+      richness[k] = rollRichness(i, j);
       if (before && !isPoor(i, j)) richPending.push({ cell: [i, j], d: richness[k] - was, why: 'rest' }); // a settle placed before the re-roll
       changed ||= before !== isPoor(i, j);
     }
@@ -3090,7 +3239,7 @@ function growTick() {
   }
   updateBudgetUI();
   if (tool === 'cell' && !paused && now - logMinute > 60000) { logMinute = now; logEvent('a minute of play', null, `Hubs gave the vault ${hubPaid}${springGave ? `, Reservoirs gave the land ${springGave}` : ''}${marketNet.n ? `, ${marketNet.n} investments ${marketNet.sum < 0 ? '−' : '+'}${Math.abs(marketNet.sum)} (won ${marketNet.won}, lost ${marketNet.lost}, ${marketNet.n * INVEST_FEE} to invest)` : ''}`); hubPaid = springGave = 0; marketNet = { n: 0, sum: 0, won: 0, lost: 0 }; }
-  if (tool === 'cell' && !paused) { rolledNow = new Set(); growSettles(dt, now); queueTalks(dt, now); marketTick(dt); planetTick(dt, now); airTick(dt); checkCritterTriggers(now, dt); }
+  if (tool === 'cell' && !paused) { rolledNow = new Set(); growSettles(dt, now); queueTalks(dt, now); marketTick(dt); planetTick(dt, now); quakeTick(dt, now); airTick(dt); checkCritterTriggers(now, dt); }
   if (wornKey() !== wornShown) { rebuildTowns(now); requestRender(); } // closer to being poor, or further: only the towns are drawn again // settles grow only in Cell mode
   refreshLand(); // badlands and land props follow the richness
   lightBoards(); // a Hub starts or stops working, or is attacked
@@ -3313,38 +3462,118 @@ function growSettles(dt, now = performance.now()) {
   return changed;
 }
 // ---------- the planet (0.92, Ricardo) ----------
-// It has its own clock and its own d20, one for the whole map: 1-2 an earthquake · 3-4 a tornado · 5-20 nothing (0.99; 1 and 2-6 before). Each falls on a cell
-// at random, built or not.
+// It has its own clock and its own d20, one for the whole map: 3-4 a tornado, on a cell at random, built or not; the rest nothing. The earthquake
+// (1-2 until 1.22) has its own die now, below.
 //   tornado: that cell. Bare land is left with 1 or 2 points, by a d4 (1-2 | 3-4), never with more than it had (1.01): stripped to a badland, as
 //     before, it scattered them all over the map, where nobody was looking.
-//   earthquake: a d4 for its size around that cell: 1 the cell · 2 and its 4 sides · 3 the 3 x 3 · 4 every cell within 2.
-//     Bare land is rolled again, a badland too: the ground brings new richness up.
+//   earthquake: the cells around it by its size (QUAKE.reach). Bare land is rolled again, a badland too: the ground brings new richness up.
 // A settle struck by either loses all its richness and an age; an empty one is gone and its land rolled again. Towers stand.
 let planetAge = 0;
 let planetRand = Math.random;
 let rollPlanet = () => 1 + Math.floor(planetRand() * 20);
-let rollQuake = () => 1 + Math.floor(planetRand() * 4);
 let rollTornado = () => 1 + Math.floor(planetRand() * 4);
 const tornadoLeaves = (r) => Math.min(r, rollTornado() <= 2 ? 1 : 2);
-const QUAKE_REACH = { 1: (a, b) => a + b === 0, 2: (a, b) => a + b <= 1, 3: (a, b) => Math.max(a, b) <= 1, 4: (a, b) => Math.hypot(a, b) <= 2 };
 function planetTick(dt, now = performance.now()) {
   planetAge += dt;
   if (planetAge < SETTLE_STAGE_SECONDS - 1e-9) return null;
   planetAge -= SETTLE_STAGE_SECONDS;
   if (!naturalDisasters) return null;
   const roll = rollPlanet();
-  if (roll > 4) return null;
-  const cell = [Math.floor(planetRand() * N), Math.floor(planetRand() * N)];
-  return roll <= 2 ? planetStrikes('earthquake', cell, rollQuake(), now) : planetStrikes('tornado', cell, 1, now);
+  if (roll !== 3 && roll !== 4) return null;
+  return planetStrikes('tornado', [Math.floor(planetRand() * N), Math.floor(planetRand() * N)], 1, now);
 }
-function planetStrikes(kind, [ci, cj], size = 1, now = performance.now()) {
-  const cells = [], hit = [];
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (QUAKE_REACH[size](Math.abs(i - ci), Math.abs(j - cj))) cells.push([i, j]);
+// ---------- the quake (1.22, Ricardo) ----------
+// It has its own d20 and rolls to happen, every `quakes.every` clocks, for one cell of the whole map. On a cell with no zone nothing happens. On a zone:
+//   up to `heal`: the land heals, the cell drops one tier · from `quake`: a quake by its tier, the cell, its 3 x 3 or its 5 x 5 ·
+//   from `great`: the great quake, 5 x 5 whatever the tier, and a canyon.
+// It may reach cells with no zone. A map with no zones has no quakes.
+let quakeAge = 0;
+let quakeRand = Math.random;
+let rollQuake = () => 1 + Math.floor(quakeRand() * 20);
+function quakeTick(dt, now = performance.now()) {
+  const wait = quakes.every * SETTLE_STAGE_SECONDS;
+  quakeAge += dt;
+  if (quakeAge < wait - 1e-9) return null;
+  quakeAge = Math.max(0, (quakeAge - wait) % wait);
+  if (!naturalDisasters || !quakes.tier.some(Boolean)) return null;
+  const roll = rollQuake(), cell = [Math.floor(quakeRand() * N), Math.floor(quakeRand() * N)], tier = tierAt(...cell);
+  const what = roll >= quakes.great ? 'great' : roll >= quakes.quake ? 'quake' : roll <= quakes.heal ? 'heal' : null;
+  if (what && !tier) logEvent('quake die', cell, `d20: ${roll}, ${what}, but there is no zone`);
+  else if (what === 'heal') healLand(cell, roll, now);
+  else if (what) planetStrikes('earthquake', cell, tier, now, { great: what === 'great', roll });
+  return { roll, cell, tier, what: tier ? what : null };
+}
+function healLand([i, j], roll, now) {
+  const c = j * N + i, was = quakes.tier[c];
+  if (!healed.has(c)) healed.set(c, was);
+  quakes.tier[c] = was - 1;
+  logEvent('land healed', [i, j], `d20: ${roll}, ${QUAKE_TIERS[was]} → ${QUAKE_TIERS[was - 1]}`);
+  critterFx.push({ kind: 'heal', cell: [i, j], t0: now });
+  startCritterLoop();
+  zonesChanged();
+  save(false);
+}
+// The canyon: up to QUAKE.points vertices joined by edges of the mesh, each edge on a cell of the same tier as the first. It goes around the cells
+// with a Quake Seal, a Nexus or an Apex, and keeps away from other canyons; where it cannot go on, it ends. It reads as a rift: mostly
+// straight, never turning more than 90°, and never beside itself.
+const vertexCells = (v) => { const i = vI(v), j = vJ(v); return [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]].filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N); };
+function vertexEdges(v) { // [[the other vertex, di, dj, the cells of that edge]]
+  const i = vI(v), j = vJ(v), out = [];
+  for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+    const a = i + di, b = j + dj, ci = Math.min(i, a), cj = Math.min(j, b);
+    if ((!di && !dj) || a < 0 || b < 0 || a > N || b > N) continue;
+    if (di && dj) { if (((ci + cj) & 1) === (di === dj ? 0 : 1)) out.push([vid(a, b), di, dj, [[ci, cj]]]); } // the diagonal of that cell, if it goes this way
+    else out.push([vid(a, b), di, dj, (di ? [[ci, cj - 1], [ci, cj]] : [[ci - 1, cj], [ci, cj]]).filter(([x, y]) => x >= 0 && y >= 0 && x < N && y < N)]);
+  }
+  return out;
+}
+const quakeProof = (i, j) => { const e = settleOn(i, j); return !!sealAt(i, j, 'quake') || (!!e && settleStage(e) >= CORP_STAGE); };
+function canyonPath([ci, cj]) {
+  if (isCanyonCell(ci, cj)) return [];
+  const tier = tierAt(ci, cj), pick = (list) => list[Math.floor(quakeRand() * list.length)];
+  const good = (v) => vertexCells(v).every(([i, j]) => !quakeProof(i, j) && !isCanyonCell(i, j));
+  const starts = settleCorners(ci, cj).filter(good);
+  if (!starts.length) return [];
+  const path = [pick(starts)];
+  let from = null; // the last step
+  while (path.length < QUAKE.points) {
+    const v = path[path.length - 1];
+    const ways = vertexEdges(v).filter(([w, , , cells]) => !path.includes(w) && cells.some(([i, j]) => tierAt(i, j) === tier) && good(w) && !vertexEdges(w).some(([u]) => u !== v && path.includes(u)));
+    const turn = ([, di, dj]) => from ? Math.round(Math.acos(Math.min(1, (di * from[0] + dj * from[1]) / Math.hypot(di, dj) / Math.hypot(...from))) / Math.PI * 180) : 0;
+    const [on, bent, hard] = [0, 45, 90].map((a) => ways.filter((w) => turn(w) === a));
+    const next = pick(on.length && (!bent.length || quakeRand() < 0.75) ? on : bent.length ? bent : hard);
+    if (!next) break;
+    path.push(next[0]); from = [next[1], next[2]];
+  }
+  return path;
+}
+function openCanyon(path, now) { // the land sinks and takes every settle that touches it. Returns them; the caller flushes and redraws
+  const lost = [...new Set(path.flatMap(vertexCells).map(([i, j]) => settleOn(i, j)).filter(Boolean))];
+  for (const e of lost) {
+    const [i, j] = e.cell, key = cellKey(e), st = settleStage(e), prev = catastropheOf(e, now), ruin = isRuin(e), from = prev ? prev.from : st;
+    catastrophes.set(key, { kind: 'earthquake', t0: now, from, rich: prev && prev.rich !== undefined ? prev.rich : richAt(i, j) });
+    raiseDust(e, now, CATASTROPHE_SECONDS * 0.3, 'a canyon');
+    entities = entities.filter((o) => o !== e);
+    growing.delete(key);
+    rerollCell(i, j);
+    quakeGhosts.push({ g: { ...cloneEntities([e])[0], ghostFrom: from, ruin, fall: QUAKE.depth * (from >= 3 ? 2.5 : 1) }, t0: now });
+  }
+  for (const v of path) { const was = H[v]; H[v] = Math.max(-MAX_H, was - QUAKE.depth); canyon.set(v, { was, at: H[v] }); }
+  return lost;
+}
+function planetStrikes(kind, [ci, cj], size = 1, now = performance.now(), { great = false, roll = 0 } = {}) { // size: of an earthquake, the tier of its cell
+  const cells = [], hit = [], reach = kind !== 'earthquake' ? 0 : great ? QUAKE.great : QUAKE.reach[size];
+  for (let j = Math.max(0, cj - reach); j <= Math.min(N - 1, cj + reach); j++) for (let i = Math.max(0, ci - reach); i <= Math.min(N - 1, ci + reach); i++) cells.push([i, j]);
   const on = cells.map(([i, j]) => settleOn(i, j)); // as they were before it
   const still = [], seal = SEAL_OF[kind];
-  logEvent(kind === 'tornado' ? 'TORNADO' : 'EARTHQUAKE', [ci, cj], `${kind === 'tornado' ? '' : `d4: ${size}, `}settles in its way: ${on.filter(Boolean).length} of ${cells.length} cells`);
+  logEvent(kind === 'tornado' ? 'TORNADO' : 'EARTHQUAKE', [ci, cj], `${kind === 'tornado' ? '' : `${roll ? `d20: ${roll}, ` : ''}${QUAKE_TIERS[size]}${great ? ', the great quake' : ''}, `}settles in its way: ${on.filter(Boolean).length} of ${cells.length} cells`);
+  const path = great ? canyonPath([ci, cj]) : []; // before any damage: a Seal that this quake uses up still turns it away
+  const sink = path.map((v) => [v, H[v]]), lost = openCanyon(path, now);
+  for (const x of sink) x[1] -= H[x[0]];
+  if (path.length) logEvent('CANYON', [ci, cj], `vertices ${path.map((v) => `${vI(v)},${vJ(v)}`).join(' · ')}; settles gone: ${lost.map((e) => `${ageLabel(settleStage(e), e.mil, e.res, e.gov)} ${cellKey(e)}`).join(' · ') || 'none'}`);
   cells.forEach(([i, j], k) => {
     const e = on[k];
+    if (lost.includes(e)) return;
     if (e) { if (settleStage(e) >= CORP_STAGE) return; if (sealStops(e, kind, now)) still.push([i, j]); else { if (!e.res) hit.push(e); planetHits(e, kind, now); } return; }
     const sealed = useSeal(i, j, seal, now);
     if (sealed) still.push([i, j]);
@@ -3353,15 +3582,17 @@ function planetStrikes(kind, [ci, cj], size = 1, now = performance.now()) {
     if (kind === 'tornado') { const r = richAt(i, j), left = isPoor(i, j) ? r : tornadoLeaves(r); if (left < r) addRichness(i, j, left - r, { why: 'tornado' }); }
     else { if (isPoor(i, j)) critterFx.push({ kind: 'heal', cell: [i, j], t0: now }); rerollCell(i, j); }
   });
-  if (kind === 'earthquake') { tremor = { cell: [ci, cj], size, t0: now, still }; shakeAt = now; shakeSize = TREMOR.view[size]; shakeLong = TREMOR.long[size]; }
+  if (kind === 'earthquake') { const z = great ? 4 : size; tremor = { cell: [ci, cj], size: z, t0: now, still, sink }; shakeAt = now; shakeSize = TREMOR.view[z]; shakeLong = TREMOR.long[z]; }
   flushRich();
-  if (hit.length && tool === 'cell') {
+  if (path.length && tool === 'cell') cellMsg(`A canyon opened!${!lost.length ? '' : lost.length === 1 ? ' A settle is gone' : ` ${lost.length} settles are gone`}`, 'err', null);
+  else if (hit.length && tool === 'cell') {
     const gone = hit.filter((e) => !entities.includes(e)).length, one = hit.length === 1;
     cellMsg(`${CATASTROPHES[kind]}! ${!one ? `${hit.length} settles were hit` : gone ? 'An empty settle is gone' : 'A settle lost an age'}`, 'err', one && !gone ? hit[0].cell : null);
   } else if (tool === 'cell' && on.some((e, k) => isReservoir(e) && !still.some((q) => `${q}` === `${cells[k]}`))) cellMsg(`${CATASTROPHES[kind]}! A Reservoir was hit`, 'err', null);
   else if (kind === 'earthquake' && tool === 'cell' && !still.some((q) => settleOn(...q))) cellMsg('Earthquake!', '', null); // far from the town it went unseen (0.99)
-  rebuildSettles(); requestRender(); startGrowAnim(); save(false);
-  return { kind, cell: [ci, cj], cells, hit };
+  if (path.length) { updateWire(); rebuildFaces(); updatePanel(); } else rebuildSettles(); // the faces redraw the settles too
+  requestRender(); startGrowAnim(); save(false);
+  return { kind, cell: [ci, cj], cells, hit, lost, path };
 }
 function planetHits(e, kind, now, ev = 'down') { // also Yelloot's flames (0.93); ev: how the History tells it
   if (e.res) { reservoirHit(e, kind, now, ev); return; }
@@ -3397,7 +3628,7 @@ function reservoirClock(e, d20, now) { // true: a disaster took an age
     return false;
   }
   if (roll === 1 || isPoor(i, j)) return false;
-  const to = protegesOf(e).filter((q) => richAt(...q) < RICHNESS_RANGE[1]).map((q) => [richAt(...q) + Math.random() * 0.5, q]).sort((a, b) => a[0] - b[0]).map(([, q]) => q)
+  const to = protegesOf(e).filter((q) => richAt(...q) < LAND_MAX).map((q) => [richAt(...q) + Math.random() * 0.5, q]).sort((a, b) => a[0] - b[0]).map(([, q]) => q)
     .slice(0, Math.min(roll - 1 + (st === 2 ? 1 : 0), richAt(i, j)));
   for (const q of to) {
     const bad = isPoor(...q);
@@ -3429,7 +3660,7 @@ function reservoirFalls(e, kind, now, ev = 'down') {
 }
 function reservoirHit(e, kind, now, ev) { // from outside: Yelloot's flames, or the planet, for which it is land
   if (kind === 'fire') { reservoirFalls(e, kind, now, ev); return; }
-  const [i, j] = e.cell, r = richAt(i, j), to = kind === 'tornado' ? tornadoLeaves(r) : rollRichness();
+  const [i, j] = e.cell, r = richAt(i, j), to = kind === 'tornado' ? tornadoLeaves(r) : rollRichness(i, j);
   catastrophes.set(cellKey(e), { kind, t0: now, from: settleStage(e), rich: r });
   if (to !== r) addRichness(i, j, to - r, { why: 'disaster', kind });
 }
@@ -3484,7 +3715,7 @@ function earnStar(e, now) {
   if ((e.stars || 0) >= MIL_STARS) return false;
   e.stars = (e.stars || 0) + 1;
   logSettle(e, 'star', { n: e.stars });
-  addRichness(i, j, rollRichness() - Math.min(0, richAt(i, j)), { why: 'star' }); showGain([i, j], now);
+  addRichness(i, j, rollStar() - Math.min(0, richAt(i, j)), { why: 'star' }); showGain([i, j], now);
   if (e.stars < MIL_STARS || st >= SETTLE_MAX_STAGE || !ageOpen(st + 1, true)) return true;
   e.stage = st + 1;
   delete e.stars; delete e.declined;
@@ -4799,13 +5030,18 @@ const inDistrictFace = (t) => { const c = t >> 1; return district.has(`${c % N},
 // 1–2 | 3–4 | 5–6 | 7–8 (above 8 = band 4; below 1 = badland). Not saved or exported: drawn from the richness, so a
 // published map computes and draws them itself. Positions are random but fixed per cell (seeded by cell and density);
 // a cell whose look changes grows its new props in over DECO_GROW_SECONDS.
-//   land:     bare · 1–3 bushes · 2–4 rounded trees · 3–5 tall dark pines
+//   land:     bare · 1–3 low plants · 2–4 small trees · 3–5 tall trees, of the kind of the ground they stand on (1.23: PLANTS); none on a cliff
 //   water:    bare sand · 1–2 pale corals · 2–4 coloured corals · 4–6 large vivid corals
 //   corporate district (land or water): 1–3 tiny cubes of copper · silver · gold · diamond
 //   badland (land or water, richness below 1): ground BADLAND_GROUND (in every mode), 1–3 small dark-brown chunks
 const BADLAND_GROUND = new THREE.Color('#7b5d40');
 const DECO = {
   bush: C('#5e9a3a'), bush2: C('#79b14b'), trunk: C('#7a5636'), crown: C('#68aa44'), crown2: C('#84c35a'), pine: C('#2c5a33'), pine2: C('#21482a'), bad: C('#4a3322'),
+  // by ground (1.23)
+  dune: C('#8c9c4a'), dune2: C('#a9b562'), palm: C('#3f9a48'), palm2: C('#58b254'), palmTrunk: C('#9a7447'), nut: C('#6a452a'),
+  fruit: ['#e2452f', '#f0902c'].map(C), fern: C('#3b7a3f'), fern2: C('#55954f'), snow: C('#fbfcfa'), snow2: C('#dfe8ec'),
+  moss: C('#7c8f52'), moss2: C('#86a04e'), high: C('#3c6a52'), high2: C('#2f5745'), high3: C('#4c8a5c'), high4: C('#69a56f'),
+  dry: C('#a8893f'), dry2: C('#c9a84e'), dryTrunk: C('#5d4431'),
   metal: [C('#b87333'), C('#c9ccd1'), C('#f2c230'), C('#b9f2ff')],
   coral: [[], [C('#e6d3c8'), C('#d8d0bc')], [C('#f08a68'), C('#f2c14e'), C('#a77bd6')], [C('#ff3f78'), C('#ffb000'), C('#7b2ff7'), C('#00c2a8')]],
 };
@@ -4833,30 +5069,47 @@ function refreshLand(force = false) {
     const b = decoBand(richness[j * N + i]);
     if (b === 0) bad.add(j * N + i);
     if (crit.has(key)) continue;
-    codes.set(key, `${b}${district.has(key) ? 'd' : ''}${cellUnderWater(i, j) ? 'w' : ''}${kept.has(key) ? 'p' : ''}`);
+    const wet = cellUnderWater(i, j), plants = b > (kept.has(key) ? 0 : 1) && !wet && !district.has(key);
+    codes.set(key, `${b}${plants ? plantCode(i, j) : ''}${district.has(key) ? 'd' : ''}${wet ? 'w' : ''}${kept.has(key) ? 'p' : ''}${['', 'y', 'o', 'r'][tierAt(i, j)]}`);
   }
   const bs = [...bad].join(';') + '|' + N;
   const turned = !landQuiet && badN === N && cellTool() ? [...bad].filter((k) => !badlandCells.has(k)) : [];
   landQuiet = false; badN = N;
   if (bs !== badSig) { badSig = bs; badlandCells = bad; recolorTerrain(); }
+  redrawZoneDeco(taken, crit, force);
   if (turned.length) raiseSoil(turned.map((k) => [k % N, Math.floor(k / N)]));
-  const show = cellTool();
+  const show = cellTool() || tool === 'soil'; // the builder sees the land that the brush makes (1.24)
   if (!show) decoGrow.clear();
   const sig = show ? [...codes].map(([k, c]) => k + c).join(';') + '|' + N + '|' + (water.on ? `${water.height},${decoMargin()}` : 'dry') : ''; // the waterline moves props too
   if (!force && sig === decoSig) return;
   const now = performance.now();
   if (decoSig && show) {
-    const changed = [...codes].filter(([k, c]) => decoCodes.get(k) !== c && c !== '1' && c !== '1w').map(([k]) => k);
-    if (changed.length <= DECO_GROW_MAX) for (const k of changed) decoGrow.set(k, now); // a new look grows in
+    const changed = [...codes].filter(([k, c]) => decoCodes.get(k) !== c && !/^1w?[yor]?$/.test(c)).map(([k]) => k);
+    if (changed.length <= DECO_GROW_MAX && !paint) for (const k of changed) decoGrow.set(k, now); // a new look grows in
   }
   decoSig = sig; decoCodes = codes;
   drawLandDeco(now, true);
 }
 // The waterline's reach: the ripple (or the animated wave) plus a little air. Land props stand above it, corals below it.
 const decoMargin = () => (water.animate ? water.waveHeight / 2 : 0.09 /* WATER_WAVE, defined further down */ * SIZE / N) + 0.05;
-function decoRand(i, j) { // mulberry32, seeded by the cell and the density
-  let a = ((i + 1) * 73856093 ^ (j + 1) * 19349663 ^ N * 83492791) >>> 0;
+const codeTier = (code) => ' yor'.indexOf(code[code.length - 1]) > 0 ? ' yor'.indexOf(code[code.length - 1]) : 0;
+function decoRand(i, j, salt = 0) { // mulberry32, seeded by the cell and the density
+  let a = ((i + 1) * 73856093 ^ (j + 1) * 19349663 ^ N * 83492791 ^ salt * 2654435761) >>> 0;
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+// The still props of each cell as last drawn (1.23): { sig, pos, normal, col }. Only a cell whose look or land changed is drawn again: on a big map
+// all of them take too long for one settle more.
+let decoCells = new Map();
+const decoLand = (i, j) => [N, water.on ? water.height + decoMargin() : '', ...settleCorners(i, j).map((v) => H[v])].join(); // what the drawing of a cell takes from the land
+function joinCells(parts) { // one geometry of many
+  const g = new THREE.BufferGeometry(), size = parts.reduce((n, p) => n + p.pos.length, 0);
+  for (const [name, part] of [['position', 'pos'], ['color', 'col'], ['normal', 'normal']]) {
+    const all = new Float32Array(size); let at = 0;
+    for (const p of parts) { all.set(p[part], at); at += p[part].length; }
+    g.setAttribute(name, new THREE.BufferAttribute(all, 3));
+  }
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), SIZE * 2);
+  return g;
 }
 // all = redraw the still props too (else only the growing ones; a cell that finishes growing moves to the still mesh).
 function drawLandDeco(now = performance.now(), all = false) {
@@ -4865,16 +5118,24 @@ function drawLandDeco(now = performance.now(), all = false) {
     const g = Math.min(1, (now - t0) / (DECO_GROW_SECONDS * 1000)), code = decoCodes.get(key);
     if (g >= 1 || !decoSig || code === undefined) { decoGrow.delete(key); all = true; continue; }
     const [i, j] = key.split(',').map(Number);
-    drawCellDeco(G, i, j, +code[0], code.includes('d'), code.includes('w'), s, Math.max(0.02, g), code.includes('p'));
+    drawCellDeco(G, i, j, +code[0], code.includes('d'), code.includes('w'), s, Math.max(0.02, g), code.includes('p'), codeTier(code));
   }
   if (all) {
-    const S = soup();
+    const was = decoCells, parts = []; decoCells = new Map();
     if (decoSig) for (const [key, code] of decoCodes) {
-      if (decoGrow.has(key)) continue;
-      const [i, j] = key.split(',').map(Number);
-      drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), s, 1, code.includes('p'));
+      if (/^1w?[yor]?$/.test(code)) continue; // bare
+      const [i, j] = key.split(',').map(Number), sig = `${code}|${decoLand(i, j)}`;
+      let p = was.get(key);
+      if (!p || p.sig !== sig) {
+        const S = soup(), g = new THREE.BufferGeometry();
+        drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), s, 1, code.includes('p'), codeTier(code));
+        g.setAttribute('position', new THREE.Float32BufferAttribute(S.pos, 3)); g.computeVertexNormals();
+        p = { sig, pos: g.attributes.position.array, normal: g.attributes.normal?.array || new Float32Array(0), col: new Float32Array(S.col) };
+      }
+      decoCells.set(key, p);
+      if (!decoGrow.has(key)) parts.push(p);
     }
-    setSoup(landDeco, S);
+    landDeco.geometry.dispose(); landDeco.geometry = joinCells(parts); landDeco.visible = parts.some((p) => p.pos.length);
   }
   setSoup(landDecoGrow, G);
   requestRender();
@@ -4890,31 +5151,196 @@ function decoCone(S, x, z, yb, yt, r, c, rot) {
     S.tri([x + Math.cos(a0) * r, yb, z + Math.sin(a0) * r], [x, yt, z], [x + Math.cos(a1) * r, yb, z + Math.sin(a1) * r], tmpCol.copy(c).offsetHSL(0, 0, (k % 2) * -0.05));
   }
 }
-function drawCellDeco(S, i, j, band, dist, wet, s, g, kept = false) { // wet = an underwater cell (water = the scene's water)
+// ---------- the plants of each ground (1.23) ----------
+// Each plant is of the kind of the face it stands on. How many they are and how tall tell the richness, so they are the same on every ground: a cell
+// draws its number and its heights before it looks at the ground. None on a cliff.
+const plantGround = (t) => { const s = faceShape(t); return isCliff(t, s) ? null : groundKey(t, s); }; // null: a cliff
+const plantCode = (i, j) => [0, 1].map((k) => ({ sand: 'S', dirt: 'D', deep: 'D', grass: 'G', grass2: 'G', forest: 'F', rock: 'R', snow: 'N' })[plantGround(2 * (j * N + i) + k)] || 'C').join(''); // in the code of a cell: its plants are drawn again when its ground changes
+const PLANT_BAND = { 2: { n: [1, 3], tall: [0.104, 0.152] }, 3: { n: [2, 4], tall: [0.35, 0.455] }, 4: { n: [3, 5], tall: [0.585, 0.74] } }; // how many, and how tall in parts of the cell
+// Places for n plants: on the faces that are no cliff, in turns, so that a cell of two grounds shows both and a cell with one cliff has as many as any.
+// Each is the best of a few: on dry land, where `free` lets it, away from the others. A plant with no such place is left out.
+function plantSpots(i, j, n, rnd, free = () => true) {
+  const s = SIZE / N, c = 2 * (j * N + i), dry = water.on ? water.height + decoMargin() : -Infinity, turn = rnd() < 0.5 ? 0 : 1, out = [];
+  const faces = [0, 1].map((k) => ({ t: c + k, ground: plantGround(c + k) })).filter((f) => f.ground);
+  const props = zoneProps(i, j), other = decoRand(i, j, 4);
+  for (let q = 0; q < n; q++) {
+    let best = null, far = -1;
+    for (let f = 0; f < faces.length && !best; f++) {
+      const { t, ground } = faces[(q + turn + f) % faces.length];
+      for (let tries = 0, good = 0; tries < 30 && good < 4; tries++) {
+        let u = 0.14 + 0.72 * rnd(), w = 0.14 + 0.72 * rnd();
+        if (faceAtGrid(i + u, j + w, N) !== t) [u, w] = (i + j) & 1 ? [1 - w, 1 - u] : [w, u]; // the same place in the other half
+        const x = coord(i) + u * s, z = coord(j) + w * s, y = heightAt(x, z);
+        if (y < dry || !free(u, w)) continue;
+        const d = Math.min(9, ...out.map((p) => Math.hypot(p.u - u, p.w - w)));
+        good++;
+        if (d > far) { far = d; best = { x, y, z, u, w, t, ground }; }
+      }
+    }
+    if (best && !clearOfProps(props, best.u, best.w, 0.07)) { // in a rock or a fallen tree of a quake zone (1.25): beside it, on the same face if there is room
+      let room = null; far = -1;
+      for (let pad = 0.07; pad > 0.01 && !room; pad -= 0.025) for (let tries = 0, good = 0; tries < 80 && good < 5; tries++) {
+        const u = 0.08 + 0.84 * other(), w = 0.08 + 0.84 * other(), x = coord(i) + u * s, z = coord(j) + w * s, y = heightAt(x, z);
+        if (faceAtGrid(i + u, j + w, N) !== best.t || y < dry || !free(u, w) || !clearOfProps(props, u, w, pad)) continue;
+        const d = Math.min(9, ...out.map((p) => Math.hypot(p.u - u, p.w - w)));
+        good++;
+        if (d > far) { far = d; room = { ...best, x, y, z, u, w }; }
+      }
+      best = room || best;
+    }
+    if (best) out.push(best);
+  }
+  return out;
+}
+// One function for each plant, all alike: where it stands, how tall it is, how much it has grown, a turn, and a number from 0 to 1 that makes it its own.
+function stem(S, a, b, wa, wb, c) { // a three-sided stick from a to b
+  const at = (p, w, k) => [p[0] + Math.cos(k * 2.0944) * w * 0.6, p[1], p[2] + Math.sin(k * 2.0944) * w * 0.6];
+  for (let k = 0; k < 3; k++) S.quad(at(a, wa, k), at(b, wb, k), at(b, wb, k + 1), at(a, wa, k + 1), tmpCol.copy(c).offsetHSL(0, 0, -0.04 * k).clone());
+}
+const shrub = (c, c2) => (S, x, y, z, t, g) => {
+  const w = t / 0.8;
+  S.box(x, z, w, w * 0.9, y - 0.01, w * 0.55 * g, c);
+  S.box(x + w * 0.12, z - w * 0.08, w * 0.6, w * 0.6, y + w * 0.5 * g, w * 0.3 * g, c2);
+};
+function snowShrub(S, x, y, z, t, g) {
+  const w = t / 0.8;
+  S.box(x, z, w, w * 0.9, y - 0.01, w * 0.5 * g, DECO.fern);
+  S.box(x, z, w * 0.84, w * 0.76, y + w * 0.48 * g, w * 0.32 * g, DECO.snow);
+}
+function dryShrub(S, x, y, z, t, g, rot) {
+  const w = t / 0.8;
+  S.box(x, z, w * 0.8, w * 0.72, y - 0.01, w * 0.42 * g, DECO.dry);
+  for (let k = 0; k < 4; k++) { const a = rot + k * 1.57, r = w * (k ? 0.5 : 0.1); stem(S, [x, y, z], [x + Math.cos(a) * r, y + t * (k ? 0.86 : 1) * g, z + Math.sin(a) * r], w * 0.16, w * 0.07, k % 2 ? DECO.dry2 : DECO.dryTrunk); }
+}
+function highShrub(S, x, y, z, t, g, rot) { // a mountain shrub as tall as a small tree: a wide foot and leafy heads over it, no trunk
+  const at = (out, turn, w, lo, hi, c) => {
+    const px = x + Math.cos(rot + turn) * out * t, pz = z + Math.sin(rot + turn) * out * t, y0 = lo ? y + lo * t * g : Math.min(y, heightAt(px, pz)) - 0.01;
+    S.box(px, pz, w * t, w * t * 0.92, y0, y + hi * t * g - y0, c);
+  };
+  at(0, 0, 0.74, 0, 0.4, DECO.high);
+  at(0.13, 0.4, 0.56, 0.36, 0.77, DECO.high3); at(0.24, 2.6, 0.4, 0.34, 0.62, DECO.high3); at(0.25, 4.5, 0.36, 0.32, 0.52, DECO.high4);
+  at(0.1, 0.9, 0.36, 0.74, 1, DECO.high4);
+}
+// The floor of the rock (1.23): under each plant a flat patch of moss, on its face only. It is not a plant: it does not lean.
+function moss(S, { x, y, z, u, w, t }, i, j, g, rot) {
+  const s = SIZE / N, edge = [];
+  for (let k = 0; k < 8; k++) {
+    const a = rot + (k / 8) * Math.PI * 2, far = 0.17 + 0.09 * hash01(x * 3.1 + z * 7.7 + k), da = Math.cos(a), db = Math.sin(a);
+    let r = far; // as far as its face goes
+    for (let n = 0; n < 5 && !(u + da * r > 0.01 && u + da * r < 0.99 && w + db * r > 0.01 && w + db * r < 0.99 && faceAtGrid(i + u + da * r, j + w + db * r, N) === t); n++) r *= n < 4 ? 0.7 : 0;
+    edge.push([da * r * s * g, db * r * s * g]);
+  }
+  for (const [part, up, c] of [[1, 0.025, DECO.moss], [0.55, 0.04, DECO.moss2]]) {
+    const P = ([dx, dz]) => { const px = x + dx * part, pz = z + dz * part; return [px, heightAt(px, pz) + up, pz]; };
+    edge.forEach((e, k) => S.tri([x, y + up, z], P(edge[(k + 1) % 8]), P(e), c));
+  }
+}
+const palm = (stout) => (S, x, y, z, t, g, rot) => { // a bent trunk and six long leaves that hang
+  const lean = t * 0.13, dx = Math.cos(rot), dz = Math.sin(rot), w = t * (stout ? 0.13 : 0.075), P = (k, up) => [x + dx * lean * k, y + up * t * g, z + dz * lean * k], top = P(1, 0.86), long = t * (stout ? 0.5 : 0.4);
+  stem(S, [x, y - 0.01, z], P(0.35, 0.45), w, w * 0.8, DECO.palmTrunk); stem(S, P(0.35, 0.45), top, w * 0.8, w * 0.6, DECO.palmTrunk);
+  S.box(top[0], top[2], w * 1.5, w * 1.5, top[1] - 0.05 * t * g, 0.06 * t * g, DECO.nut);
+  for (let k = 0; k < 6; k++) {
+    const a = rot + 0.4 + k * Math.PI / 3, c = k % 2 ? DECO.palm : DECO.palm2, ca = Math.cos(a), sa = Math.sin(a), L = (out, side, up) => [top[0] + ca * out * long - sa * side * long, top[1] + up * t * g, top[2] + sa * out * long + ca * side * long];
+    const l = L(0.5, 0.2, 0.09), r = L(0.5, -0.2, 0.09), m = L(0.45, 0, 0.14), tip = L(1, 0, -0.16);
+    S.tri(top, l, m, c); S.tri(top, m, r, c); S.tri(l, tip, m, c); S.tri(m, tip, r, c);
+  }
+};
+function ficus(S, x, y, z, t, g) { // short and round
+  const w = t / 1.34;
+  S.box(x, z, w * 0.16, w * 0.16, y - 0.01, w * 0.75 * g, DECO.trunk);
+  S.box(x, z, w * 0.6, w * 0.6, y + w * 0.62 * g, w * 0.12 * g, DECO.crown);
+  S.box(x, z, w * 0.8, w * 0.8, y + w * 0.74 * g, w * 0.4 * g, DECO.crown);
+  S.box(x, z, w * 0.56, w * 0.56, y + w * 1.14 * g, w * 0.2 * g, DECO.crown2);
+}
+function tallFicus(S, x, y, z, t, g, rot, own) { // a wide crown on a tall trunk; two in five have fruit
+  const fruit = own < 0.4, w = t * 0.44, low = fruit ? 0.4 : 0.46;
+  S.box(x, z, t * 0.075, t * 0.075, y - 0.01, t * 0.55 * g, DECO.trunk);
+  S.box(x, z, w * 0.74, w * 0.74, y + t * low * g, t * 0.1 * g, DECO.crown);
+  S.box(x, z, w, w, y + t * (low + 0.1) * g, t * (0.74 - low) * g, DECO.crown);
+  S.box(x, z, w * 0.68, w * 0.68, y + t * 0.84 * g, t * 0.16 * g, DECO.crown2);
+  if (fruit) for (let k = 0; k < 4; k++) { // one on each side
+    const side = k, off = (hash01(own * 91 + k) - 0.5) * w * 0.75, out = w / 2, f = t * 0.075;
+    S.box(x + [out, -out, off, off][side], z + [off, off, out, -out][side], f, f, y + t * (low + 0.13 + 0.24 * hash01(own * 57 + k)) * g, f * g, DECO.fruit[own < 0.2 ? 0 : 1]);
+  }
+}
+// Pines: cones, each [from, to (parts of the height), how wide]; `cap`: snow on each.
+const pine = (cones, trunk, [c, c2], cap = false) => (S, x, y, z, t, g, rot) => {
+  S.box(x, z, t * trunk, t * trunk, y - 0.01, t * (cones[0][0] + 0.06) * g, DECO.trunk);
+  cones.forEach(([a, b, r], k) => {
+    decoCone(S, x, z, y + t * a * g, y + t * b * g, t * r, k % 2 ? c2 : c, rot + 0.3 * k);
+    if (cap) decoCone(S, x, z, y + t * (a + (b - a) * 0.36) * g, y + t * Math.min(1, b + 0.012) * g, t * r * 0.72, k % 2 ? DECO.snow2 : DECO.snow, rot + 0.3 * k);
+  });
+};
+const TALL_PINE = [[0.154, 0.538, 0.215], [0.385, 0.769, 0.164], [0.615, 1, 0.113]], YOUNG_PINE = [[0.188, 0.656, 0.262], [0.5, 1, 0.188]], THIN_PINE = [[0.26, 0.56, 0.13], [0.45, 0.76, 0.11], [0.66, 1, 0.085]];
+const dryTree = (small) => (S, x, y, z, t, g, rot) => { // three bare arms with a few dry leaves
+  const fork = [x, y + t * 0.46 * g, z], w = t * (small ? 0.1 : 0.075), wide = small ? 1 : 1.25;
+  stem(S, [x, y - 0.01, z], fork, w, w * 0.8, DECO.dryTrunk);
+  for (let k = 0; k < 3; k++) {
+    const a = rot + k * 2.0944, r = t * (k ? 0.24 : 0.09), up = k ? 0.65 + 0.07 * k : 0.88, tip = [x + Math.cos(a) * r, y + t * up * g, z + Math.sin(a) * r], leaf = t * (k % 2 ? 0.17 : 0.22) * wide;
+    stem(S, fork, tip, w * 0.7, w * 0.4, DECO.dryTrunk);
+    S.box(tip[0], tip[2], leaf, leaf * 0.9, tip[1] - t * 0.03 * g, t * (k ? 0.09 : 0.15) * g, k % 2 ? DECO.dry : DECO.dry2);
+  }
+};
+// What grows on each ground with a richness of 3-4, 5-6, and 7 or more.
+const GREEN_PLANTS = [shrub(DECO.bush, DECO.bush2), ficus, tallFicus], DRY_PLANTS = [dryShrub, dryTree(true), dryTree(false)];
+const PLANTS = {
+  sand: [shrub(DECO.dune, DECO.dune2), palm(true), palm(false)],
+  grass: GREEN_PLANTS, grass2: GREEN_PLANTS,
+  forest: [shrub(DECO.fern, DECO.fern2), pine(YOUNG_PINE, 0.075, [DECO.pine, DECO.pine2]), pine(TALL_PINE, 0.062, [DECO.pine, DECO.pine2])],
+  snow: [snowShrub, pine(YOUNG_PINE, 0.075, [DECO.pine, DECO.pine2], true), pine(TALL_PINE, 0.062, [DECO.pine, DECO.pine2], true)],
+  rock: [shrub(DECO.high3, DECO.high4), highShrub, pine(THIN_PINE, 0.05, [DECO.high, DECO.high2])],
+  dirt: DRY_PLANTS, deep: DRY_PLANTS,
+};
+// The plants of a quake zone (1.22) lean with the tier, and a few are broken in red; less than they did since rocks and fallen trees tell the zone (1.25).
+// As many and as big as anywhere: they tell the richness.
+// What bends a plant that stands at x, y, z and is that tall; null: it stands straight.
+const PLANT = { lean: [0, 0.07, 0.16, 0.32], broken: [0, 0, 0, 0.2] }; // by tier: the most it leans (radians), how many are broken
+function plantBend(tier, harm, x, y, z, tall) {
+  if (!tier) return null;
+  const way = harm() * Math.PI * 2, bad = harm() < PLANT.broken[tier], k = harm();
+  const a = bad ? 1.15 + 0.4 * k : PLANT.lean[tier] * (0.55 + 0.45 * k), foot = y + (bad ? 0.36 * tall : 0);
+  const dx = Math.cos(way), dz = Math.sin(way), c = Math.cos(a), s = Math.sin(a);
+  return (p) => {
+    const h = p[1] - foot;
+    if (h <= 0) return p;
+    const out = (p[0] - x) * dx + (p[2] - z) * dz, go = out * c + h * s - out;
+    return [p[0] + dx * go, foot + h * c - out * s, p[2] + dz * go];
+  };
+}
+function drawCellDeco(S, i, j, band, dist, wet, s, g, kept = false, tier = 0) { // wet = an underwater cell (water = the scene's water)
+  const harm = decoRand(i, j, 1), bend = (p, tall) => { S.bend = plantBend(tier, harm, ...p, tall * g); };
   const rnd = decoRand(i, j), x0 = -SIZE / 2 + i * s, z0 = -SIZE / 2 + j * s;
   const spot = () => { const x = x0 + s * (0.16 + 0.68 * rnd()), z = z0 + s * (0.16 + 0.68 * rnd()); return [x, heightAt(x, z), z]; };
-  // Up to 6 tries for a spot that suits: dry ground for land props (no trees drowned on a beach), enough water above for
-  // corals (none peeking out). null = no such spot in this cell: that prop is left out.
+  // Up to 6 tries for a spot with enough water above a coral (none peeking out). null = no such spot in this cell: it is left out.
   const wl = water.on ? water.height : -Infinity, margin = decoMargin();
-  const drySpot = () => { for (let k = 0; k < 6; k++) { const p = spot(); if (p[1] >= wl + margin) return p; } return null; };
   const wetSpot = (need) => { for (let k = 0; k < 6; k++) { const p = spot(); if (wl - margin - p[1] >= need) return p; } return null; };
   const count = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+  // In a quake zone, what would stand in a rock or a fallen tree goes beside it, with its own random numbers: as many as anywhere, the others where they were.
+  const props = tier ? zoneProps(i, j) : null, other = decoRand(i, j, 4);
+  const aside = (p, pad, fits = () => true) => {
+    if (!p || clearOfProps(props, (p[0] - x0) / s, (p[2] - z0) / s, pad)) return p;
+    for (let k = 0; k < 60; k++) { const u = 0.1 + 0.8 * other(), w = 0.1 + 0.8 * other(), x = x0 + u * s, z = z0 + w * s, q = [x, heightAt(x, z), z]; if (clearOfProps(props, u, w, pad) && fits(q)) return q; }
+    return p;
+  };
   if (kept && !wet && !dist) { drawProtege(S, i, j, band, s, g, rnd); if (band > 0) return; }
   if (band === 0) { // badland: small dark-brown chunks
-    for (let n = count(1, 3); n > 0; n--) { const [x, y, z] = spot(), w = s * (0.06 + 0.04 * rnd()); S.box(x, z, w, w * (0.7 + 0.6 * rnd()), y - 0.01, w * 0.7 * g, DECO.bad); }
+    for (let n = count(1, 3); n > 0; n--) { const [x, y, z] = aside(spot(), 0.05), w = s * (0.06 + 0.04 * rnd()); S.box(x, z, w, w * (0.7 + 0.6 * rnd()), y - 0.01, w * 0.7 * g, DECO.bad); }
     return;
   }
   if (dist) { // a corporate district: tiny cubes of metal by band
-    for (let n = count(1, 3); n > 0; n--) { const [x, y, z] = spot(), w = s * (0.05 + 0.03 * rnd()); S.box(x, z, w, w, y - 0.005, w * g, DECO.metal[band - 1]); }
+    for (let n = count(1, 3); n > 0; n--) { const [x, y, z] = aside(spot(), 0.04), w = s * (0.05 + 0.03 * rnd()); S.box(x, z, w, w, y - 0.005, w * g, DECO.metal[band - 1]); }
     return;
   }
   if (band === 1) return; // bare land, bare sand
+  drawPlants(); S.bend = null;
+  function drawPlants() {
   if (wet) { // corals: denser, bigger and brighter with the band
     const pal = DECO.coral[band - 1], size = s * (band === 2 ? 0.16 : band === 3 ? 0.24 : 0.32);
     for (let n = band === 2 ? count(1, 2) : band === 3 ? count(2, 4) : count(4, 6); n > 0; n--) {
-      const want = size * (0.7 + 0.6 * rnd()), c = pal[Math.floor(rnd() * pal.length)], alongX = rnd() < 0.5, p = wetSpot(0.3);
+      const want = size * (0.7 + 0.6 * rnd()), c = pal[Math.floor(rnd() * pal.length)], alongX = rnd() < 0.5, p = aside(wetSpot(0.3), 0.05, (q) => wl - margin - q[1] >= 0.3);
       if (!p) continue;
       const [x, y, z] = p, h = Math.min(want, (wl - margin - y) / 1.4), w = h * 0.24; // a coral is about 1.4 h tall with its branches: it stays under water
+      bend(p, h);
       S.box(x, z, w, w, y - 0.01, h * g, c);
       for (const sd of [-1, 1]) {
         const bx = x + (alongX ? sd * h * 0.22 : 0), bz = z + (alongX ? 0 : sd * h * 0.22), bh = h * (0.45 + 0.2 * rnd());
@@ -4924,44 +5350,201 @@ function drawCellDeco(S, i, j, band, dist, wet, s, g, kept = false) { // wet = a
     }
     return;
   }
-  if (band === 2) { // 1–3 small bushes
-    for (let n = count(1, 3); n > 0; n--) {
-      const w = s * (0.13 + 0.06 * rnd()), p = drySpot();
-      if (!p) continue;
-      const [x, y, z] = p;
-      S.box(x, z, w, w * 0.9, y - 0.01, w * 0.55 * g, DECO.bush);
-      S.box(x + w * 0.12, z - w * 0.08, w * 0.6, w * 0.6, y + w * 0.5 * g, w * 0.3 * g, DECO.bush2);
-    }
-  } else if (band === 3) { // 2–4 short rounded trees
-    for (let n = count(2, 4); n > 0; n--) {
-      const sz = s * (0.26 + 0.08 * rnd()), p = drySpot();
-      if (!p) continue;
-      const [x, y, z] = p;
-      S.box(x, z, sz * 0.16, sz * 0.16, y - 0.01, sz * 0.75 * g, DECO.trunk);
-      S.box(x, z, sz * 0.6, sz * 0.6, y + sz * 0.62 * g, sz * 0.12 * g, DECO.crown);
-      S.box(x, z, sz * 0.8, sz * 0.8, y + sz * 0.74 * g, sz * 0.4 * g, DECO.crown);
-      S.box(x, z, sz * 0.56, sz * 0.56, y + sz * 1.14 * g, sz * 0.2 * g, DECO.crown2);
-    }
-  } else { // 3–5 tall dark pines
-    for (let n = count(3, 5); n > 0; n--) {
-      const sz = s * (0.3 + 0.08 * rnd()), rot = rnd() * Math.PI, p = drySpot();
-      if (!p) continue;
-      const [x, y, z] = p;
-      S.box(x, z, sz * 0.12, sz * 0.12, y - 0.01, sz * 0.4 * g, DECO.trunk);
-      decoCone(S, x, z, y + sz * 0.3 * g, y + sz * 1.05 * g, sz * 0.42, DECO.pine, rot);
-      decoCone(S, x, z, y + sz * 0.75 * g, y + sz * 1.5 * g, sz * 0.32, DECO.pine2, rot + 0.3);
-      decoCone(S, x, z, y + sz * 1.2 * g, y + sz * 1.95 * g, sz * 0.22, DECO.pine, rot + 0.6);
+  const { n, tall } = PLANT_BAND[band], list = Array.from({ length: count(...n) }, () => ({ t: s * (tall[0] + (tall[1] - tall[0]) * rnd()), rot: rnd() * Math.PI * 2, own: rnd() }));
+  for (const [k, p] of plantSpots(i, j, list.length, rnd).entries()) {
+    const { t, rot, own } = list[k], { x, y, z, ground } = p;
+    if (ground === 'rock') { S.bend = null; moss(S, p, i, j, g, rot); }
+    bend([x, y, z], t);
+    PLANTS[ground][band - 2](S, x, y, z, t, g, rot, own);
+    S.plants?.push({ x, y, z, t, ground }); // for the tests
+  }
+  }
+}
+// ---------- what a quake zone shows (1.25, Ricardo; cracks before): half-buried rocks and fallen trees ----------
+// Always the same for a cell, its tier and its land: they do not change after a quake. Yellow, a small rock; orange, two, and a fallen tree in some
+// cells; red, three or four large and tilted ones, and one or two trees. The rocks are bare and grey, never brown (a badland) nor mossy (rock ground with
+// richness), and lie on cliffs and on the sea bed too. The trees are dead, so they are not read as richness: dry trunks on level, dry land, none on a
+// badland or in the dark district. What grows or lies in the cell keeps away from them. A settle has small rocks where its streets and open pieces leave room.
+const SHAKEN = { // by tier; sizes in cells
+  rocks: [null, [1, 1], [2, 2], [3, 4]], size: [null, [0.062, 0.08], [0.098, 0.122], [0.124, 0.158]], tilt: [0, 0.15, 0.32, 0.55], // how many, how wide (half), how much they lean
+  trees: [null, [0, 0], [0, 1], [1, 2]], town: [0, 2, 4, 6], townSize: [0, 0.036, 0.046, 0.056],
+  stone: C('#868c94'), bark: C('#96856f'), wood: C('#d8c7a2'),
+};
+const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((q) => q / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+function faceUp(t) { // the normal of a face
+  const [a, b, c] = [0, 1, 2].map((k) => { const v = triVerts[3 * t + k]; return [coord(vI(v)), H[v], coord(vJ(v))]; }), n = unit(cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]));
+  return n[1] < 0 ? n.map((q) => -q) : n;
+}
+function toTrunk(u, w, { a, b }) { // how far a place is from a fallen tree, in cells
+  const du = b[0] - a[0], dw = b[1] - a[1], k = Math.max(0, Math.min(1, ((u - a[0]) * du + (w - a[1]) * dw) / (du * du + dw * dw)));
+  return Math.hypot(u - a[0] - du * k, w - a[1] - dw * k);
+}
+const zoneLaid = new Map(); // cell → { sig, rocks, trees }, as last worked out
+function zoneProps(i, j) { // where they are: { rocks: [{ u, w, r, at, up, seed }], trees: [{ a, b, A, B, up, wide, seed }] }; null: no zone
+  const tier = tierAt(i, j), c = j * N + i;
+  if (!tier) return null;
+  const level = [0, 1].filter((k) => plantGround(2 * c + k)), sig = `${tier}|${level}|${decoLand(i, j)}`, was = zoneLaid.get(c);
+  if (was && was.sig === sig) return was;
+  const rnd = decoRand(i, j, 3), s = SIZE / N, at = (u, w) => { const x = coord(i) + u * s, z = coord(j) + w * s; return [x, heightAt(x, z), z]; }, rocks = [], trees = [];
+  const dry = water.on ? water.height + decoMargin() : -Infinity, some = ([lo, hi]) => lo + Math.floor(rnd() * (hi - lo + 1)), rockN = some(SHAKEN.rocks[tier]), treeN = some(SHAKEN.trees[tier]);
+  if (level.length && !cellUnderWater(i, j)) for (let n = 0; n < treeN; n++) for (let tries = 0; tries < 120; tries++) { // all of a tree lies on one level face
+    const t = 2 * c + level[Math.floor(rnd() * level.length)], long = (0.5 + 0.12 * rnd()) * (1 - 0.5 * tries / 120), way = rnd() * Math.PI * 2, u = rnd(), w = rnd(), du = Math.cos(way) * long / 2, dw = Math.sin(way) * long / 2, a = [u - du, w - dw], b = [u + du, w + dw];
+    if (![a, b].every(([p, q]) => p > 0.08 && p < 0.92 && q > 0.08 && q < 0.92 && faceAtGrid(i + p, j + q, N) === t)) continue;
+    if (trees.some((o) => [0, 0.25, 0.5, 0.75, 1].some((k) => toTrunk(a[0] + 2 * du * k, a[1] + 2 * dw * k, o) < 0.17 || toTrunk(o.a[0] + (o.b[0] - o.a[0]) * k, o.a[1] + (o.b[1] - o.a[1]) * k, { a, b }) < 0.17))) continue;
+    const A = at(...a), B = at(...b);
+    if (Math.min(A[1], B[1]) < dry) continue;
+    trees.push({ a, b, A, B, up: faceUp(t), wide: 0.027 + 0.009 * rnd(), seed: rnd() });
+    break;
+  }
+  for (let n = 0; n < rockN; n++) {
+    let r = SHAKEN.size[tier][0] + (SHAKEN.size[tier][1] - SHAKEN.size[tier][0]) * rnd();
+    for (let tries = 0; tries < 400; tries++) { // a little smaller where there is little room
+      if (tries > 60 && r > SHAKEN.size[tier][0] * 0.62) r *= 0.995;
+      const R = r * 1.2, u = R + 0.02 + (0.96 - 2 * R) * rnd(), w = R + 0.02 + (0.96 - 2 * R) * rnd(), last = tries === 399;
+      if (!last && (rocks.some((q) => Math.hypot(q.u - u, q.w - w) < R + q.r * 1.2 + 0.015) || trees.some((q) => toTrunk(u, w, q) < R + 0.02))) continue;
+      const p = at(u, w), up = faceUp(faceAtGrid(i + u, j + w, N));
+      if (tries < 70 && [[R, 0], [-R, 0], [0, R], [0, -R]].some(([du, dw]) => Math.abs(at(u + du, w + dw)[1] - p[1] + (up[0] * du + up[2] * dw) * s / up[1]) > 0.3 * R * s)) continue; // not on an edge of the land, if it can
+      rocks.push({ u, w, r, at: p, up, seed: rnd() });
+      break;
     }
   }
+  const props = { sig, rocks, trees };
+  zoneLaid.set(c, props);
+  return props;
+}
+const clearOfProps = (props, u, w, pad) => !props || (props.rocks.every((q) => Math.hypot(q.u - u, q.w - w) > q.r * 1.15 + pad) && props.trees.every((q) => toTrunk(u, w, q) > 0.03 + pad));
+// One rock: five or six uneven sides out of the ground and a slanting top. `up`: of the ground it lies on; `land`: its foot follows the land.
+function drawRock(S, [x, y, z], r, up, tilt, seed, land = true) {
+  const h = (k) => hash01(seed * 97.31 + k * 13.73), way = h(0) * Math.PI * 2, lean = tilt * (0.65 + 0.35 * h(1)), n = unit([up[0] + Math.cos(way) * lean, up[1], up[2] + Math.sin(way) * lean]);
+  const a = unit(cross(n, Math.abs(n[0]) < 0.8 ? [1, 0, 0] : [0, 0, 1])), b = cross(n, a), K = h(2) < 0.5 ? 5 : 6, turn = h(3) * Math.PI * 2, long = 1.02 + 0.16 * h(4), thin = 0.74 + 0.18 * h(5), high = 0.7 + 0.35 * h(6), slant = 0.22 + 0.2 * h(7), axis = h(8) * Math.PI, ca = Math.cos(axis), sa = Math.sin(axis);
+  const P = (k, out, lift) => {
+    const w = turn + ((k + 0.42 * (h(10 + k) - 0.5)) / K) * Math.PI * 2, p = Math.cos(w) * out * long * r, q = Math.sin(w) * out * thin * r, da = p * ca - q * sa, db = p * sa + q * ca;
+    return [0, 1, 2].map((m) => [x, y, z][m] + a[m] * da + b[m] * db + n[m] * lift * r);
+  };
+  const foot = [], side = [], top = [], tone = (h(9) - 0.5) * 0.07;
+  for (let k = 0; k < K; k++) {
+    const f = P(k, 0.96, -0.3 - lean);
+    if (land) f[1] = Math.min(f[1], heightAt(f[0], f[2]) - 0.04);
+    foot.push(f); side.push(P(k, 0.92 + 0.14 * h(20 + k), 0.1 + 0.3 * h(30 + k))); top.push(P(k, 0.5 + 0.14 * h(40 + k), high + slant * Math.cos((k / K) * Math.PI * 2)));
+  }
+  const col = (v) => tmpCol.copy(SHAKEN.stone).offsetHSL(0, 0, tone + v);
+  for (let k = 0; k < K; k++) {
+    const m = (k + 1) % K, dark = -0.07 * (k % 2);
+    S.quad(foot[k], foot[m], side[m], side[k], col(dark - 0.07)); S.quad(side[k], side[m], top[m], top[k], col(dark));
+    if (k > 1) S.tri(top[0], top[k - 1], top[k], col(0.07));
+  }
+}
+// A dead tree on the ground: its roots in the air at one end, the other broken off, and the stumps of its branches. No leaves.
+function drawFallen(S, { A, B, up, wide, seed }) {
+  const h = (k) => hash01(seed * 83.17 + k * 11.37), w = wide * SIZE / N, d = [0, 1, 2].map((m) => B[m] - A[m]), long = Math.hypot(...d), dir = unit(d), side = cross(up, dir);
+  const P = (k, out, lift) => [0, 1, 2].map((m) => A[m] + d[m] * k + side[m] * out + up[m] * lift), col = (c, v) => tmpCol.copy(c).offsetHSL(0, 0, v);
+  const ring = (k, r, bend) => Array.from({ length: 5 }, (_, q) => { const a = (q / 5) * Math.PI * 2 + 0.3; return P(k, bend + Math.cos(a) * r, r * 0.6 + Math.sin(a) * r); });
+  const bend = (h(1) - 0.5) * 0.09 * long, rings = [ring(0, w * 1.15, 0), ring(0.46, w * 0.9, bend), ring(0.88, w * 0.66, bend * 0.3)];
+  for (let q = 0; q < 5; q++) {
+    const m = (q + 1) % 5, v = [0.02, 0.05, 0.02, -0.06, -0.06][q];
+    for (const k of [0, 1]) S.quad(rings[k][q], rings[k + 1][q], rings[k + 1][m], rings[k][m], col(SHAKEN.bark, v));
+    if (q > 1) { S.tri(rings[0][0], rings[0][q - 1], rings[0][q], col(SHAKEN.bark, -0.12)); S.tri(rings[2][0], rings[2][q - 1], rings[2][q], col(SHAKEN.wood, 0)); }
+    if (q < 3) S.tri(rings[2][q], rings[2][m], [0, 1, 2].map((a) => (rings[2][q][a] + rings[2][m][a]) / 2 + dir[a] * long * (0.06 + 0.08 * h(5 + q))), col(SHAKEN.wood, -0.05 * q)); // splinters
+  }
+  const stick = (a, b, ra, rb, c) => { // three sides; b is its broken end
+    const along = unit([0, 1, 2].map((m) => b[m] - a[m])), e = unit(cross(along, Math.abs(along[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), f = cross(along, e), at = (p, r, k) => [0, 1, 2].map((m) => p[m] + (e[m] * Math.cos(k * 2.0944) + f[m] * Math.sin(k * 2.0944)) * r);
+    for (let k = 0; k < 3; k++) S.quad(at(a, ra, k), at(b, rb, k), at(b, rb, k + 1), at(a, ra, k + 1), col(c, -0.05 * k));
+    S.tri(at(b, rb, 0), at(b, rb, 1), at(b, rb, 2), col(SHAKEN.wood, 0));
+  };
+  for (let q = 0; q < 5; q++) { const a = -0.25 + q * 0.9, far = w * (2.5 + 1.1 * h(10 + q)); stick(P(0.02, 0, w * 0.7), P(-0.05 - 0.05 * h(15 + q), Math.cos(a) * far, w * 0.7 + Math.sin(a) * far), w * 0.5, w * 0.2, SHAKEN.bark); } // roots
+  for (const [q, k] of [0.3, 0.52, 0.74].entries()) { const sd = (q + (h(20) < 0.5 ? 0 : 1)) % 2 ? 1 : -1, far = long * (0.15 + 0.1 * h(21 + q)); stick(P(k, bend * 0.8, w * 0.7), P(k + 0.1, bend * 0.8 + sd * far * 0.8, w * 0.7 + far * (0.55 + 0.4 * h(25 + q))), w * 0.42, w * 0.24, SHAKEN.bark); } // branches
+}
+// The rocks of a settle stand where nothing else does, and out of the lanes of the trucks. Worked out once for each settle as it is, whole: they do not
+// move while it grows, burns or falls.
+const TOWN_GRID = 60, TOWN_WIDE = { house: 0.36, home: 0.43, store: 0.44, tank: 0.34, silo: 0.32, tall: 0.39, sky: 0.41 }; // half of what each piece covers, in thirds of the cell
+function townTaken(e, stage, agency) { // the places of a cell that are taken, on a grid
+  const no = new Uint8Array(TOWN_GRID * TOWN_GRID), cellOf = (v) => Math.max(0, Math.min(TOWN_GRID - 1, Math.floor(v * TOWN_GRID))), seed = e.seed || 0;
+  const put = (u0, w0, u1, w1) => { for (let b = cellOf(w0); b <= cellOf(w1); b++) no.fill(1, b * TOWN_GRID + cellOf(u0), b * TOWN_GRID + cellOf(u1) + 1); }, around = (u, w, a) => put(u - a, w - a, u + a, w + a);
+  if (e.mil || e.res || agency || stage >= CORP_STAGE) { // from its own drawing: all that stands on the ground
+    const S = soup(), s = SIZE / N;
+    if (stage === CORP_STAGE) drawCorpModel(S, 0, 0, 0, 1, e.tower || 0); else if (stage === APEX_STAGE) drawApexModel(S, 0, 0, 0, 1, seed);
+    else if (e.res) drawReservoir(S, 0, 0, 0, 1, stage, false, new Set(), seed, false); else if (agency) drawAgency(S, 0, 0, 0, 1, false, false, true, seed, false); else drawMilitary(S, 0, 0, 0, 1, stage, false, seed);
+    for (let k = 0; k < S.pos.length; k += 9) {
+      const [X, Y, Z] = [0, 1, 2].map((m) => [S.pos[k + m], S.pos[k + 3 + m], S.pos[k + 6 + m]]);
+      if (Math.max(...Y) < 0.1 || Math.min(...Y) > 0.075 * s) continue; // a floor, or something over a rock: the crown of a tree
+      put((Math.min(...X) + SIZE / 2) / s, (Math.min(...Z) + SIZE / 2) / s, (Math.max(...X) + SIZE / 2) / s, (Math.max(...Z) + SIZE / 2) / s);
+    }
+    return no;
+  }
+  const r = (s, n) => hash01(seed * 0.6180339 + s * 7.13 + n * 53.7), ruin = stage < 1 && isRuin(e); // as drawTown
+  if (stage >= 1 || ruin) townPlan(e.seed, Math.max(1, stage)).forEach((p, s) => {
+    const u = (s % 3 + 0.5) / 3, w = (Math.floor(s / 3) + 0.5) / 3;
+    if (TOWN_WIDE[p.kind] && (!ruin || p.kind === 'house')) around(u, w, TOWN_WIDE[p.kind] / 3);
+    else if (p.kind === 'park') { if (r(s, 5) < 0.5) around(u, w, 0.03); else for (const t of [-1, 1]) around(u + t * 0.2 / 3, w - t * 0.15 / 3, 0.03); } // the trunks of its trees
+  });
+  if (stage === 1) { put(0, 0, 1, 0.045); put(0, 0.955, 1, 1); put(0, 0, 0.045, 1); put(0.955, 0, 1, 1); } // the fence
+  if (stage >= 1 && stage <= 3) for (const v of [1 / 3, 2 / 3]) { put(v - 0.07, 0, v + 0.07, 1); put(0, v - 0.07, 1, v + 0.07); } // the lanes of the trucks
+  if (stage < 1) { // what works on an empty settle, turned as drawSite turns it
+    const turn = Math.floor(hash01(seed * 0.618 + 2 * 17.3) * 4) * Math.PI / 2, c = Math.round(Math.cos(turn)), q = Math.round(Math.sin(turn));
+    for (const [x0, z0, x1, z1] of ruin ? [[-0.48, -0.24, 0.48, -0.1]] : [[-0.43, -0.37, 0.43, -0.23], [-0.4, -0.17, -0.26, 0.43], [0.05, 0.06, 0.37, 0.34], [-0.12, -0.03, 0, 0.09], [-0.11, 0.27, -0.01, 0.41], [0.31, -0.19, 0.45, -0.05]]) {
+      const X = [x0 * c - z0 * q, x1 * c - z1 * q], Z = [x0 * q + z0 * c, x1 * q + z1 * c];
+      put(0.5 + Math.min(...X), 0.5 + Math.min(...Z), 0.5 + Math.max(...X), 0.5 + Math.max(...Z));
+    }
+  }
+  return no;
+}
+const townRockCells = new Map(); // cell → { sig, list: [{ u, w, r, seed }] }
+function townRocks(e, stage, agency = false) {
+  const [i, j] = e.cell, tier = tierAt(i, j), c = j * N + i, sig = [N, tier, stage, e.seed, e.mil ? 'm' : e.res ? 'r' : agency ? 'g' : '', e.tower || 0, stage < 1 && isRuin(e)].join('|'), was = townRockCells.get(c);
+  if (was && was.sig === sig) return was.list;
+  const list = [], no = tier ? townTaken(e, stage, agency) : null, rnd = decoRand(i, j, 5);
+  const open = (u, w, R) => { for (let b = Math.floor((w - R) * TOWN_GRID); b <= (w + R) * TOWN_GRID; b++) for (let a = Math.floor((u - R) * TOWN_GRID); a <= (u + R) * TOWN_GRID; a++) if (no[b * TOWN_GRID + a]) return false; return true; };
+  for (let n = 0; n < SHAKEN.town[tier]; n++) for (let r = SHAKEN.townSize[tier] * (0.8 + 0.4 * rnd()); r > 0.018; r *= 0.8) { // smaller where there is little room; none where there is none
+    const R = r * 1.2; let best = null, far = -1;
+    for (let tries = 0, good = 0; tries < 60 && good < 4; tries++) {
+      const u = R + 0.005 + (0.99 - 2 * R) * rnd(), w = R + 0.005 + (0.99 - 2 * R) * rnd(), d = Math.min(9, ...list.map((q) => Math.hypot(q.u - u, q.w - w) - q.r * 1.2));
+      if (d < R + 0.012 || !open(u, w, R)) continue;
+      good++;
+      if (d > far) { far = d; best = { u, w, r }; }
+    }
+    if (best) { list.push({ ...best, seed: rnd() }); break; }
+  }
+  townRockCells.set(c, { sig, list });
+  return list;
+}
+function drawTownRocks(S, e, y0, stage, agency) {
+  const s = SIZE / N, [i, j] = e.cell, tilt = SHAKEN.tilt[tierAt(i, j)];
+  for (const q of townRocks(e, stage, agency)) drawRock(S, [coord(i) + q.u * s, y0, coord(j) + q.w * s], q.r * s, [0, 1, 0], tilt, q.seed, false);
+}
+var zoneDeco = vcMesh(); // those of the bare land
+let zoneDecoSig = '', zoneDecoCells = new Map(); // cell → { sig, pos, col, normal }: only what changed is drawn again (a settle more on a big map, 2027-01-01)
+function redrawZoneDeco(taken, crit, force) { // in the build modes, and where the land is painted; not under a critter: its hole shows
+  const show = (cellTool() || zoneTool()) && quakes.tier.some(Boolean);
+  const sig = show ? `${N}|${quakes.tier.join('')}|${[...taken].join(';')}|${[...crit].join(';')}|${badSig}|${[...district].join(';')}|${water.on ? water.height + decoMargin() : ''}` : '';
+  if (sig === zoneDecoSig && !(force && show)) return;
+  zoneDecoSig = sig;
+  const was = zoneDecoCells, parts = []; zoneDecoCells = new Map(); let size = 0;
+  if (show) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const c = j * N + i, key = i + ',' + j;
+    if (!tierAt(i, j) || taken.has(key) || crit.has(key)) continue;
+    const props = zoneProps(i, j), bare = badlandCells.has(c) || district.has(key), sig = `${props.sig}|${bare}`;
+    let p = was.get(c);
+    if (!p || p.sig !== sig) {
+      const S = soup(), g = new THREE.BufferGeometry();
+      for (const q of props.rocks) drawRock(S, q.at, q.r * SIZE / N, q.up, SHAKEN.tilt[tierAt(i, j)], q.seed);
+      if (!bare) for (const q of props.trees) drawFallen(S, q);
+      g.setAttribute('position', new THREE.Float32BufferAttribute(S.pos, 3)); g.computeVertexNormals();
+      p = { sig, pos: g.attributes.position.array, normal: g.attributes.normal.array, col: new Float32Array(S.col) };
+    }
+    zoneDecoCells.set(c, p); parts.push(p); size += p.pos.length;
+  }
+  zoneDeco.geometry.dispose(); zoneDeco.geometry = joinCells(parts); zoneDeco.visible = size > 0;
+  requestRender();
+}
+function zonesChanged() { // a tier changed: painted, or healed in play
+  recolorTerrain(); rebuildTowns(); refreshLand(); drawZones(); updateQuakeCard(); requestRender();
 }
 landReady = true;
 function recolorTerrain() {
   const g = terrain.geometry, p = g.attributes.position, col = g.attributes.color;
   if (!p || !col || p.count !== triVerts.length) return;
   for (let t = 0; t < p.count / 3; t++) {
-    tmpA.fromBufferAttribute(p, 3 * t); tmpB.fromBufferAttribute(p, 3 * t + 1); tmpC.fromBufferAttribute(p, 3 * t + 2);
-    tmpN.subVectors(tmpB, tmpA).cross(tmpC.clone().sub(tmpA)).normalize();
-    faceColor((tmpA.y + tmpB.y + tmpC.y) / 3, Math.abs(tmpN.y), t, tmpCol);
+    faceColor(t, tmpCol);
     for (let k = 0; k < 3; k++) col.setXYZ(3 * t + k, tmpCol.r, tmpCol.g, tmpCol.b);
   }
   col.needsUpdate = true;
@@ -5174,7 +5757,7 @@ function rageTick(c, dt, now) { // true: the land changed
   if (at(RAGE.roar)) roar(RAGE.boom - RAGE.roar);
   if (at(RAGE.boom)) critterFx.push({ kind: 'boom', cell: [...c.cell], t0: now }, ...rageLand(c.cell).map((q) => ({ kind: 'gift', cell: q, from: [...c.cell], t0: now })));
   if (c.t < RAGE.rain) return false;
-  for (const [i, j] of rageLand(c.cell)) { const k = richIndex(i, j); richness[k] = Math.max(richness[k], RICHNESS_RANGE[1]); critterFx.push({ kind: 'heal', cell: [i, j], t0: now }); }
+  for (const [i, j] of rageLand(c.cell)) { const k = richIndex(i, j); richness[k] = Math.max(richness[k], LAND_MAX); critterFx.push({ kind: 'heal', cell: [i, j], t0: now }); }
   critters = critters.filter((o) => o !== c);
   return true;
 }
@@ -7118,7 +7701,7 @@ function healCell(i, j) {
   pushUndo(investSnap([i, j]));
   vault -= price;
   const k = richIndex(i, j), was = richness[k];
-  richness[k] = rollRichness();
+  richness[k] = rollRichness(i, j);
   if (e) richPending.push({ cell: [i, j], d: richness[k] - was, why: 'heal' });
   critterFx.push({ kind: 'heal', cell: [i, j], t0: performance.now() });
   if (!document.hidden) flyFromVault(price, [i, j], e ? 3 : 0.3 * SIZE / N, 'blue-green');
@@ -7149,15 +7732,17 @@ function giveRichness(e) {
 }
 // Destroy mode, Rebirth: the terrain stays; every settle goes and every cell's richness is rolled again. One undoable edit.
 function rebirth() {
-  pushUndo({ ...snapshot(), air: airState(), broker });
+  pushUndo({ ...snapshot(), air: airState(), broker, marks: landMarks() });
   entities = entities.filter((e) => e.type !== 'settle');
+  const torn = canyon.size + healed.size, { H: land, tier } = paintedLand(); // the canyons close and the healed tiers are back (1.22)
+  H = land; quakes.tier = tier; canyon.clear(); healed.clear(); tremor = null;
   rollAllRichness(); seals.clear(); // also ends the re-roll timers
   cutChain(); vault = 0; broker = 0; air.clear(); market = newMarket(); chartLock = null;
   updatePopulationUI();
   growing.clear(); catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0;
   critters = []; critterFx = []; flows = []; clearUnits(); critterFlags = null; critterTarget = null; rebuildCritters();
   destroyTarget = null;
-  rebuildSettles();
+  if (torn) { updateWire(); rebuildFaces(); updatePanel(); } else rebuildSettles();
   save();
   requestRender();
   cellMsg('Rebirth: every settle removed, the land is rich again');
@@ -7202,7 +7787,16 @@ function hash01(n) {
   return s - Math.floor(s);
 }
 
-function faceColor(h, ny, t, out) {
+const GREENS = ['grass', 'grass2', 'forest'], ZONE_GREEN = '#b3a94f', ZONE_FADE = [0, 0.25, 0.48, 0.7], zoneCol = new THREE.Color();
+// The ground of a face (1.23), read by its colour and by the plants that stand on it: its height and slope, the editor's choice, a canyon.
+function faceShape(t) { // [mean height, how level it is: 1 = flat]
+  vertexPos(triVerts[3 * t], tmpA); vertexPos(triVerts[3 * t + 1], tmpB); vertexPos(triVerts[3 * t + 2], tmpC);
+  return [(tmpA.y + tmpB.y + tmpC.y) / 3, Math.abs(tmpN.subVectors(tmpB, tmpA).cross(tmpC.sub(tmpA)).normalize().y)];
+}
+const CLIFF = 0.6; // a face less level than this, about 53 degrees, is a cliff
+const inCanyon = (t) => canyon.size > 0 && [0, 1, 2].some((c) => isSunk(triVerts[3 * t + c])); // the walls of a canyon made in play (1.22)
+const isCliff = (t, [, ny] = faceShape(t)) => ny < CLIFF || inCanyon(t); // no plant stands there, whatever its colour
+function groundKey(t, [h, ny] = faceShape(t)) {
   let key;
   if (h < -4) key = 'deep';
   else if (h < -1) key = 'dirt';
@@ -7212,11 +7806,43 @@ function faceColor(h, ny, t, out) {
   else if (h < 10) key = 'forest';
   else if (h < 14) key = 'rock';
   else key = 'snow';
-  if (ny < 0.6 && h > -1 && h < 14) key = 'rock'; // steep faces read as rock
+  if (ny < CLIFF && h > -1 && h < 14) key = 'rock'; // steep faces read as rock
+  if (ground[t]) key = GROUNDS[ground[t]]; // the editor's choice (1.21)
+  if (h > -4 && inCanyon(t)) key = 'rock';
+  return key;
+}
+function faceColor(t, out) {
+  const key = groundKey(t);
   out.set(badlandCells && badlandCells.size && badlandCells.has(t >> 1) ? BADLAND_GROUND // a badland (0.24), even in a district
     : typeof inDistrictFace === 'function' && district.size && inDistrictFace(t) ? DISTRICT_GROUND : PALETTE[key]); // a corporate district is dark
+  const tier = quakes.tier[t >> 1];
+  if (tier && GREENS.includes(key) && out.equals(zoneCol.set(PALETTE[key]))) out.lerp(zoneCol.set(ZONE_GREEN), ZONE_FADE[tier]); // a quake zone: duller and yellower, only the greens
   out.offsetHSL(0, 0, (hash01(t) - 0.5) * 0.06);  // slight per-face variation
   return out;
+}
+
+// The Ground card (1.21, builder, Face mode): a click gives the selected faces a type, or gives it back to the height.
+const GROUND_NAMES = { '': 'Automatic', sand: 'Sand', dirt: 'Dirt', grass: 'Grass', grass2: 'Dark grass', forest: 'Forest', rock: 'Rock', snow: 'Snow' };
+function setGround(type) {
+  if (CITY || tool !== 'face' || drag || paint) return false;
+  const list = [...faceSel];
+  if (!list.length) { flash('Select one face or several first'); return false; }
+  if (list.every((t) => ground[t] === type)) return false;
+  pushUndo(snapshot());
+  for (const t of list) ground[t] = type;
+  logEvent('ground', null, `${list.length} ${list.length === 1 ? 'face' : 'faces'}: ${GROUND_NAMES[GROUNDS[type]]}`);
+  recolorTerrain();
+  updateGroundCard();
+  selFaceMesh.material.opacity = 0.15; // the type just chosen shows through, until the selection changes
+  save();
+  return true;
+}
+function updateGroundCard() { // marks the type of the selected faces; none when they differ
+  if (CITY) return;
+  const types = new Set([...faceSel].map((t) => ground[t])), n = faceSel.size;
+  [...$('groundPal').children].forEach((b) => b.setAttribute('aria-pressed', String(types.size === 1 && types.has(b.ground))));
+  const text = !n ? 'Select one face or several (Shift+click)' : `${n} ${n === 1 ? 'face' : 'faces'} selected${types.size > 1 ? ', of different types' : ''}`;
+  if ($('groundNote').textContent !== text) $('groundNote').textContent = text;
 }
 
 function vertexPos(v, out) {
@@ -7236,7 +7862,7 @@ function heightAt(x, z) {
 }
 
 // Solid faces: flat-shaded, one colour per triangle.
-function rebuildFaces() {
+function facesGeometry() {
   const T = triVerts.length / 3;
   const pos = new Float32Array(T * 9);
   const col = new Float32Array(T * 9);
@@ -7245,8 +7871,7 @@ function rebuildFaces() {
     vertexPos(triVerts[3 * t + 1], tmpB);
     vertexPos(triVerts[3 * t + 2], tmpC);
     pos.set([tmpA.x, tmpA.y, tmpA.z, tmpB.x, tmpB.y, tmpB.z, tmpC.x, tmpC.y, tmpC.z], 9 * t);
-    tmpN.subVectors(tmpB, tmpA).cross(tmpC.clone().sub(tmpA)).normalize();
-    faceColor((tmpA.y + tmpB.y + tmpC.y) / 3, Math.abs(tmpN.y), t, tmpCol);
+    faceColor(t, tmpCol);
     for (let k = 0; k < 3; k++) col.set([tmpCol.r, tmpCol.g, tmpCol.b], 9 * t + 3 * k);
   }
   const g = new THREE.BufferGeometry();
@@ -7254,10 +7879,15 @@ function rebuildFaces() {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals(); // non-indexed, so every triangle gets its own flat normal
   g.computeBoundingSphere();
+  return g;
+}
+function rebuildFaces() {
+  const g = facesGeometry();
   terrain.geometry.dispose();
   terrain.geometry = g;
   rebuildBox(); // the walls follow the border and are rebuilt with the faces
   rebuildSettles(); // settles (and their towns) follow the cell heights
+  if (zoneTool()) { drawZones(); updateZoneCard(); }
 }
 
 // ---------- base box and water ----------
@@ -7269,6 +7899,7 @@ const BASE = 2;        // floor thickness below the lowest point (terrain or wat
 const WATER_INSET = 0.03;
 const WATER_WAVE = 0.09; // ripple height as a fraction of the cell size, so the facets catch the light
 const water = { on: true, height: -1, animate: false, wave: 10, waveHeight: 0.6, color: '#3d8fc6', opacity: 0.8 }; // wave: swell wave length; waveHeight: trough to crest (world units)
+const WATER_START = { ...water }; // for a new map
 const WATER_LIMITS = { wave: [2, 40], waveHeight: [0, 3], opacity: [0, 1] };
 // Water animation: each surface vertex bobs with its own phase, plus a slow swell that rolls across the box.
 const WATER_ANIM = { bob: 1.7, swell: 1.1, swellDir: [0.844, 0.537] }; // swell direction (unit); its wave length is water.wave
@@ -7291,6 +7922,7 @@ scene.add(waterMesh);
 // column per border segment, and rows no taller than a terrain cell, so the facets match in size.
 const FLOOR = new THREE.Color('#4a3727');
 const strata = { density: 4, kink: 20 }; // layers per 10 units of height; kink 0–100 %
+const STRATA_START = { ...strata };
 const STRATA_LIMITS = [1, 20];
 const KINK_MAX = 1;            // at 100 % kink, layer lines wander up/down by a whole layer (they pinch and cross)
 const LAYER_TONES = ['#8c6b4c', '#a47c55', '#73563e', '#b8905f', '#634834', '#98744f', '#c29a68', '#7f5f45']
@@ -7348,7 +7980,12 @@ function wallRail(v, rows, yb) {
 }
 
 function rebuildBox() {
-  const yb = boxBottom();
+  const yb = boxBottom(), g = boxGeometry(yb);
+  walls.geometry.dispose();
+  walls.geometry = g;
+  updateWater(yb);
+}
+function boxGeometry(yb) {
   let top = -Infinity;
   for (const h of H) top = Math.max(top, h);
   const rows = strataRows(yb, top);
@@ -7393,9 +8030,7 @@ function rebuildBox() {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.computeVertexNormals();
-  walls.geometry.dispose();
-  walls.geometry = g;
-  updateWater(yb);
+  return g;
 }
 
 function updateWater(yb = boxBottom()) {
@@ -7482,11 +8117,11 @@ function syncWaterAnim() {
 // shows the cells. The diagonals are the first N² edges (buildTopology), i.e. the first 2·N² wire vertices.
 const WIRE_COLOR = '#1d3346';
 function applyModeLook() {
-  const ft = faceTool();
+  const ft = faceTool() || zoneTool();
   wireMat.color.set(ft ? '#ffffff' : WIRE_COLOR);
   wireMat.opacity = ft ? 0.6 : 0.4;
   liveEdges.material.color.set(ft ? '#ffffff' : WIRE_COLOR);
-  wire.geometry.setDrawRange(cellTool() ? 2 * N * N : 0, Infinity);
+  wire.geometry.setDrawRange(cellTool() || zoneTool() ? 2 * N * N : 0, Infinity);
   points.visible = $('showPoints').checked && !ft;
   requestRender();
 }
@@ -7668,7 +8303,7 @@ function recolorPoints() {
     });
   }
   for (const v of lockedVertices()) if (v < col.count) col.setXYZ(v, ...LOCKED_RGB); // under a settle: grey, not pickable
-  if (!faceTool()) { // Face / Cell modes show the face selection instead of the vertex one
+  if (!faceTool() && !zoneTool()) { // Face / Cell modes show the face selection instead of the vertex one
     for (const v of selection) if (v < col.count) col.setXYZ(v, ...SELECTED_RGB);
     if (pivotVertex >= 0 && pivotN === N && pivotVertex < col.count) col.setXYZ(pivotVertex, ...LAST_VERTEX_RGB);
   }
@@ -7678,7 +8313,7 @@ function recolorPoints() {
 }
 function colorLastVertex() { recolorPoints(); }
 function placeSelMarkers() {
-  const list = faceTool() ? [] : [...selection].filter((v) => v < H.length && !(v === pivotVertex && pivotN === N)); // the last vertex has its own dot
+  const list = faceTool() || zoneTool() ? [] : [...selection].filter((v) => v < H.length && !(v === pivotVertex && pivotN === N)); // the last vertex has its own dot
   const arr = new Float32Array(list.length * 3);
   list.forEach((v, n) => { vertexPos(v, tmpA); arr[3 * n] = tmpA.x; arr[3 * n + 1] = tmpA.y; arr[3 * n + 2] = tmpA.z; });
   selGeom.setAttribute('position', new THREE.BufferAttribute(arr, 3));
@@ -7686,7 +8321,7 @@ function placeSelMarkers() {
 }
 function placeLastMarker() {
   placeSelMarkers();
-  lastMarker.visible = !faceTool() && pivotVertex >= 0 && pivotN === N && pivotVertex < H.length;
+  lastMarker.visible = !faceTool() && !zoneTool() && pivotVertex >= 0 && pivotN === N && pivotVertex < H.length;
   if (!lastMarker.visible) return;
   vertexPos(pivotVertex, tmpA);
   lastGeom.attributes.position.setXYZ(0, tmpA.x, tmpA.y, tmpA.z);
@@ -7809,6 +8444,7 @@ function pickFaces(e) {
   return { list: cellTool() ? cellFaces(hit.faceIndex) : [hit.faceIndex], point: hit.point };
 }
 function faceSelectionChanged() {
+  selFaceMesh.material.opacity = 0.5;
   placeFaceOverlays();
   updateAddUI();
   updateStatus();
@@ -7977,7 +8613,7 @@ function startPaint(e) {
 
 // Runs every frame while the button is held, so holding still keeps pulling.
 function paintFrame(now) {
-  if (!paint) return;
+  if (!paint || paint.zone) return;
   const dt = Math.min(0.05, Math.max(0, (now - paint.last) / 1000));
   paint.last = now;
   // Aim at the faces as they were when the stroke began (they only rebuild on release),
@@ -7998,6 +8634,7 @@ function paintFrame(now) {
 }
 
 function endPaint() {
+  if (paint.zone) { endZone(); return; }
   let changed = false;
   for (let v = 0; v < H.length; v++) if (H[v] !== paint.before.H[v]) { changed = true; break; }
   if (changed) pushUndo(paint.before);
@@ -8017,7 +8654,7 @@ function finishEdit(changed) {
 // ---------- pointer events ----------
 canvas.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || drag || paint) return;
-  if (tool === 'brush') startPaint(e); else if (faceTool()) startFaceDrag(e); else startVertexDrag(e);
+  if (tool === 'brush') startPaint(e); else if (zoneTool()) startZone(e); else if (faceTool()) startFaceDrag(e); else startVertexDrag(e);
   updateStatus();
   requestRender();
 });
@@ -8028,6 +8665,7 @@ canvas.addEventListener('pointermove', (e) => {
     if (e.pointerId === drag.pointerId) { if (drag.faces) moveFaceDrag(e); else moveVertexDrag(e); updateStatus(); requestRender(); }
     return;
   }
+  if (paint && paint.zone) { if (e.pointerId === paint.pointerId) moveZone(e); return; }
   if (paint) {
     if (e.pointerId === paint.pointerId) { paint.x = e.clientX; paint.y = e.clientY; }
     return;
@@ -8047,6 +8685,10 @@ function updateHover(e) {
   if (tool === 'brush') {
     const hit = terrainHit(e);
     showBrush(hit ? hit.point : null);
+    canvas.style.cursor = hit ? 'crosshair' : 'default';
+  } else if (zoneTool()) {
+    const hit = terrainHit(e);
+    showZoneBrush(hit ? hit.point : null);
     canvas.style.cursor = hit ? 'crosshair' : 'default';
   } else if (faceTool()) {
     let list = pickFaces(e)?.list || [];
@@ -8085,9 +8727,127 @@ canvas.addEventListener('pointerleave', () => {
   showMarker(-1);
   showBrush(null);
   if (hoverFaces.length) { hoverFaces = []; placeFaceOverlays(); }
+  if (zoneTool()) showZoneBrush(null);
   updateStatus();
   requestRender();
 });
+
+// ---------- pointer: the modes that paint cells, Quakes (1.22) and Richness (1.24), builder ----------
+// A square brush, in cells, paints the tier chosen on the card of its mode. One stroke is one Undo. The terrain never moves. Each mode shows its own colours.
+const ZONE_SIZES = [1, 2, 3, 5];
+const zone = { size: 1, tier: 1, soil: 1, at: null }; // tier, soil: what each mode paints with; at: the cells under the brush
+const ZONE_COLORS = ['', '#ffd43b', '#ff922b', '#e03131'], ZONE_NAMES = ['Erase', 'Yellow', 'Orange', 'Red'];
+const SOIL_COLORS = ['', '#22d3ee', '#1d5fe0'], SOIL_NAMES = ['Erase', 'Medium', 'Rich'];
+const zoneMeshes = ZONE_COLORS.slice(1).map((c) => overlayMesh(c, 0.5, 2)), soilMeshes = SOIL_COLORS.slice(1).map((c) => overlayMesh(c, 0.5, 2));
+// pick: the field of `zone` with its tier · names: on the card · put(c, t): paints a cell, true if that changed it · changed(): what to draw then
+const PAINTS = {
+  quakes: {
+    pick: 'tier', names: ZONE_NAMES, meshes: zoneMeshes, tiers: () => quakes.tier, log: () => ['quake zones painted', [1, 2, 3].map((t) => `${QUAKE_TIERS[t]} ${countTier(quakes.tier, t)}`)],
+    put(c, t) { if (quakes.tier[c] === t && !healed.has(c)) return false; quakes.tier[c] = t; healed.delete(c); return true; },
+    changed: () => zonesChanged(), card: () => updateQuakeCard(), tell: (c) => QUAKE_TIERS[quakes.tier[c]],
+  },
+  soil: {
+    pick: 'soil', names: SOIL_NAMES, meshes: soilMeshes, tiers: () => soilTier, log: () => ['richness painted', [1, 2].map((t) => `${SOIL_TIERS[t]} ${countTier(soilTier, t)}`)],
+    put(c, t) { // bare land is rolled again at once; a settle keeps what it has
+      if (soilTier[c] === t) return false;
+      soilTier[c] = t;
+      if (!hasEntity(c % N, Math.floor(c / N))) rerollCell(c % N, Math.floor(c / N));
+      return true;
+    },
+    changed() { refreshLand(); drawZones(); updateSoilCard(); requestRender(); }, card: () => updateSoilCard(), tell: (c) => `${SOIL_TIERS[soilTier[c]]}, ${richness[c]}gr`,
+  },
+};
+const countTier = (list, t) => list.reduce((n, x) => n + (x === t), 0);
+function zoneTool(t = tool) { return !CITY && (t === 'quakes' || t === 'soil'); }
+const updateZoneCard = () => { if (zoneTool()) PAINTS[tool].card(); };
+function drawZones() { // the painted cells of this mode, in its colours; over a settle, on its top
+  for (const [name, { meshes, tiers }] of Object.entries(PAINTS)) meshes.forEach((m, k) => {
+    const cells = [];
+    if (zoneTool() && tool === name && triVerts) tiers().forEach((t, c) => { if (t === k + 1) cells.push(c); });
+    fillFaces(m, cells.flatMap((c) => [2 * c, 2 * c + 1]));
+    if (!cells.length) return;
+    const p = m.geometry.attributes.position;
+    cells.forEach((c, n) => { const e = settleOn(c % N, Math.floor(c / N)); if (e) { const y = settleTop(...e.cell) + 0.05; for (let q = 0; q < 6; q++) p.setY(6 * n + q, y); } });
+  });
+}
+function zoneCells(u, w) { // the cells under the brush when it is at that place of the grid
+  const i0 = Math.round(u - zone.size / 2), j0 = Math.round(w - zone.size / 2), out = [];
+  for (let j = Math.max(0, j0); j < Math.min(N, j0 + zone.size); j++) for (let i = Math.max(0, i0); i < Math.min(N, i0 + zone.size); i++) out.push(j * N + i);
+  return out;
+}
+const gridAt = (p) => [(p.x / SIZE + 0.5) * N, (p.z / SIZE + 0.5) * N];
+function showZoneBrush(p) {
+  zone.at = p ? zoneCells(...gridAt(p)) : null;
+  hoverOutline.material.color.set('#1d3346');
+  outlineFaces((zone.at || []).flatMap((c) => [2 * c, 2 * c + 1]));
+}
+function paintZone(cells, mode = PAINTS[tool], tier = zone[mode.pick]) { // true: something changed
+  let changed = false;
+  for (const c of cells) if (mode.put(c, tier)) changed = true;
+  return changed;
+}
+function startZone(e) {
+  const hit = terrainHit(e);
+  if (!hit) { idlePress = true; return; }
+  canvas.setPointerCapture(e.pointerId);
+  paint = { zone: true, pointerId: e.pointerId, before: { ...snapshot(), marks: landMarks() }, last: gridAt(hit.point), changed: false, drawn: false };
+  moveZone(e);
+  e.preventDefault();
+}
+function moveZone(e) {
+  const hit = terrainHit(e);
+  if (hit) {
+    const to = gridAt(hit.point), from = paint.last, n = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) * 2)); // no gaps in a fast stroke
+    let changed = false;
+    for (let k = 1; k <= n; k++) if (paintZone(zoneCells(from[0] + (to[0] - from[0]) * k / n, from[1] + (to[1] - from[1]) * k / n))) changed = true;
+    paint.last = to;
+    if (changed) { paint.changed = true; PAINTS[tool].changed(); }
+  }
+  showZoneBrush(hit ? hit.point : null);
+  updateStatus();
+  if (!paint.drawn) { paint.drawn = true; requestAnimationFrame(() => { if (paint && paint.zone) paint.drawn = false; renderer.render(scene, viewCam()); }); } // requestRender waits for the end of a stroke
+}
+function endZone() {
+  const { before, changed } = paint;
+  paint = null;
+  if (changed) { const [what, counts] = PAINTS[tool].log(); pushUndo(before); logEvent(what, null, counts.join(', ')); save(); }
+  updateStatus();
+  requestRender();
+}
+function setZoneBrush(change) {
+  if (ZONE_SIZES.includes(change.size)) zone.size = change.size;
+  if (change.tier in ZONE_NAMES) zone.tier = change.tier;
+  if (change.soil in SOIL_NAMES) zone.soil = change.soil;
+  if (lastPointer && zoneTool()) showZoneBrush(terrainHit(lastPointer)?.point || null);
+  updateZoneCard(); updateStatus(); requestRender(); saveBrush();
+}
+// The card. The faces of the die stay in order: heals < quake ≤ great.
+const QUAKE_FIELDS = { quakeEvery: 'every', quakeHeal: 'heal', quakeFrom: 'quake', quakeGreat: 'great' };
+function setQuakeOdds(key, v) {
+  const q = quakes, [lo, hi] = { every: [1, 100], heal: [0, q.quake - 1], quake: [q.heal + 1, q.great], great: [q.quake, 21] }[key];
+  if (Number.isFinite(v)) { const n = THREE.MathUtils.clamp(Math.round(v), lo, hi); if (n !== q[key]) { q[key] = n; save(); } }
+  updateQuakeCard();
+}
+function quakeMinutes() { // of play between two quakes, as it is painted now; Infinity: none
+  const share = quakes.tier.filter(Boolean).length / (N * N), odds = Math.max(0, 21 - quakes.quake) / 20;
+  return quakes.every * SETTLE_STAGE_SECONDS / 60 / (share * odds);
+}
+const updateBrushSize = () => { for (const b of document.querySelectorAll('.zone-size button')) b.setAttribute('aria-pressed', String(+b.textContent === zone.size)); };
+function updateSoilCard() {
+  if (CITY || tool !== 'soil') return;
+  updateBrushSize();
+  for (const b of $('soilPal').children) b.setAttribute('aria-pressed', String(b.tier === zone.soil));
+  const [low, medium, rich] = [0, 1, 2].map((t) => countTier(soilTier, t));
+  $('soilNote').textContent = `Cells: ${low} low, ${medium} medium, ${rich} rich`;
+}
+function updateQuakeCard() {
+  if (CITY || tool !== 'quakes') return;
+  for (const [id, key] of Object.entries(QUAKE_FIELDS)) if (document.activeElement !== $(id) || Number($(id).value) === quakes[key]) $(id).value = quakes[key];
+  updateBrushSize();
+  for (const b of $('zonePal').children) b.setAttribute('aria-pressed', String(b.tier === zone.tier));
+  const m = quakeMinutes(), n = [1, 2, 3].map((t) => countTier(quakes.tier, t));
+  $('quakeNote').textContent = !n.some(Boolean) ? 'No cell is painted: no quakes' : `Cells: ${n[0]} yellow, ${n[1]} orange, ${n[2]} red. ${m === Infinity ? 'No quakes' : `A quake about every ${m < 10 ? +m.toFixed(1) : Math.round(m)} ${+m.toFixed(1) === 1 ? 'minute' : 'minutes'}`}`;
+}
 
 // ---------- Blender-style navigation ----------
 // Wheel: smooth zoom toward the view centre. Middle-drag: orbit around the pivot.
@@ -8538,9 +9298,14 @@ function setTool(t) {
   updateAddUI();
   propsTitle.title = cellTool(t) ? `Not available in ${{ cell: 'Cell', demolish: 'Demolish' }[t] || 'Destroy'} mode` : "The project's properties: define them once, assign them to groups";
   for (const b of document.querySelectorAll('#toolSeg [data-tool], #cityTools [data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
-  $('modeValue').textContent = { brush: 'Brush', face: 'Face', cell: 'Cell', demolish: 'Demolish', destroy: 'Destroy' }[t] || 'Vertex';
+  $('modeValue').textContent = { brush: 'Brush', face: 'Face', cell: 'Cell', demolish: 'Demolish', destroy: 'Destroy', quakes: 'Quakes', soil: 'Richness' }[t] || 'Vertex';
   $('brushSection').hidden = t !== 'brush';
   $('groupsCard').hidden = t !== 'vertex';
+  $('groundCard').hidden = CITY || t !== 'face';
+  document.body.classList.toggle('zone-mode', zoneTool(t)); // no Mesh, Water or Terrain card; they keep their fold
+  $('quakeCard').hidden = CITY || t !== 'quakes';
+  $('soilCard').hidden = CITY || t !== 'soil';
+  selFaceMesh.material.opacity = 0.5;
   hoverFaces = [];
   recolorPoints(); // the vertex selection shows only outside Face / Cell
   placeFaceOverlays();
@@ -8550,6 +9315,8 @@ function setTool(t) {
   showBrush(null);
   if (lastPointer) updateHover(lastPointer);
   updateStatus();
+  drawZones(); updateZoneCard();
+  if (zoneTool(t)) $(t === 'soil' ? 'soilCard' : 'quakeCard').scrollIntoView({ block: 'nearest' });
   if (landReady) { refreshLand(); lightBoards(); } // the land props show only in the build modes
   requestRender();
   saveBrush();
@@ -8597,10 +9364,56 @@ for (const k of ['radius', 'height', 'strength']) {
   $(k + 'Num').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 }
 $('toolSeg').addEventListener('click', (e) => { const t = e.target.closest('button')?.dataset.tool; if (t) setTool(t); });
+if (!CITY) for (const type of [...GROUNDS.keys()].slice(1).concat(0)) { // Automatic last
+  const b = document.createElement('button'), i = document.createElement('i');
+  i.style.background = type ? PALETTE[GROUNDS[type]] : `linear-gradient(90deg, ${['sand', 'grass', 'forest', 'rock', 'snow'].map((k, n) => `${PALETTE[k]} ${n * 20}% ${n * 20 + 20}%`).join(', ')})`;
+  b.ground = type; b.dataset.ground = GROUNDS[type] || 'auto';
+  b.title = type ? `${GROUND_NAMES[GROUNDS[type]]}: give it to the selected faces` : 'Automatic: by height and slope';
+  b.setAttribute('aria-pressed', 'false');
+  b.append(i, GROUND_NAMES[GROUNDS[type]]);
+  b.addEventListener('click', () => { setGround(type); b.blur(); });
+  $('groundPal').append(b);
+}
 $('modeSeg').addEventListener('click', (e) => { const m = e.target.closest('button')?.dataset.mode; if (m) setBrush({ mode: m }); });
+if (!CITY) {
+  for (const t of [1, 2, 3, 0]) {
+    const b = document.createElement('button'), i = document.createElement('i');
+    i.style.background = ZONE_COLORS[t] || 'repeating-linear-gradient(45deg, #fff 0 4px, #e3e8ee 4px 8px)';
+    b.tier = t; b.dataset.tier = QUAKE_TIERS[t];
+    b.title = t ? `${ZONE_NAMES[t]}: a quake hits ${['', 'its cell', 'its 3 × 3', 'its 5 × 5'][t]}` : 'Erase: no quakes start here';
+    b.append(i, ZONE_NAMES[t]);
+    b.addEventListener('click', () => { setZoneBrush({ tier: t }); b.blur(); });
+    $('zonePal').append(b);
+  }
+  for (const t of [1, 2, 0]) {
+    const b = document.createElement('button'), i = document.createElement('i');
+    i.style.background = SOIL_COLORS[t] || 'repeating-linear-gradient(45deg, #fff 0 4px, #e3e8ee 4px 8px)';
+    b.tier = t; b.dataset.tier = SOIL_TIERS[t];
+    b.title = `${t ? SOIL_NAMES[t] : 'Erase: low'}: the land rolls ${SOIL_RANGE[t].join(' to ')}`;
+    b.append(i, SOIL_NAMES[t]);
+    b.addEventListener('click', () => { setZoneBrush({ soil: t }); b.blur(); });
+    $('soilPal').append(b);
+  }
+  for (const [id, key] of Object.entries(QUAKE_FIELDS)) {
+    $(id).addEventListener('change', () => { setQuakeOdds(key, $(id).value === '' ? NaN : Number($(id).value)); $(id).value = quakes[key]; });
+    $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+  }
+  for (const row of document.querySelectorAll('.zone-size')) {
+    const label = document.createElement('span');
+    label.textContent = 'Brush (cells)';
+    row.append(label);
+    for (const n of ZONE_SIZES) {
+      const b = document.createElement('button');
+      b.textContent = n;
+      b.title = `${n} × ${n} cells ([ and ] change it)`;
+      b.addEventListener('click', () => { setZoneBrush({ size: n }); b.blur(); });
+      row.append(b);
+    }
+  }
+}
 
 function saveBrush() {
-  try { localStorage.setItem(BRUSH_KEY, JSON.stringify({ ...brush, tool })); } catch { /* ignore */ }
+  try { localStorage.setItem(BRUSH_KEY, JSON.stringify({ ...brush, tool, zone: { side: zone.size, tier: zone.tier, soil: zone.soil } })); } catch { /* ignore */ }
 }
 function loadBrush() {
   try {
@@ -8610,7 +9423,9 @@ function loadBrush() {
       if (Number.isFinite(s[k])) brush[k] = THREE.MathUtils.clamp(s[k], ...BRUSH_LIMITS[k]);
     }
     if (s.mode === 'hard' || s.mode === 'gaussian') brush.mode = s.mode;
-    if ((CITY ? ['cell', 'demolish'] : ['vertex', 'face', 'cell', 'brush']).includes(s.tool)) tool = s.tool; // the City Builder plays only
+    if (ZONE_SIZES.includes(s.zone?.side)) zone.size = s.zone.side; // 'size' was the slider of 1.22
+    for (const [k, lo, hi] of [['tier', 0, 3], ['soil', 0, 2]]) if (Number.isInteger(s.zone?.[k]) && s.zone[k] >= lo && s.zone[k] <= hi) zone[k] = s.zone[k];
+    if ((CITY ? ['cell', 'demolish'] : ['vertex', 'face', 'cell', 'brush', 'quakes', 'soil']).includes(s.tool)) tool = s.tool; // the City Builder plays only
   } catch { /* ignore a bad save */ }
 }
 
@@ -8618,7 +9433,7 @@ function loadBrush() {
 const undoStack = [], redoStack = [];
 function snapshot() {
   if (richness.length !== N * N) rollAllRichness();
-  return { N, H: H.slice(), groups: cloneGroups(groups), tags: tags.slice(), properties: cloneProps(properties), entities: cloneEntities(entities), richness: richness.slice(), richRecover: [...richRecover], landHist: new Map(landHist), seals: cloneSeals(seals), vault };
+  return { N, H: H.slice(), ground: ground.slice(), groups: cloneGroups(groups), tags: tags.slice(), properties: cloneProps(properties), entities: cloneEntities(entities), richness: richness.slice(), richRecover: [...richRecover], landHist: new Map(landHist), seals: cloneSeals(seals), vault };
 }
 function pushUndo(s) {
   undoStack.push(s);
@@ -8630,26 +9445,39 @@ function syncUndoButtons() {
   undoBtn.disabled = !undoStack.length;
   redoBtn.disabled = !redoStack.length;
 }
-// The current state in the same shape as s (Load snapshots also carry water and layers).
+// What Undo needs to bring back a whole map, its name too: for Load and New.
+const wholeMap = () => ({ ...snapshot(), water: { ...water }, strata: { ...strata }, air: airState(), broker, name: docName, marks: landMarks(), odds: quakeOdds() });
+// The current state in the same shape as s (Load and New snapshots also carry water, layers and the name).
 function snapshotLike(s) {
   const c = snapshot();
   if (s.water) c.water = { ...water };
   if (s.strata) c.strata = { ...strata };
   if (s.air) c.air = airState();
   if (Number.isInteger(s.broker)) c.broker = broker;
+  if ('name' in s) c.name = docName;
+  if (s.marks) c.marks = landMarks();
+  if (s.odds) c.odds = quakeOdds();
   return c;
 }
 function applySnapshot(s) {
   landQuiet = true;
   if (s.N !== N) { selection.clear(); faceSel.clear(); } // other vertices and faces now
+  // Undo does not close a canyon, nor bring back what fell in it (1.22): only a Load, a New, a Rebirth, a density change, Flatten or a stroke in
+  // Quakes carry the land's marks, and give back the whole land of then.
+  const stays = s.marks || s.N !== N ? [] : [...canyon.keys()].filter(isSunk);
+  for (const v of stays) s.H[v] = H[v];
+  const fell = stays.length && s.entities ? new Set(stays.flatMap(vertexCells).map(String).filter((k) => !entities.some((e) => cellKey(e) === k))) : null;
   N = s.N;
   H = s.H;
+  if (s.marks) setMarks(s.marks);
+  if (s.odds) Object.assign(quakes, s.odds);
+  if (s.ground) ground = s.ground.slice();
   if (s.groups) groups = cloneGroups(s.groups);
   if (s.tags) tags = s.tags.slice();
   if (s.properties) properties = cloneProps(s.properties);
   if (s.entities) { // Undo / Redo do not rewind growth: settles that still exist keep their current age
     const now = new Map(entities.map((e) => [cellKey(e), e])), agencies = [];
-    entities = cloneEntities(s.entities).map((e) => { const c = now.get(cellKey(e)); if (c && (c.gov || e.gov) && [].concat(s.exact || []).includes(cellKey(e))) agencies.push([c, e]); return c && ![].concat(s.exact || []).includes(cellKey(e)) ? { ...e, stage: c.stage, age: c.age, seed: c.seed, mil: c.mil, res: c.res, gov: c.gov, staff: c.staff, moved: c.moved, shut: c.shut, raze: c.raze, stars: c.stars, declined: c.declined, ...(c.tower !== undefined ? { tower: c.tower } : {}), extraPop: c.extraPop, clocks: c.clocks, hist: c.hist } : e; }); // `exact`: an investment's settle comes back whole
+    entities = cloneEntities(s.entities).filter((e) => !fell || !fell.has(cellKey(e))).map((e) => { const c = now.get(cellKey(e)); if (c && (c.gov || e.gov) && [].concat(s.exact || []).includes(cellKey(e))) agencies.push([c, e]); return c && ![].concat(s.exact || []).includes(cellKey(e)) ? { ...e, stage: c.stage, age: c.age, seed: c.seed, mil: c.mil, res: c.res, gov: c.gov, staff: c.staff, moved: c.moved, shut: c.shut, raze: c.raze, stars: c.stars, declined: c.declined, ...(c.tower !== undefined ? { tower: c.tower } : {}), extraPop: c.extraPop, clocks: c.clocks, hist: c.hist } : e; }); // `exact`: an investment's settle comes back whole
     for (const [c, e] of agencies) govUndo(c, e, s.govern);
   }
   if (s.exact) units = units.filter((u) => ![].concat(s.exact).includes(`${u.home[0]},${u.home[1]}`) || facilityOn(u.home, u.kind)); // a facility undone takes its unit with it (0.99)
@@ -8667,7 +9495,9 @@ function applySnapshot(s) {
   showMarker(-1);
   rebuildAll();
   if (brushCenter) showBrush(brushCenter);
+  if ('name' in s) docName = s.name; // or Ctrl+S would write this map over the other one's file
   save();
+  if ('name' in s) updateDocName();
 }
 function undo() {
   if (drag || paint || !undoStack.length) return;
@@ -8736,9 +9566,12 @@ let densityFaces = null;     // and the face selection then
 
 densityInput.addEventListener('input', () => {
   if (drag || paint) return;
-  if (!densitySource) { densitySource = snapshot(); densitySelection = [...selection]; densityFaces = [...faceSel]; pushUndo(densitySource); }
+  if (!densitySource) { densitySource = { ...snapshot(), marks: landMarks() }; densitySelection = [...selection]; densityFaces = [...faceSel]; pushUndo(densitySource); }
   const n = Number(densityInput.value), src = densitySource;
   H = n === src.N ? src.H.slice() : resample(src.H, src.N, n);
+  ground = n === src.N ? src.ground.slice() : resampleGround(src.ground, src.N, n);
+  // the zones and the tiers of richness go to the cells over them, before the land is rolled; a canyon stays, but as land, and the tiers that healed are forgotten
+  setMarks(n === src.N ? src.marks : { soil: resampleTiers(src.marks.soil, src.N, n), tier: resampleTiers(src.marks.tier, src.N, n), canyon: [], healed: [] });
   // groups and the selection are resampled the same way (docs/DESIGN.md chapter 7)
   groups = cloneGroups(src.groups);
   entities = n === src.N ? cloneEntities(src.entities) : resampleEntities(src.entities, src.N, n);
@@ -8768,8 +9601,9 @@ densityInput.addEventListener('change', () => {
 
 $('flattenBtn').addEventListener('click', () => {
   if (drag || paint || H.every((h) => h === 0)) return;
-  pushUndo(snapshot());
+  pushUndo({ ...snapshot(), marks: landMarks() });
   H = new Float32Array(H.length);
+  canyon.clear();
   rebuildAll();
   save();
 });
@@ -9043,10 +9877,10 @@ window.addEventListener('keydown', (e) => {
   if (helpDlg.open) return; // no key reaches the game
   const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
   const typing = (sel) => e.target instanceof Element && e.target.matches(sel);
-  if (ctrl && key === 's') { e.preventDefault(); if (!CITY && !savesDlg.open) quickSave(); return; }
-  if (ctrl && key === 'o') { e.preventDefault(); if (!CITY && !savesDlg.open) openSavesDialog('open'); return; }
-  if (ctrl && e.shiftKey && e.code === 'KeyU') { e.preventDefault(); if (!CITY && !savesDlg.open && !e.repeat) toggleDevConsole(); return; }
-  if (savesDlg.open || !$('propPanel').hidden) return;
+  if (ctrl && key === 's') { e.preventDefault(); if (!CITY && !savesDlg.open && !newDlg.open) quickSave(); return; }
+  if (ctrl && key === 'o') { e.preventDefault(); if (!CITY && !savesDlg.open && !newDlg.open) openSavesDialog('open'); return; }
+  if (ctrl && e.shiftKey && e.code === 'KeyU') { e.preventDefault(); if (!CITY && !savesDlg.open && !newDlg.open && !e.repeat) toggleDevConsole(); return; }
+  if (savesDlg.open || newDlg.open || !$('propPanel').hidden) return;
   if (ctrl && (key === 'y' || (key === 'z' && e.shiftKey)) && !typing('input[type="text"], textarea')) { e.preventDefault(); redo(); return; }
   if (ctrl && key === 'z' && !typing('input[type="text"], textarea')) { e.preventDefault(); undo(); return; }
   if (typing('input[type="number"], input[type="text"], textarea') || e.ctrlKey || e.metaKey) return;
@@ -9060,6 +9894,9 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'c') setTool('cell');
   else if (k === 'r') setTool(e.shiftKey ? 'destroy' : 'demolish'); // D moves the camera (0.70)
   else if (k === 'b') setTool('brush');
+  else if (k === 'q') setTool('quakes');
+  else if (k === 'g') setTool('soil');
+  else if (zoneTool() && (e.key === '[' || e.key === ']')) setZoneBrush({ size: ZONE_SIZES[ZONE_SIZES.indexOf(zone.size) + (e.key === ']' ? 1 : -1)] });
   else if (k === 'p' && cellTool()) setPaused(!paused);
   else if (k === 'h' && tool === 'cell' && !CITY && !hero) { // builder only, for playtests: the hero without its d20
     if (critters.some(critterLives)) callHero(); else cellMsg('No critter on the map: the hero stays home', '', null);
@@ -9658,7 +10495,7 @@ const SAVE_FORMAT = 4; // 2: tags and vertex groups; 3: property library, groups
 const landStories = () => [...landHist].map(([k, h]) => [...k.split(',').map(Number), h.left, h.list]).filter(([i, j]) => i < N && j < N && !hasEntity(i, j) && landStory(i, j).length);
 function editorState() {
   return {
-    format: SAVE_FORMAT, size: SIZE, N, H: Array.from(H), water: { ...water }, strata: { ...strata },
+    format: SAVE_FORMAT, size: SIZE, N, H: Array.from(H), ground: Array.from(ground), ...quakesState(), soil: Array.from(soilTier), water: { ...water }, strata: { ...strata },
     tags: tags.slice(),
     properties: cloneProps(properties),
     groups: groups.map((g) => ({ ...cloneGroups([g])[0], faces: groupFaces(g) })),
@@ -9676,21 +10513,29 @@ function editorState() {
   };
 }
 // landOnly: the published terrain for the City Builder: the land, water and layers, no settles, critters, richness,
-// budget, groups, tags or properties (each player starts empty, with richness rolled on their device).
+// budget, groups, tags or properties (each player starts empty, with richness rolled on their device, by the tiers of the land).
 function landState() {
   const s = editorState();
   for (const k of ['richness', 'richRecover', 'seals', 'budget', 'vault', 'broker', 'air', 'actors']) delete s[k];
-  return { ...s, entities: [], tags: [], properties: {}, groups: [], publishedAt: new Date().toISOString() };
+  const land = paintedLand(); // as it was painted, without what happened while the map was played (1.22)
+  delete s.canyon; delete s.healed;
+  return { ...s, H: Array.from(land.H), quakes: { ...s.quakes, tier: Array.from(land.tier) }, entities: [], tags: [], properties: {}, groups: [], publishedAt: new Date().toISOString() };
+}
+function landMeshes() { // the faces and the box of that same land
+  const now = [H, quakes.tier, canyon], land = paintedLand();
+  H = land.H; quakes.tier = land.tier; canyon = new Map();
+  try { return [facesGeometry(), boxGeometry(boxBottom())]; } finally { [H, quakes.tier, canyon] = now; }
 }
 function exportGlb({ landOnly = false } = {}) {
   const out = new THREE.Group();
   out.name = 'LowPolyTerrain';
   out.userData.terrainBuilder = landOnly ? landState() : editorState();
-  const ground = new THREE.Mesh(terrain.geometry, new THREE.MeshStandardMaterial({
+  const [faces, sides] = landOnly && canyon.size + healed.size ? landMeshes() : [terrain.geometry, walls.geometry];
+  const ground = new THREE.Mesh(faces, new THREE.MeshStandardMaterial({
     vertexColors: true, flatShading: true, roughness: 0.92, side: THREE.DoubleSide,
   }));
   ground.name = 'Terrain';
-  const box = new THREE.Mesh(walls.geometry, new THREE.MeshStandardMaterial({
+  const box = new THREE.Mesh(sides, new THREE.MeshStandardMaterial({
     vertexColors: true, flatShading: true, roughness: 0.95, side: THREE.DoubleSide,
   }));
   box.name = 'Base';
@@ -9770,6 +10615,10 @@ function applyState(s) {
   if (!Array.from(s.H).every(Number.isFinite)) return false;
   N = s.N;
   H = Float32Array.from(s.H, (h) => THREE.MathUtils.clamp(h, -MAX_H, MAX_H));
+  ground = new Uint8Array(2 * N * N); // files from before 1.21 are all automatic
+  if (Array.isArray(s.ground) && s.ground.length === ground.length) s.ground.forEach((g, t) => { if (Number.isInteger(g) && GROUNDS[g]) ground[t] = g; });
+  readQuakes(s);
+  readSoil(s); // before any roll
   if (s.water && Number.isFinite(s.water.height)) {
     water.on = !!s.water.on;
     water.height = THREE.MathUtils.clamp(s.water.height, -MAX_H, MAX_H);
@@ -9842,7 +10691,7 @@ function applyState(s) {
   else rollAllRichness();
   richRecover = new Map();
   for (const r of Array.isArray(s.richRecover) ? s.richRecover : []) {
-    if (Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 0 && r[1] >= 0 && r[0] < s.N && r[1] < s.N && Number.isFinite(r[2]) && r[2] > 0 && richness.length === s.N * s.N) richness[r[1] * s.N + r[0]] = rollRichness(); // a re-roll still waiting in an old save happens now (0.24)
+    if (Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 0 && r[1] >= 0 && r[0] < s.N && r[1] < s.N && Number.isFinite(r[2]) && r[2] > 0 && richness.length === s.N * s.N) richness[r[1] * s.N + r[0]] = rollRichness(r[0], r[1]); // a re-roll still waiting in an old save happens now (0.24)
   }
   landHist = new Map();
   for (const r of Array.isArray(s.landHist) ? s.landHist : []) if (Array.isArray(r) && r.slice(0, 3).every(Number.isInteger) && r[0] >= 0 && r[1] >= 0 && r[0] < s.N && r[1] < s.N) landHist.set(`${r[0]},${r[1]}`, { left: r[2], list: readHist(r[3]) });
@@ -9937,7 +10786,7 @@ async function openSavesDialog(mode) {
   $('saveRow').hidden = mode !== 'save';
   $('openRow').hidden = mode !== 'open';
   selected = mode === 'save' ? docName : '';
-  $('saveName').value = docName || 'terrain';
+  $('saveName').value = docName; // a map with no name asks for one
   note(hasServer ? '' : mode === 'save'
     ? 'No server: the .glb downloads. Move it into the saves folder to list it here.'
     : 'No server: load a .glb with “From file…”.');
@@ -9976,19 +10825,11 @@ async function saveAs(rawName) {
     syncDlgButtons();
   }
 }
-// Ctrl+S: save straight over the current save, or ask for a name the first time.
-function quickSave() {
-  if (drag || paint) return;
-  if (docName && hasServer) saveAs(docName);
-  else openSavesDialog('save');
-}
-async function loadGlb(buf, name) {
-  const gltf = await new GLTFLoader().parseAsync(buf, '');
-  const state = stateFromGltf(gltf);
-  const before = { ...snapshot(), water: { ...water }, strata: { ...strata }, air: airState(), broker };
-  if (!applyState(state)) throw new Error('this .glb is not a terrain from this tool');
-  pushUndo(before); // Undo brings back the terrain, water and layers from before the load
-  logEvent('map loaded', null, name || '');
+// Puts a whole map in place of this one, for Load and New. Undo brings back the one before. False: not a map, nothing changes.
+function openMap(state, name) {
+  const before = wholeMap();
+  if (!applyState(state)) return false;
+  pushUndo(before);
   renderGroups();
   renderPropMenu();
   densityInput.value = N;
@@ -9999,10 +10840,23 @@ async function loadGlb(buf, name) {
   syncWaterInputs();
   syncStrataInputs();
   rebuildAll();
-  docName = cleanName(name) || 'terrain';
+  docName = name;
   dirty = false;
   save(false);
   updateDocName();
+  return true;
+}
+// Ctrl+S: save straight over the current save, or ask for a name the first time.
+function quickSave() {
+  if (drag || paint) return;
+  if (docName && hasServer) saveAs(docName);
+  else openSavesDialog('save');
+}
+async function loadGlb(buf, name) {
+  const gltf = await new GLTFLoader().parseAsync(buf, '');
+  const state = stateFromGltf(gltf);
+  if (!openMap(state, cleanName(name) || 'terrain')) throw new Error('this .glb is not a terrain from this tool');
+  logEvent('map loaded', null, name || '');
   if (savesDlg.open) savesDlg.close();
   flash(`Loaded ${docName}${state.format ? '' : ' (rebuilt from its meshes)'}`);
 }
@@ -10016,6 +10870,35 @@ async function openSave(name) {
     note('Load failed: ' + (err.message || err), true);
   }
 }
+// New (1.21, builder): flat land at 0, nothing on it, no name. All that a file could leave out is as in a game that starts.
+const newDlg = $('newDlg');
+function newMap(n) {
+  if (CITY || drag || paint || !(Number.isInteger(n) && n >= 1 && n <= 64)) return false;
+  selectSettle(null);
+  openMap({ N: n, H: new Array((n + 1) ** 2).fill(0), water: WATER_START, strata: STRATA_START }, '');
+  logEvent('new map', null, `${n} × ${n}`);
+  resetView();
+  tell(`New map, ${n} × ${n} cells. Undo brings the other one back`);
+  return true;
+}
+const newDensity = () => { const n = Number($('newNum').value); return $('newNum').value !== '' && Number.isFinite(n) ? THREE.MathUtils.clamp(Math.round(n), 1, 64) : 0; };
+function openNewDialog() {
+  if (CITY || drag || paint || newDlg.open) return;
+  $('newNum').value = $('newRange').value = N;
+  $('newGo').disabled = false;
+  $('newWarn').hidden = !dirty;
+  $('newWarn').textContent = docName ? `“${docName}” has changes that are not saved.` : 'This map is not saved.';
+  newDlg.showModal();
+  $('newNum').select();
+}
+$('newBtn').addEventListener('click', openNewDialog);
+$('newClose').addEventListener('click', () => newDlg.close());
+$('newCancel').addEventListener('click', () => newDlg.close());
+newDlg.addEventListener('click', (e) => { if (e.target === newDlg) newDlg.close(); }); // click on the backdrop
+$('newRange').addEventListener('input', () => { $('newNum').value = $('newRange').value; $('newGo').disabled = false; });
+$('newNum').addEventListener('input', () => { const n = newDensity(); if (n) $('newRange').value = n; $('newGo').disabled = !n; });
+$('newNum').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('newGo').click(); });
+$('newGo').addEventListener('click', () => { const n = newDensity(); if (n) { newDlg.close(); newMap(n); } });
 $('saveBtn').addEventListener('click', () => openSavesDialog('save'));
 $('openBtn').addEventListener('click', () => openSavesDialog('open'));
 $('dlgClose').addEventListener('click', () => savesDlg.close());
@@ -10100,7 +10983,7 @@ function flash(text) {
 function save(edit = true) {
   if (edit && !dirty) { dirty = true; updateDocName(); }
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({ N, H: Array.from(H, (h) => +h.toFixed(3)), water, strata, tags, properties, groups, entities,
+    localStorage.setItem(STORE_KEY, JSON.stringify({ N, H: Array.from(H, (h) => +h.toFixed(3)), ground: Array.from(ground), ...quakesState(), soil: Array.from(soilTier), water, strata, tags, properties, groups, entities,
       richness: Array.from(richness), richRecover: [...richRecover].map(([k, t]) => [...k.split(',').map(Number), t]), landHist: landStories(), seals: sealsState(), budget: +budget.toFixed(3), vault, broker, air: airState(), market: marketState(), actors: [...actorsState(), ...linesState()], name: docName, dirty, ...(CITY ? { publishId: PUBLISH_ID } : {}) }));
   } catch { /* storage full or blocked */ }
 }
@@ -10130,6 +11013,11 @@ function updateStatus() {
     const mode = brush.mode === 'hard' ? 'Hard' : 'Gaussian';
     s.textContent = `${mode} brush · radius ${+brush.radius.toFixed(2)} · ${brushCount} vertices · target ${brush.height.toFixed(1)} · strength ${brush.strength}%`
       + (paint ? '  (release to rebuild faces)' : '');
+    return;
+  }
+  if (zoneTool() && zone.at && zone.at.length) {
+    const m = PAINTS[tool], c = zone.at[0];
+    s.textContent = `${m.names[zone[m.pick]]} · brush ${zone.size} × ${zone.size}` + (zone.at.length === 1 ? ` · cell ${c % N}, ${Math.floor(c / N)}: ${m.tell(c)}` : '');
     return;
   }
   if (faceTool() && (hoverFaces.length || drag)) {
@@ -10195,8 +11083,11 @@ new ResizeObserver(resize).observe(viewport);
 addEventListener('resize', fitHud);
 
 // ---------- start ----------
-for (const m of [faceMat, wireMat, wallMat, selSettleLine.material, settles.material]) trembles(m);
-for (const o of [towns, landDeco, landDecoGrow, siteGround, siteMesh, siteDust, boardsStill, boardsOn, trucksMesh, worksMesh]) trembles(o.material, 0.02);
+for (const m of [selSettleLine.material, settles.material]) trembles(m);
+for (const m of [faceMat, wireMat]) trembles(m, 0, true);
+trembles(wallMat, 0, 'wall');
+for (const o of [landDeco, landDecoGrow, zoneDeco]) trembles(o.material, 0.02, true);
+for (const o of [towns, siteGround, siteMesh, siteDust, boardsStill, boardsOn, trucksMesh, worksMesh]) trembles(o.material, 0.02);
 if (CITY) await startCity(); else load();
 loadBrush();
 densityInput.value = N;
@@ -10225,13 +11116,15 @@ window.terrainBuilder = {
   vertexScreen(i, j) { return screenOf(vid(i, j), canvas.getBoundingClientRect()); },
   get faceHeights() { return terrain.geometry.attributes.position.array; },
   water, waterMesh, get waterSurf() { return waterSurf; }, get waterAnimRunning() { return waterAnimRunning; }, waterMat, animateWater, walls, strata, points, lastMarker, selMarkers, selection,
-  get groups() { return groups; }, get tags() { return tags; }, get properties() { return properties; }, parseProps, groupFaces, faceCorners, editorState,
+  get groups() { return groups; }, get tags() { return tags; }, get properties() { return properties; }, parseProps, groupFaces, faceCorners, heightAt, editorState,
   get docName() { return docName; }, get dirty() { return dirty; },
-  exportGlb, loadGlb,
+  exportGlb, loadGlb, GROUNDS, PALETTE, PLANTS, PLANT_BAND, groundKey, isCliff, plantGround, recolorTerrain, decoForget() { decoCells.clear(); }, get ground() { return ground; }, setGround, newMap, faceColorOf(t) { const c = terrain.geometry.attributes.color; return [c.getX(3 * t), c.getY(3 * t), c.getZ(3 * t)]; },
   get entities() { return entities; }, settles, towns, blinkMesh, cellSlope, cellUnderWater, get undoDepth() { return undoStack.length; }, lockedVertices, get addType() { return addType; },
   townPlan, settleStage, canGrow, catastrophes, fx, CATASTROPHE_SECONDS, shownStage, quakeOffset,
   setCatastrophe(fn) { pickCatastrophe = fn || settleDisaster; }, settleDisaster, neglected, setDisasterDie(fn) { disasterDie = fn || (() => 1 + Math.floor(Math.random() * 4)); },
-  planetTick, planetStrikes, planetFx, get planetAge() { return planetAge; }, set planetAge(v) { planetAge = v; }, setPlanet(d20, d4, rand) { planetRand = rand || Math.random; rollPlanet = d20 || (() => 1 + Math.floor(planetRand() * 20)); rollQuake = d4 || (() => 1 + Math.floor(planetRand() * 4)); },
+  planetTick, planetStrikes, planetFx, get planetAge() { return planetAge; }, set planetAge(v) { planetAge = v; }, setPlanet(d20, rand) { planetRand = rand || Math.random; rollPlanet = d20 || (() => 1 + Math.floor(planetRand() * 20)); },
+  get quakes() { return quakes; }, QUAKE, QUAKE_FIRST, tierAt, setTier(i, j, t) { paintZone([j * N + i], PAINTS.quakes, t); zonesChanged(); }, quakeTick, get quakeAge() { return quakeAge; }, set quakeAge(v) { quakeAge = v; }, setQuake(d20, rand) { quakeRand = rand || Math.random; rollQuake = d20 || (() => 1 + Math.floor(quakeRand() * 20)); },
+  get canyon() { return canyon; }, get healed() { return healed; }, canyonPath, isCanyonCell, isSunk, vertexEdges, vertexCells, zoneDeco, zoneProps, townRocks, SHAKEN, PLANT, zone, zoneMeshes, setZoneBrush, setQuakeOdds, quakeMinutes, addSettleAt, pushUndo, landState, quakesState, tremorU,
   EDITION, PUBLISH_ID, get view() { return view; }, setTool, rebuildAll, rebirth, updateCellView, histText, logSettle, readHist, flushRich, get paused() { return paused; }, setPaused, get selSettle() { return selSettle; }, get chartLock() { return chartLock; }, get selTried() { return selTried; }, selectSettle, selSettleFill, selSettleLine, get rolledNow() { return rolledNow; },
   shakeOffset, renderShaken, get shakeAt() { return shakeAt; }, get shakeLong() { return shakeLong; }, get tremor() { return tremor; }, setTremor(v) { tremor = v; }, TREMOR, aimUp,
   get market() { return market; }, marketTick, playBets, betMark, showing, BET_SECONDS, sectorWorths, marketRisk, riskFrom, investIn, loadMarket, marketState, SECTORS, setMarket(fn) { rollMarket = fn || (() => 1 + Math.floor(Math.random() * 4)); },
@@ -10243,8 +11136,8 @@ window.terrainBuilder = {
   chanceRound, chanceFace, chanceRolls, SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
   endCatastrophes() { catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0; rebuildSettles(); requestRender(); },
-  GROW_FACES, greenHold, GREEN_LOOK, slimeMesh, slimeDepth, wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, hubEnabled, boardsStill, boardsOn, get boards() { return boards; }, boardState, boardGlow, BOARD_LOOK, TRUCK, truckTrip, trucksMesh, worksMesh, get truckRoutes() { return truckRoutes; }, get truckAge() { return truckAge; }, set truckAge(v) { truckAge = v; }, truckNow, truckWay, truckAt, truckGround, stepKind, drawTrucks, routeTrucks, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, tagSettleAt, removeSettleAt, hubTrades, get vault() { return vault; }, get broker() { return broker; }, setBroker(v) { broker = v; updatePopulationUI(); }, emptyBroker, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, RICHNESS_RANGE, RICHNESS_REROLL_SECONDS, tickRichness,
-  setRichness(i, j, v) { const k = richIndex(i, j); richness[k] = v; rebuildSettles(); requestRender(); }, setRichRoll(fn) { rollRichness = fn || (() => RICHNESS_RANGE[0] + Math.floor(Math.random() * (RICHNESS_RANGE[1] - RICHNESS_RANGE[0] + 1))); }, growSettles, d20Reach, lastRolls, setD20(fn) { rollD20 = fn || (() => 1 + Math.floor(Math.random() * 20)); }, d20() { return rollD20(); }, saveWorking() { save(false); }, rebuildTowns, SETTLE_STAGE_SECONDS, get growing() { return growing.size; },
+  GROW_FACES, greenHold, GREEN_LOOK, slimeMesh, slimeDepth, wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, hubEnabled, boardsStill, boardsOn, get boards() { return boards; }, boardState, boardGlow, BOARD_LOOK, TRUCK, truckTrip, trucksMesh, worksMesh, get truckRoutes() { return truckRoutes; }, get truckAge() { return truckAge; }, set truckAge(v) { truckAge = v; }, truckNow, truckWay, truckAt, truckGround, stepKind, drawTrucks, routeTrucks, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, tagSettleAt, removeSettleAt, hubTrades, get vault() { return vault; }, get broker() { return broker; }, setBroker(v) { broker = v; updatePopulationUI(); }, emptyBroker, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); S.plants = []; drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1, code.includes('p'), codeTier(code)); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code: code.replace(/[A-Z]/g, ''), faces: code.replace(/[^A-Z]/g, ''), plants: S.plants, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, critterBlow, critterHeal, SOIL_RANGE, get soil() { return soilTier; }, soilAt, setSoil(i, j, t) { paintZone([j * N + i], PAINTS.soil, t); PAINTS.soil.changed(); }, soilMeshes, PAINTS, RICHNESS_REROLL_SECONDS, tickRichness,
+  setRichness(i, j, v) { const k = richIndex(i, j); richness[k] = v; rebuildSettles(); requestRender(); }, setRichRoll(fn) { rollRichness = fn || rollSoil; rollStar = fn || rollMedal; }, growSettles, d20Reach, lastRolls, setD20(fn) { rollD20 = fn || (() => 1 + Math.floor(Math.random() * 20)); }, d20() { return rollD20(); }, saveWorking() { save(false); }, rebuildTowns, SETTLE_STAGE_SECONDS, get growing() { return growing.size; },
   faceSel, wire, get hoverFaces() { return hoverFaces; }, get tool() { return tool; }, get destroyTarget() { return destroyTarget; }, selFaceMesh, hoverFaceMesh, hoverOutline, getPivot,
   // screen position of a face's centroid (for tests)
   faceScreen(t) { const r = canvas.getBoundingClientRect(); tmpP.set(0, 0, 0); for (let c = 0; c < 3; c++) tmpP.add(vertexPos(triVerts[3 * t + c], tmpC)); tmpP.divideScalar(3).project(viewCam()); return { x: ((tmpP.x + 1) / 2) * r.width, y: ((1 - tmpP.y) / 2) * r.height }; },
