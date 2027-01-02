@@ -318,6 +318,7 @@
   #cvClockFill.attack { background: #e03131; }
   #cvAge.attack { color: #e03131; }
   #cvAge.works { white-space: nowrap; } #cvAge.works::after { content: ''; display: inline-block; width: 9px; height: 9px; margin-left: 6px; border-radius: 50%; background: #2fd15c; opacity: calc(0.15 + 0.85 * var(--glow, 1)); } /* a Hub that works for the vault: it beats with its billboard (1.17) */
+  #cvAge.competes { white-space: nowrap; } #cvAge.competes::after { content: ''; display: inline-block; width: 9px; height: 9px; margin-left: 6px; border-radius: 50%; background: #ffc800; } /* a Hub that competes with the ones beside it (1.26): as its billboard, still */
   .bd-band { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .bd-icons { display: flex; gap: 2px; height: 16px; align-items: center; opacity: 0.4; cursor: help; color: var(--muted); }
   .bd-icons svg { width: 15px; height: 15px; display: block; }
@@ -1037,7 +1038,7 @@
       <button id="fullscreenBtn" aria-pressed="false" title="Fullscreen"><svg class="fs-enter" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg><span>Full screen</span></button>
       <button id="cityRebirthBtn" title="Rebirth: remove every settle and make the land rich again (Undo brings it back)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/></svg><span>Rebirth</span></button>
     </div>
-    <div class="set-version" id="brand">City Builder v1.25</div>
+    <div class="set-version" id="brand">City Builder v1.26</div>
   </div>
 </div>
 
@@ -1921,7 +1922,9 @@ const RICH_WHY = {
   market: ['residential market', 'Before v0.50: a Residential\'s d4 rolled 4, +1 richness to each side cell and to its own'],
   neglect: ['neglect', 'A Commercial Hub\'s d4 rolled 1: −2 richness'],
   investment: ['investment', 'Before v0.97: a Financial District\'s d4 rolled 2 or 3, +2 richness'],
-  boom: ['boom', 'A Commercial Hub\'s d4 rolled 4: +1 richness, or +2 while it is poor, with a Farm, a Residential or a Financial District beside it that is not poor'],
+  boom: ['boom', 'A Commercial Hub\'s d4 rolled 4: +1 richness, or +2 while it is poor, with somebody to sell to: a Residential beside it that is not poor, or a Hub or Financial District beside it that has one'],
+  competed: ['won from the Hub beside it', 'A Commercial Hub with only Hubs beside it and nobody to sell to rolled a 2 or a 3 on its d4: it takes 1 richness from one of them'],
+  rival: ['lost to the Hub beside it', 'A Commercial Hub beside it, with only Hubs beside it and nobody to sell to, rolled 2 or more on its d4: it took 1 richness from this one'],
   crowding: ['overcrowding', 'Before v0.97: a Financial District\'s d4 rolled 4, −2 richness'],
   won: ['an investment that paid', 'What an investment wins first takes the district out of poverty; the rest goes to the Broker'],
   lost: ['a failed investment', 'What an investment loses comes from the vault, and from the district when the vault is empty'],
@@ -3238,7 +3241,7 @@ function growTick() {
     tickBudget(dt);                       // the budget refills in both build modes
   }
   updateBudgetUI();
-  if (tool === 'cell' && !paused && now - logMinute > 60000) { logMinute = now; logEvent('a minute of play', null, `Hubs gave the vault ${hubPaid}${springGave ? `, Reservoirs gave the land ${springGave}` : ''}${marketNet.n ? `, ${marketNet.n} investments ${marketNet.sum < 0 ? '−' : '+'}${Math.abs(marketNet.sum)} (won ${marketNet.won}, lost ${marketNet.lost}, ${marketNet.n * INVEST_FEE} to invest)` : ''}`); hubPaid = springGave = 0; marketNet = { n: 0, sum: 0, won: 0, lost: 0 }; }
+  if (tool === 'cell' && !paused && now - logMinute > 60000) { logMinute = now; logEvent('a minute of play', null, `Hubs gave the vault ${hubPaid}${hubPaid ? ` (homes ${hubFrom.homes}, attended ${hubFrom.attended}, districts ${hubFrom.districts}, competing ${hubFrom.competing})` : ''}${hubFrom.took ? `, Hubs took ${hubFrom.took} from one another` : ''}${springGave ? `, Reservoirs gave the land ${springGave}` : ''}${marketNet.n ? `, ${marketNet.n} investments ${marketNet.sum < 0 ? '−' : '+'}${Math.abs(marketNet.sum)} (won ${marketNet.won}, lost ${marketNet.lost}, ${marketNet.n * INVEST_FEE} to invest)` : ''}`); hubPaid = springGave = 0; hubFrom = newHubFrom(); marketNet = { n: 0, sum: 0, won: 0, lost: 0 }; }
   if (tool === 'cell' && !paused) { rolledNow = new Set(); growSettles(dt, now); queueTalks(dt, now); marketTick(dt); planetTick(dt, now); quakeTick(dt, now); airTick(dt); checkCritterTriggers(now, dt); }
   if (wornKey() !== wornShown) { rebuildTowns(now); requestRender(); } // closer to being poor, or further: only the towns are drawn again // settles grow only in Cell mode
   refreshLand(); // badlands and land props follow the richness
@@ -3416,11 +3419,22 @@ function growSettles(dt, now = performance.now()) {
       continue;
     }
     if (st !== 1) { // a Commercial Hub: its own cell's richness
-      let dr = D4_HUB[reach - 1];
-      if (dr > 0 && !hubTrades(i, j)) dr = 0; // without somebody to buy from and somebody to sell to it earns nothing
-      if (reach === 2) { if (dr && !isPoor(i, j)) payVault([i, j], dr, now); dr = 0; } // its 2-3 goes to the vault, not to itself (0.80)
-      if (reach === 3 && dr && !isPoor(i, j)) { payVault([i, j], 1, now); dr = 1; } // its 4: one for itself, one for the vault; a poor one keeps both, to get out of poverty (0.81)
-      if (dr) { addRichness(i, j, dr, { why: reach === 1 ? 'neglect' : 'boom', roll }); if (dr > 0) showGain([i, j], now); else showLoss([i, j], now); }
+      const poor = isPoor(i, j), sells = hubTrades(i, j);
+      if (reach === 1) { addRichness(i, j, D4_HUB[0], { why: 'neglect', roll }); showLoss([i, j], now); }
+      else if (poor) { if (reach === 3 && sells) { addRichness(i, j, D4_HUB[2], { why: 'boom', roll }); showGain([i, j], now); } } // a poor one keeps all its 4, to get out of poverty (0.81)
+      else {
+        const rivals = sells ? [] : hubRivals(i, j), best = reach === 3, more = best ? hubBrokers(i, j) : 0;
+        let blue = sells ? 1 : 0; // one, however many it sells to
+        if (blue) hubFrom[besideRich(i, j, [2]) ? 'homes' : 'attended']++;
+        if (rivals.length) { // it competes: 1 from one of them, for itself on a 2-3 and for the vault on a 4
+          const q = rivals[pickSide(rivals.length)];
+          addRichness(...q, -1, { why: 'rival', roll }); showFlow(q, [i, j], 'drain', now); hubFrom.took++;
+          if (best) { blue = 1; hubFrom.competing++; } else addRichness(i, j, 1, { why: 'competed', roll });
+        }
+        hubFrom.districts += more;
+        if (blue + more) payVault([i, j], blue + more, now); // at once, so that its cubes fly together
+        if (best && sells) { addRichness(i, j, 1, { why: 'boom', roll }); showGain([i, j], now); }
+      }
       continue;
     }
     const d = due.indexOf(e); // -1: its clock did not end on this tick, so it stays a Farm
@@ -3671,16 +3685,21 @@ function reservoirHit(e, kind, now, ev) { // from outside: Yelloot's flames, or 
 // itself from a side land (never a settle) that is not poor, at random. Returns true when it died. `stays`: it is still a
 // Farm after this tick (one whose d20 just changed its age does not die).
 // Supply is a gate (0.50): it moves no richness, it lets a settle beside it work. A Residential works only beside a Farm
-// or a Commercial Hub; a Hub sells to a Residential beside it, and the Farm stands beside
-// the Hub or beside that Residential, so one fed Residential serves several Hubs (1.15; the Farm had to be beside the Hub, 1.04). A poor one supplies
-// nothing. Read live at each roll, like poverty.
-const SUPPLIES_CITY = [1, 3], SUPPLIES_HUB = [1, 2];
+// or a Commercial Hub. A Hub sells with a Residential beside it, or beside an attended settle: a Hub or a Financial District with a Residential
+// beside it. One step, no further; and it needs no Farm (1.26; from 1.04 to 1.25 it did). A poor one supplies nothing, attends nobody and is
+// not attended. Read live at each roll, like poverty.
+const SUPPLIES_CITY = [1, 3];
 const sideCells = (i, j) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([di, dj]) => [i + di, j + dj]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N);
 const besideRich = (i, j, ages) => sideCells(i, j).some((q) => { const o = settleOn(...q); return isUrban(o) && ages.includes(settleStage(o)) && !isPoor(...q); });
-const hubTrades = (i, j) => {
-  const [farm, home] = SUPPLIES_HUB.map((n) => [n]);
-  return besideRich(i, j, home) && (besideRich(i, j, farm) || sideCells(i, j).some((q) => { const o = settleOn(...q); return isUrban(o) && home.includes(settleStage(o)) && !isPoor(...q) && besideRich(...q, farm); }));
-};
+const attended = (i, j) => { const o = settleOn(i, j); return isUrban(o) && [3, 4].includes(settleStage(o)) && !isPoor(i, j) && besideRich(i, j, [2]); };
+const hubTrades = (i, j) => besideRich(i, j, [2]) || sideCells(i, j).some((q) => attended(...q));
+// A Hub that does not sell and has of the town only Hubs at its sides competes with them (1.26). The ones it can take from: not poor. A Farm, a
+// Residential or a Financial District beside it, poor or not, and it does not; the military, Reservoirs, Visa Agencies, empty settles and towers do not count.
+function hubRivals(i, j) {
+  const town = sideCells(i, j).filter((q) => isUrban(settleOn(...q))), age = (q) => settleStage(settleOn(...q));
+  return town.some((q) => [1, 2, 4].includes(age(q))) ? [] : town.filter((q) => age(q) === 3 && !isPoor(...q));
+}
+const hubBrokers = (i, j) => sideCells(i, j).filter((q) => { const o = settleOn(...q); return isUrban(o) && settleStage(o) === 4 && !isPoor(...q); }).length; // the Financial Districts beside it: on a 4, one more for the vault for each
 function farmTick(e, roll, now, stays = true) {
   const [i, j] = e.cell;
   const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([di, dj]) => [i + di, j + dj]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N);
@@ -3903,16 +3922,18 @@ function placeSelSettle() {
   setPositions(selSettleFill, new Float32Array([x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0]));
   setPositions(selSettleLine, new Float32Array([x0, y, z0, x1, y, z0, x1, y, z0, x1, y, z1, x1, y, z1, x0, y, z1, x0, y, z1, x0, y, z0]));
 }
-// The Hubs that work for the vault: not poor, and with somebody to buy from and to sell to. Their billboard says it (1.16; a green
-// frame on their top, 1.13): the screen goes from white to green and back, slowly. White and still: it gives nothing. Red: under attack.
-const hubEnabled = (e) => isUrban(e) && settleStage(e) === 3 && !isPoor(...e.cell) && hubTrades(...e.cell);
-const BOARD_LOOK = { white: C('#f6f8f9'), green: C('#2fd15c'), red: C('#e2362b'), beat: 3.2, fade: 0.35 }; // beat: seconds of a whole turn; fade: of each change
+// The Hubs that work for the vault: not poor, and with somebody to sell to or a Financial District beside them. Their billboard says it (1.16; a green
+// frame on their top, 1.13): the screen goes from white to green and back, slowly. White and still: it gives nothing.
+// Yellow and still: it competes with the Hubs beside it (1.26). Red: under attack.
+const hubEnabled = (e) => isUrban(e) && settleStage(e) === 3 && !isPoor(...e.cell) && (hubTrades(...e.cell) || hubBrokers(...e.cell) > 0);
+const hubCompetes = (e) => isUrban(e) && settleStage(e) === 3 && !isPoor(...e.cell) && !hubEnabled(e) && hubRivals(...e.cell).length > 0;
+const BOARD_LOOK = { white: C('#f6f8f9'), green: C('#2fd15c'), yellow: C('#ffc800'), red: C('#e2362b'), beat: 3.2, fade: 0.35 }; // beat: seconds of a whole turn; fade: of each change
 const boardMesh = () => { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.visible = false; scene.add(m); return m; };
 const boardsStill = boardMesh(), boardsOn = boardMesh(); // the ones that keep a colour, and the ones that work: these share one, so a change is only a colour
 let boardLoopOn = false;
 const boardState = (key) => {
   const e = settleOn(...key.split(',').map(Number));
-  return !cellTool() || !e ? 'white' : attackedBy(e) ? 'red' : hubEnabled(e) ? 'green' : 'white';
+  return !cellTool() || !e ? 'white' : attackedBy(e) ? 'red' : hubEnabled(e) ? 'green' : hubCompetes(e) ? 'yellow' : 'white';
 };
 function lightBoards() {
   const on = boards.map((b) => boardState(b.key)), sig = on.join();
@@ -3940,13 +3961,13 @@ function boardStep(now) {
   requestAnimationFrame(boardStep);
 }
 // ---------- the trucks (1.17, Ricardo) ----------
-// They show why a Hub works: one goes from the silo of the Farm that feeds it to its billboard, through the Residential between them when
-// there is one, goes round the block there and drives back, again and again (1.18). Only a look: they carry nothing. No link, no truck.
+// They show a Farm that feeds a Hub that works (it works without one too, since 1.26, and then has no truck): one goes from its silo to the billboard, through the Residential between them when
+// there is one, goes round the block there and drives back, again and again (1.18). Only a look: they carry nothing. No Farm, no truck.
 // The lanes run between the 9 pieces of a cell, two each way, and go on into the next cell. All in thirds of a cell ("subs") from the map's corner.
 const TRUCK = { wide: 0.26, long: 0.56, high: 0.31, step: 0.44, speed: 1.1, load: 0.9, ramp: 2.4, red: C('#e02b26'), white: C('#ffffff'), glass: C('#26323c'), dirt: C('#a98a5f'), hole: C('#14161a'), arch: C('#8b8f94') };
 const trucksMesh = vcMesh(), worksMesh = vcMesh(); // the trucks · their ramps and tunnels
 let truckRoutes = new Map(), truckAge = 0, truckSig = '', truckLoopOn = false; // a Hub's cell → { pts, run, len, half, steps, from }: a closed way, `half` is where its billboard is
-// The Farm that feeds a Hub, and the way: [Farm, Hub] or [Farm, Residential, Hub]. Always the same one while it can.
+// The Farm of a Hub, if there is one, and the way: [Farm, Hub] or [Farm, Residential, Hub]. Always the same one while it can.
 function truckWay(hub) {
   const [i, j] = hub.cell, good = (q, st) => { const o = settleOn(...q); return isUrban(o) && settleStage(o) === st && !isPoor(...q); }, near = sideCells(i, j);
   const ways = [...near.filter((q) => good(q, 1)).map((q) => [q, hub.cell]), ...near.filter((q) => good(q, 2)).flatMap((q) => sideCells(...q).filter((f) => good(f, 1)).map((f) => [f, q, hub.cell]))];
@@ -4399,7 +4420,7 @@ function updateCellView() {
     const r = richAt(cell[0], cell[1]);
     cvPills(r, HEAL_BADLAND_PRICE, null); actsRow();
     $('cvAge').textContent = r <= 0 ? 'Badland' : cellUnderWater(cell[0], cell[1]) ? 'Water' : 'Land';
-    $('cvAge').classList.remove('attack', 'works');
+    $('cvAge').classList.remove('attack', 'works', 'competes');
     const fill = $('cvClockFill');
     fill.classList.remove('attack');
     fill.classList.add('snap'); fill.style.transform = 'scaleX(0)'; void fill.offsetWidth; fill.classList.remove('snap');
@@ -4413,7 +4434,7 @@ function updateCellView() {
   cvPills(r, healPrice(st, e.mil, e.res, e.gov), evolvePrice(st, e.mil, e.res, e.gov));
   actsRow();
   $('cvAge').textContent = ageLabel(st, e.mil, e.res, e.gov) + (e.mil && st === 0 && r <= 0 ? ' · abandoned' : e.gov && e.shut ? ' · closed' : '');
-  $('cvAge').classList.toggle('attack', atk); $('cvAge').classList.toggle('works', !atk && hubEnabled(e));
+  $('cvAge').classList.toggle('attack', atk); $('cvAge').classList.toggle('works', !atk && hubEnabled(e)); $('cvAge').classList.toggle('competes', !atk && hubCompetes(e));
   $('cvClockFill').classList.toggle('attack', atk);
   const frac = isDistrict(e) ? Math.min(1, market.t / SETTLE_STAGE_SECONDS) : rolledNow.has(e) ? 1 : Math.min(1, (e.age || 0) / SETTLE_STAGE_SECONDS);
   const key = `${cellKey(e)},${e.seed}${isDistrict(e) ? ',market' : ''}`;
@@ -4765,8 +4786,10 @@ function flyToVault(points, from, box = 'vault', look = 'green-blue') { // box: 
   }
   updatePopulationUI();
 }
-// A settle that works for the vault (0.80): the points are there at once, and a cube flies from the settle while its flow is shown.
+const newHubFrom = () => ({ homes: 0, attended: 0, districts: 0, competing: 0, took: 0 });
+let hubFrom = newHubFrom(); // where what the Hubs gave came from (1.26), and what they took from one another
 let hubPaid = 0, springGave = 0; // since the last minute of the log: what the Hubs gave the vault, what the Reservoirs gave the land (1.02)
+// A settle that works for the vault (0.80): the points are there at once, and a cube flies from the settle while its flow is shown.
 function payVault(cell, n, now) {
   vault += n; hubPaid += n;
   if (!document.hidden && flowSeen({ from: cell, to: cell })) { const [left, top] = cellOnScreen(cell, 3); flyToVault(n, { left, top, width: 0, height: 0 }, 'vault', 'blue'); }
@@ -11136,7 +11159,7 @@ window.terrainBuilder = {
   chanceRound, chanceFace, chanceRolls, SETTLE_TICKS, d4Reach, lastD4, setD4(fn) { rollD4 = fn || (() => 1 + Math.floor(Math.random() * 4)); },
   settleBase(i, j) { const e = entities.find((o) => o.cell[0] === i && o.cell[1] === j); return e ? settleBase(e) : null; },
   endCatastrophes() { catastrophes.clear(); pollutions.length = 0; quakeGhosts.length = 0; planetFx.length = 0; rebuildSettles(); requestRender(); },
-  GROW_FACES, greenHold, GREEN_LOOK, slimeMesh, slimeDepth, wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, hubEnabled, boardsStill, boardsOn, get boards() { return boards; }, boardState, boardGlow, BOARD_LOOK, TRUCK, truckTrip, trucksMesh, worksMesh, get truckRoutes() { return truckRoutes; }, get truckAge() { return truckAge; }, set truckAge(v) { truckAge = v; }, truckNow, truckWay, truckAt, truckGround, stepKind, drawTrucks, routeTrucks, SUPPLIES_CITY, SUPPLIES_HUB, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, tagSettleAt, removeSettleAt, hubTrades, get vault() { return vault; }, get broker() { return broker; }, setBroker(v) { broker = v; updatePopulationUI(); }, emptyBroker, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); S.plants = []; drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1, code.includes('p'), codeTier(code)); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code: code.replace(/[A-Z]/g, ''), faces: code.replace(/[^A-Z]/g, ''), plants: S.plants, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, critterBlow, critterHeal, SOIL_RANGE, get soil() { return soilTier; }, soilAt, setSoil(i, j, t) { paintZone([j * N + i], PAINTS.soil, t); PAINTS.soil.changed(); }, soilMeshes, PAINTS, RICHNESS_REROLL_SECONDS, tickRichness,
+  GROW_FACES, greenHold, GREEN_LOOK, slimeMesh, slimeDepth, wornCells, wornKey, get wornShown() { return wornShown; }, growTick, farmTick, pickFaces, besideRich, hubEnabled, boardsStill, boardsOn, get boards() { return boards; }, boardState, boardGlow, BOARD_LOOK, TRUCK, truckTrip, trucksMesh, worksMesh, get truckRoutes() { return truckRoutes; }, get truckAge() { return truckAge; }, set truckAge(v) { truckAge = v; }, truckNow, truckWay, truckAt, truckGround, stepKind, drawTrucks, routeTrucks, SUPPLIES_CITY, isRuin, isRecovering, isSite, siteGround, siteMesh, siteDust, rebuildSites, startSites, get siteTime() { return siteTime; }, set siteTime(v) { siteTime = v; }, get flows() { return flows; }, flowSeen, pullEdges, get flowMode() { return flowMode; }, setFlowMode, flowMesh, showFlow, showGain, showLoss, rebuildFlows, FLOW_LIFE, quakeGhosts, CORP_STAGE, CORP_RADIUS, APEX_STAGE, APEX_RADIUS, APEX_HEIGHT, AGE_LABELS, EVOLVE_PRICE, NATURAL_PRICE, CRITTER_POP, YELLOW, spawnYellow, yellowPrey, yellowUp, yellowEats, robVault, get popRest() { return popRest; }, setYellow(fn) { rollYellow = fn || (() => 1 + Math.floor(critterRand() * 4)); }, CRITTER_WARN, critterCauses, HEAL_BADLAND_PRICE, evolvePrice, healPrice, bless, lastBless, collectRichness, evolveSettle, giveRichness, milLacks, cellOnScreen, healCell, tagSettleAt, removeSettleAt, hubTrades, attended, hubRivals, hubCompetes, get hubFrom() { return hubFrom; }, get vault() { return vault; }, get broker() { return broker; }, setBroker(v) { broker = v; updatePopulationUI(); }, emptyBroker, setVault(v) { vault = v; updatePopulationUI(); updateCellView(); }, get apexDistrict() { return apexDistrict; }, d10Reach, lastD10, pollutions, setD10(fn) { rollD10 = fn || (() => 1 + Math.floor(Math.random() * 10)); }, d10() { return rollD10(); }, get richness() { return richness; }, get richRecover() { return richRecover; }, richAt, isPoor, rollAllRichness, rerollCell, refreshLand, landDeco, landDecoGrow, get badlandCells() { return badlandCells; }, decoBand, decoOf(i, j) { const code = decoCodes.get(`${i},${j}`); if (!decoSig || code === undefined) return null; const S = soup(); S.plants = []; drawCellDeco(S, i, j, +code[0], code.includes('d'), code.includes('w'), SIZE / N, 1, code.includes('p'), codeTier(code)); const cols = new Set(); for (let k = 0; k < S.col.length; k += 3) cols.add(new THREE.Color(S.col[k], S.col[k + 1], S.col[k + 2]).getHexString()); let lo = Infinity, hi = -Infinity; for (let k = 1; k < S.pos.length; k += 3) { lo = Math.min(lo, S.pos[k]); hi = Math.max(hi, S.pos[k]); } return { code: code.replace(/[A-Z]/g, ''), faces: code.replace(/[^A-Z]/g, ''), plants: S.plants, tris: S.pos.length / 9, cols: [...cols], lo, hi }; }, get decoGrowing() { return decoGrow.size; }, critterBlow, critterHeal, SOIL_RANGE, get soil() { return soilTier; }, soilAt, setSoil(i, j, t) { paintZone([j * N + i], PAINTS.soil, t); PAINTS.soil.changed(); }, soilMeshes, PAINTS, RICHNESS_REROLL_SECONDS, tickRichness,
   setRichness(i, j, v) { const k = richIndex(i, j); richness[k] = v; rebuildSettles(); requestRender(); }, setRichRoll(fn) { rollRichness = fn || rollSoil; rollStar = fn || rollMedal; }, growSettles, d20Reach, lastRolls, setD20(fn) { rollD20 = fn || (() => 1 + Math.floor(Math.random() * 20)); }, d20() { return rollD20(); }, saveWorking() { save(false); }, rebuildTowns, SETTLE_STAGE_SECONDS, get growing() { return growing.size; },
   faceSel, wire, get hoverFaces() { return hoverFaces; }, get tool() { return tool; }, get destroyTarget() { return destroyTarget; }, selFaceMesh, hoverFaceMesh, hoverOutline, getPivot,
   // screen position of a face's centroid (for tests)
